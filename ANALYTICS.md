@@ -1,13 +1,10 @@
 # Analytics
 
 Anonymous, cookie-free visit stats via [GoatCounter](https://www.goatcounter.com) (free for personal sites).
-Everything lives in `analytics.js`. It does nothing until a site code is set.
+Everything lives in `analytics.js`.
 
-## Turn it on (2 minutes)
-
-1. Sign up at https://www.goatcounter.com/signup and choose a site code (e.g. `aditya` gives `aditya.goatcounter.com`).
-2. In `analytics.js`, set `const GOATCOUNTER_CODE = 'aditya';`, commit and push.
-3. Visit the site once and open `https://YOUR-CODE.goatcounter.com`. The visit shows up within a minute.
+**Dashboard: https://dosbenq.goatcounter.com** (private; log in with the account email).
+To switch tracking off, set `GOATCOUNTER_CODE` in `analytics.js` to `''`.
 
 Switches (add to the site URL):
 
@@ -20,11 +17,11 @@ Do Not Track is respected, and localhost is never counted.
 
 ## Tag the links you share
 
-Add `?ref=` so you can tell which channel brought each visit (shows under Referrers):
+Add `?campaign=` so you can tell which channel brought each visit (shows in the Campaigns panel):
 
-- LinkedIn profile / posts: `https://dosbenq.github.io/?ref=linkedin`
-- Resume and email signature: `?ref=resume`, `?ref=email`
-- Job applications: `?ref=app-<company>`
+- LinkedIn profile / posts: `https://dosbenq.github.io/?campaign=linkedin`
+- Resume and email signature: `?campaign=resume`, `?campaign=email`
+- Job applications: `?campaign=app-<company>`, e.g. `?campaign=app-stripe`
 
 ## What is recorded
 
@@ -40,6 +37,7 @@ Every event is sent at most once per visit. In GoatCounter they appear in the Pa
 | `film/audio/on` or `muted` | Whether the sound was on. |
 | `express/open/<hud, hero>`, `express/scenic` | Chose the skim view; chose the long way after it. |
 | `click/resume/<where>`, `click/linkedin/<where>`, `click/github/<where>`, `click/email-copy/<where>`, `click/strategy-pdf`, `click/blog/<post>` | The things you want recruiters to do. `<where>` is `express`, `destination`, … |
+| `click/pointsmax/<pointsmax, screenshot>` | Opened PointsMax from the button or the screenshot. |
 | `click/jump/<section>` | In-page jump links (e.g. "Start the drive"). |
 | `demo/tsi-camera`, `demo/tsi-feature` | Played with the traffic-sign demo. |
 | `error/js/…`, `error/asset/…`, `error/film` | Something broke in a visitor's browser. Fix these first. |

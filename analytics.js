@@ -2,10 +2,7 @@
  *
  * Privacy-friendly by design: no cookies, no fingerprinting, no personal data,
  * nothing stored about visitors. Counts go to GoatCounter (free, open source).
- * It stays completely off until you add a site code below.
- *
- *   1. Sign up at https://www.goatcounter.com/signup and pick a site code.
- *   2. Put the code between the quotes below (just the code, e.g. 'aditya').
+ * Dashboard: https://dosbenq.goatcounter.com (set the code to '' to switch it off).
  *
  * Useful URL switches:
  *   /?debug=1    shows every event as it fires, sends nothing (safe to test)
@@ -16,7 +13,7 @@
 (function () {
   'use strict';
 
-  const GOATCOUNTER_CODE = '';
+  const GOATCOUNTER_CODE = 'dosbenq';
 
   const params = new URLSearchParams(location.search);
   const debug = params.get('debug') === '1';
@@ -153,6 +150,7 @@
     if (href.charAt(0) === '#') return once('click/jump/' + slug(href));
     if (/Resume\.pdf/i.test(href)) return once('click/resume/' + at);
     if (/PayPal_Strategy\.pdf/i.test(href)) return once('click/strategy-pdf');
+    if (/pointsmax/i.test(el.host)) return once('click/pointsmax/' + (el.closest('.shot') ? 'screenshot' : at));
     if (/linkedin\.com/i.test(href)) return once('click/linkedin/' + at);
     if (/github\.com/i.test(href)) return once('click/github/' + at);
     if (/\/post\//i.test(href)) return once('click/blog/' + slug(href.split('/post/')[1] || ''));
