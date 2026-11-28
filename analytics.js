@@ -148,6 +148,7 @@
     if (el.tagName !== 'A') return;
     const href = el.getAttribute('href') || '';
     if (href.charAt(0) === '#') return once('click/jump/' + slug(href));
+    if (href.indexOf('mailto:') === 0) return once('click/email/' + at);
     if (/Resume\.pdf/i.test(href)) return once('click/resume/' + at);
     if (/PayPal_Strategy\.pdf/i.test(href)) return once('click/strategy-pdf');
     if (/pointsmax/i.test(el.host)) return once('click/pointsmax/' + (el.closest('.shot') ? 'screenshot' : at));
