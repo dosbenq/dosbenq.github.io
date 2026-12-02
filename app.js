@@ -75,7 +75,7 @@ const SKIES = {
       let bendA = narrow ? (i % 2 ? 14 : -14) : 0;
       let bendB = -bendA;
       if (i === dukeIdx && i - 1 === flightIdx) { // the flight sweeps wide across the sky
-        bendA = bendB = narrow ? 60 : box.width * 0.34;
+        bendA = bendB = narrow ? 0 : box.width * 0.34;
       }
       d += ` C ${a.x + bendA} ${a.y + dy * 0.5} ${b.x + bendB} ${b.y - dy * 0.5} ${b.x} ${b.y}`;
     }
@@ -110,8 +110,8 @@ const SKIES = {
 
   /* --- sky: hold each stop's sky, blend across the boundaries --- */
   function paintSky() {
-    const y = window.innerHeight * 0.5 - drive.getBoundingClientRect().top;
-    const band = window.innerHeight * 0.35;
+    const y = window.innerHeight * 0.3 - drive.getBoundingClientRect().top;
+    const band = window.innerHeight * 0.2;
     let i = bands.findIndex(b => y < b.bottom);
     if (i === -1) i = bands.length - 1;
     let a = i, b = i, w = 0;
@@ -166,7 +166,7 @@ const SKIES = {
     const next = allStops[nextIdx];
     hud.classList.toggle('is-reroute', next.id === 'reroute');
     hudDist.textContent = pos <= pts[0].y + 2 && nextIdx === 1 ? 'Start · ' + fmtDist(pts[1].y - pos).toLowerCase() : fmtDist(pts[nextIdx].y - pos);
-    hudManeuver.textContent = next.dataset.maneuver;
+    hudManeuver.textContent = (window.innerWidth <= 560 && next.dataset.maneuverShort) || next.dataset.maneuver;
     const dx = pts[nextIdx].x - pts[nextIdx - 1].x;
     hudArrow.style.transform = `rotate(${Math.abs(dx) < 20 ? 0 : dx > 0 ? 40 : -40}deg)`;
 
@@ -187,7 +187,8 @@ const SKIES = {
     const flying = flightIdx > -1 && p.y > pts[flightIdx].y + 4 && p.y < pts[dukeIdx].y - 24;
     planeShape.setAttribute('display', flying ? 'inline' : 'none');
     carShape.setAttribute('display', flying ? 'none' : 'inline');
-    car.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${angle}) scale(${flying ? 1.5 : 1})`);
+    const planeScale = window.innerWidth <= 860 ? 1.1 : 1.5;
+    car.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${angle}) scale(${flying ? planeScale : 1})`);
   }
 
   let raf = 0;
@@ -220,8 +221,14 @@ const SKIES = {
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
 
+  let avoid = [];   // content boxes in the current region, so labels never sit under text
   function label(ctx, text, x, y, size, color, angle = 0) {
     if (window.innerWidth <= 860) return;
+    ctx.font = `600 ${size}px "Overpass Mono", ui-monospace, monospace`;
+    const len = ctx.measureText(text).width + text.length * size * 0.25;
+    const w = angle ? size : len, h = angle ? len : size;
+    const box = { l: x - 12, t: y - h - 12, r: x + w + 12, b: y + 12 };
+    if (avoid.some(a => box.l < a.r && box.r > a.l && box.t < a.b && box.b > a.t)) return;
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
@@ -380,6 +387,11 @@ const SKIES = {
       canvas.width = Math.round(cw * dpr);
       canvas.height = Math.round(ch * dpr);
       const ctx = canvas.getContext('2d');
+      const rb = region.getBoundingClientRect();
+      avoid = [...region.querySelectorAll('.stop__body > *, .hero__copy > *, .filmcard, .reroute__inner, .shot')].map(el => {
+        const r = el.getBoundingClientRect();
+        return { l: r.left - rb.left, t: r.top - rb.top, r: r.right - rb.left, b: r.bottom - rb.top };
+      });
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cw, ch);
       draw(ctx, cw, ch);
@@ -433,18 +445,33 @@ const SKIES = {
     camBtn.setAttribute('aria-pressed', String(camera));
     camBtn.querySelector('b').textContent = camera ? 'ON' : 'OFF';
     featBtn.setAttribute('aria-pressed', String(after));
-    featBtn.querySelector('b').textContent = after ? 'AFTER' : 'BEFORE';
+    featBtn.querySelector('b').textContent = after ? 'ON' : 'OFF';
     const missing = camera ? new Set() : (after ? missingAfter : missingBefore);
     signs.forEach((s, i) => s.classList.toggle('is-unknown', missing.has(i)));
     pct.textContent = Math.round(((20 - missing.size) / 20) * 100) + '%';
     caption.textContent = camera
-      ? 'of signs known · camera sees them all'
+      ? 'known · the camera sees them all'
       : after
-        ? 'of signs known from map data alone, with my feature'
-        : 'of signs known from map data alone, before my feature';
+        ? 'known from map data, with my feature'
+        : 'known from map data alone';
   }
-  camBtn.addEventListener('click', () => { camera = !camera; render(); });
-  featBtn.addEventListener('click', () => { after = !after; render(); });
+  // Once, when the demo comes into view: the camera goes blind (75% known),
+  // then my feature fills the gaps (95%). Any click hands control to the visitor.
+  let timers = [];
+  const takeOver = () => { timers.forEach(clearTimeout); timers = []; };
+  camBtn.addEventListener('click', () => { takeOver(); camera = !camera; render(); });
+  featBtn.addEventListener('click', () => { takeOver(); after = !after; render(); });
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    camera = false;
+  } else {
+    const io = new IntersectionObserver(entries => {
+      if (!entries.some(e => e.isIntersecting)) return;
+      io.disconnect();
+      timers.push(setTimeout(() => { camera = false; after = false; render(); }, 900));
+      timers.push(setTimeout(() => { after = true; render(); }, 2600));
+    }, { threshold: 0.6 });
+    io.observe(road);
+  }
   render();
 })();
 
