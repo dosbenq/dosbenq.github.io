@@ -7,21 +7,23 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const smooth = t => t * t * (3 - 2 * t);
-const lerp = (a, b, t) => a + (b - a) * t;
 
 /* ============ SKY THEMES ============ */
-// sun position is in fractions of the viewport; stars is an opacity.
+// sx/sy: sun position as fractions of the viewport; kx/ky: how wide and tall its glow is drawn
+// (1 = a round glow); sun: its opacity; stars: their opacity; mid: an optional middle colour.
 // Cream text sits on dawn, dusk and night, so their lower colours stay deep (cream needs a
-// background under ~10% luminance to pass AA); the sun glow carries the warmth, parked on
-// the side of the viewport where that stop has no text. `narrow` overrides apply at
-// <= 860px, where text fills the width and a bright glow anywhere would sit under it.
+// background under ~12% luminance to pass AA); the sun glow carries the warmth, parked where
+// that stop has no text. Dawn is cool blue-violet to rose with a wide, pale horizon glow;
+// dusk is deep indigo to ember with a compact red sun, so the two never read alike.
+// `narrow` overrides apply at <= 860px, where text fills the width, so the glow is kept
+// faint and low.
 const SKIES = {
-  dawn:    { label: 'Dawn',        top: '#1d2c52', bottom: '#884838', core: '#ffe2a8', glow: '#ff8a5c', sx: .80, sy: .98, sun: .95, stars: .25, narrow: { sun: 0 } },
-  day:     { label: 'Midday',      top: '#6fa8dc', bottom: '#dcebf5', core: '#fffbe6', glow: '#ffe7a3', sx: .84, sy: .12, sun: .90, stars: 0 },
-  golden:  { label: 'Golden hour', top: '#e9a964', bottom: '#f8e2bf', core: '#fff1c9', glow: '#ffb35c', sx: .86, sy: .62, sun: .90, stars: 0 },
-  dusk:    { label: 'Dusk',        top: '#1c2748', bottom: '#7e3a44', core: '#ffcf9a', glow: '#ff6b57', sx: .84, sy: 1.0, sun: .85, stars: .35, narrow: { sun: 0 } },
-  night:   { label: 'Night',       top: '#070c18', bottom: '#16223d', core: '#f2f4ff', glow: '#8aa4d6', sx: .80, sy: .18, sun: .16, stars: 1 },
-  sunrise: { label: 'Sunrise',     top: '#2b4a7a', bottom: '#f6b27a', core: '#fff1c2', glow: '#ff9a5a', sx: .50, sy: .98, sun: .95, stars: .1 },
+  dawn:    { label: 'Dawn',        top: '#2e3b8c', mid: '#5a3f86', bottom: '#783d5a', core: '#ffecc8', glow: '#ff9f86', sx: .70, sy: 1.04, kx: 1.5, ky: .6,  sun: .95, stars: .2,  narrow: { sx: .5, sy: 1.1, sun: .6 } },
+  day:     { label: 'Midday',      top: '#6fa8dc', bottom: '#dcebf5', core: '#fffbe6', glow: '#ffe7a3', sx: .84, sy: .12, kx: 1, ky: 1, sun: .90, stars: 0 },
+  golden:  { label: 'Golden hour', top: '#e9a964', bottom: '#f8e2bf', core: '#fff1c9', glow: '#ffb35c', sx: .86, sy: .62, kx: 1, ky: 1, sun: .90, stars: 0 },
+  dusk:    { label: 'Dusk',        top: '#10163a', bottom: '#702a26', core: '#ffc48a', glow: '#ff5a3c', sx: .86, sy: 1.0,  kx: .85, ky: .85, sun: .9, stars: .4,  narrow: { sx: .8, sy: 1.06, sun: .5 } },
+  night:   { label: 'Night',       top: '#070c18', bottom: '#16223d', core: '#f2f4ff', glow: '#8aa4d6', sx: .80, sy: .18, kx: 1, ky: 1, sun: .16, stars: 1 },
+  sunrise: { label: 'Sunrise',     top: '#2b4a7a', bottom: '#f6b27a', core: '#fff1c2', glow: '#ff9a5a', sx: .50, sy: .98, kx: 1, ky: 1, sun: .95, stars: .1 },
 };
 
 /* ============ ROUTE + CAR + HUD + SKY ============ */
@@ -72,9 +74,9 @@ const SKIES = {
       if (!j) return null;
       let zs = bands[skyRuns[j - 1].last].cb + 6, ze = bands[run.first].ct - 6;
       if (ze - zs < 24) { const m = (zs + ze) / 2; zs = m - 12; ze = m + 12; }
-      return { zs, ze };
+      return { zs, ze, d: ze - zs };
     });
-    placeSuns();
+    layoutSky();
     const narrow = window.innerWidth <= 860;
     let d = `M ${pts[0].x} ${pts[0].y}`;
     for (let i = 1; i < pts.length; i++) {
@@ -119,7 +121,12 @@ const SKIES = {
   /* --- sky: one full-viewport layer per run of stops that share a sky. The next
      layer is wiped in from below, and the wipe is confined to the text-free gap
      between two sections, so text on screen always sits on its own section's sky:
-     cream text never meets the light sky, navy text never meets the dark one. --- */
+     cream text never meets the light sky, navy text never meets the dark one.
+     A layer is two nested boxes: the outer one carries a soft-edged mask that never
+     changes and slides down the screen with `transform`; the inner one holds the sky
+     and slides back the same distance, so the sky itself stays put while the edge
+     moves. Scrolling then only moves composited layers; no mask is repainted. Every
+     layer but the first starts hidden, so a script error leaves the dawn sky. --- */
   const skyRuns = [];
   allStops.forEach((stop, i) => {
     const last = skyRuns[skyRuns.length - 1];
@@ -128,11 +135,13 @@ const SKIES = {
   });
   let skyZones = [];
   sky.textContent = '';
-  skyRuns.forEach(run => {
+  skyRuns.forEach((run, j) => {
     const S = SKIES[run.key];
     run.el = document.createElement('div');
     run.el.className = 'sky__layer';
-    run.el.style.background = `linear-gradient(${S.top}, ${S.bottom})`;
+    run.in = document.createElement('div');
+    run.in.className = 'sky__inner';
+    run.in.style.background = `linear-gradient(${S.top}, ${S.mid ? S.mid + ' 55%, ' : ''}${S.bottom})`;
     const starsEl = document.createElement('div');
     starsEl.className = 'sky__stars';
     starsEl.style.opacity = S.stars;
@@ -140,34 +149,61 @@ const SKIES = {
     run.sun.className = 'sky__sun';
     run.sun.style.setProperty('--sun-core', S.core);
     run.sun.style.setProperty('--sun-glow', S.glow);
-    run.el.append(starsEl, run.sun);
+    run.in.append(starsEl, run.sun);
+    run.el.append(run.in);
+    run.state = j ? 'hide' : 'base';
+    if (j) run.el.style.display = 'none';
     sky.append(run.el);
   });
 
-  function placeSuns() {
-    const narrow = window.innerWidth <= 860;
-    skyRuns.forEach(run => {
+  const EASE = [[0, 0], [.25, .156], [.5, .5], [.75, .844], [1, 1]]; // smoothstep, as mask stops
+  // Sizes and positions that follow the viewport (it changes height on its own when a phone's
+  // address bar hides), so this runs from measure() and from every window resize.
+  function layoutSky() {
+    const W = window.innerWidth, H = window.innerHeight, narrow = W <= 860;
+    skyRuns.forEach((run, j) => {
       const S = Object.assign({}, SKIES[run.key], narrow ? SKIES[run.key].narrow : null);
-      run.sun.style.transform = `translate(${S.sx * window.innerWidth}px, ${S.sy * window.innerHeight}px) translate(-50%, -50%)`;
-      run.sun.style.opacity = S.sun;
+      const z = skyZones[j];
+      run.in.style.height = H + 'px';
+      if (z) {
+        run.el.style.height = (H + z.d) + 'px'; // tall enough to still cover the screen when the edge sits above it
+        run.el.style.setProperty('--wipe', 'linear-gradient(to bottom,' + EASE.map(([t, a]) => `rgba(0,0,0,${a}) ${(z.d * t).toFixed(1)}px`).join(',') + ')');
+      }
+      run.sun.style.transform = `translate(${S.sx * W}px, ${S.sy * H}px) translate(-50%, -50%) scale(${S.kx}, ${S.ky})`;
+      run.sunY = S.sy * H;
+      run.reach = .21 * Math.max(W, H) * S.ky; // how far the glow reaches above and below its centre
+      run.sunOpacity = S.sun;
+      run.shown = null;
     });
   }
 
-  const EASE = [[0, 0], [.25, .156], [.5, .5], [.75, .844], [1, 1]]; // smoothstep, as mask stops
   function paintSky() {
     if (!skyZones.length) return;
     const top = drive.getBoundingClientRect().top, H = window.innerHeight;
     let covered = 0; // topmost layer that already fills the whole viewport
     skyRuns.forEach((run, j) => { if (j && skyZones[j].ze + top <= 0) covered = j; });
     skyRuns.forEach((run, j) => {
-      let mask = 'none', show = j >= covered;
-      if (j > covered) {
-        const zs = skyZones[j].zs + top, d = skyZones[j].ze - skyZones[j].zs;
-        if (zs >= H) show = false;
-        else mask = 'linear-gradient(to bottom,' + EASE.map(([t, a]) => `rgba(0,0,0,${a}) ${(zs + d * t).toFixed(1)}px`).join(',') + ')';
+      const z = skyZones[j];
+      const edge = j ? Math.round(z.zs + top) : 0; // screen y where this layer starts to show through
+      const state = j < covered ? 'hide' : j === covered ? 'base' : edge >= H ? 'hide' : 'wipe';
+      if (state !== run.state) {
+        run.state = state;
+        run.el.style.display = state === 'hide' ? 'none' : '';
+        run.el.classList.toggle('is-wipe', state === 'wipe');
+        if (state !== 'wipe') { run.el.style.transform = run.in.style.transform = ''; run.edge = null; }
       }
-      run.el.style.display = show ? '' : 'none';
-      run.el.style.webkitMaskImage = run.el.style.maskImage = mask;
+      if (state === 'wipe' && edge !== run.edge) {
+        run.edge = edge;
+        run.el.style.transform = `translateY(${edge}px)`;
+        run.in.style.transform = `translateY(${-edge}px)`;
+      }
+      // A sun's glow dims as the next sky's edge approaches it and comes in once its own edge
+      // has gone past, so the edge never cuts through a glow and smears it.
+      let k = 1;
+      if (j) k *= smooth(clamp((run.sunY - edge) / Math.min(run.reach, run.sunY + z.d)));
+      if (j < skyRuns.length - 1) k *= 1 - smooth(clamp((run.sunY + run.reach - (skyZones[j + 1].zs + top)) / (1.25 * run.reach)));
+      const op = (run.sunOpacity * k).toFixed(2);
+      if (op !== run.shown) { run.shown = op; run.sun.style.opacity = op; }
     });
     // the HUD names the sky of the section at the 30% line, switching mid-gap
     const y = H * 0.3 - top;
@@ -252,7 +288,7 @@ const SKIES = {
   }
 
   window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => update(false)); }, { passive: true });
-  window.addEventListener('resize', () => update(true));
+  window.addEventListener('resize', () => { layoutSky(); update(true); });
   new ResizeObserver(() => measure()).observe(drive);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
   measure();
@@ -345,9 +381,12 @@ const SKIES = {
     const f = [];
     for (let a = 0; a <= Math.PI * 2 + 0.01; a += 0.3) f.push(0.75 + r() * 0.4);
     const PAD = 16, cw = mapSize.w, ch = mapSize.h;
+    // On phones the text spans the full width, so a blob has nowhere to dodge to: there the
+    // maps stay faint (a blob is 7-25% opacity) and blobs only keep clear of each other.
+    const dodge = window.innerWidth > 860;
     const hits = (x, y, k) => {
       const l = x - rad * k * 1.15 - PAD, rt = x + rad * k * 1.15 + PAD, t = y - rad * k * 0.92 - PAD, b = y + rad * k * 0.92 + PAD;
-      return avoid.some(a => l < a.r && rt > a.l && t < a.b && b > a.t)
+      return (dodge && avoid.some(a => l < a.r && rt > a.l && t < a.b && b > a.t))
         || placed.some(p => l < p.r && rt > p.l && t < p.b && b > p.t);
     };
     let spot = null;
@@ -452,23 +491,27 @@ const SKIES = {
   };
 
   const regions = [...document.querySelectorAll('.region')];
-  let lastW = 0;
+  const painted = new Map(); // region -> the size (and pixel ratio) its canvas was last drawn for
   function paint() {
-    const w = window.innerWidth;
-    if (w === lastW) return;
-    lastW = w;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const narrow = window.innerWidth <= 860;
     regions.forEach(region => {
       const canvas = region.querySelector('.region__map');
       const draw = CITIES[region.dataset.city];
       if (!canvas || !draw) return;
       const cw = region.clientWidth, ch = region.clientHeight;
+      const key = `${cw}x${ch}@${dpr}${narrow ? 'n' : ''}`;
+      if (painted.get(region) === key) return; // width or height unchanged: nothing to redraw
+      painted.set(region, key);
       canvas.width = Math.round(cw * dpr);
       canvas.height = Math.round(ch * dpr);
       const ctx = canvas.getContext('2d');
       const rb = region.getBoundingClientRect();
-      avoid = [...region.querySelectorAll('.stop__body > *, .hero__copy > *, .filmcard, .newlane__inner, .shot')].map(el => {
+      avoid = [...region.querySelectorAll('.stop__body > *, .hero__copy > *, .filmcard, .newlane__inner, .dest, .shot')].map(el => {
         const r = el.getBoundingClientRect();
+        // The destination sits on the light sunrise sky, where a dark map blob reads as a grey
+        // patch beside the panel: keep the whole band clear.
+        if (el.classList.contains('dest')) return { l: 0, t: r.top - rb.top, r: cw, b: r.bottom - rb.top };
         return { l: r.left - rb.left, t: r.top - rb.top, r: r.right - rb.left, b: r.bottom - rb.top };
       });
       placed = [];
@@ -478,9 +521,14 @@ const SKIES = {
       draw(ctx, cw, ch);
     });
   }
+  // A region can change height without the window changing width (a short-window media query
+  // reflows the hero, fonts finish loading), so watch the regions as well as the window. Neither
+  // fires on scroll, and paint() skips any region whose size is unchanged.
   let t = 0;
-  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(paint, 200); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastW = 0; paint(); });
+  const later = () => { clearTimeout(t); t = setTimeout(paint, 200); };
+  window.addEventListener('resize', later);
+  if ('ResizeObserver' in window) { const ro = new ResizeObserver(later); regions.forEach(r => ro.observe(r)); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { painted.clear(); paint(); });
   paint();
 })();
 

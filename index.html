@@ -38,11 +38,8 @@
 
 <a class="skip-link" href="#drive">Skip to content</a>
 
-<!-- Fixed sky: colour, sun and stars are blended by app.js as you scroll -->
-<div class="sky" id="sky" aria-hidden="true">
-  <div class="sky__stars" id="stars"></div>
-  <div class="sky__sun" id="sun"></div>
-</div>
+<!-- Fixed sky: app.js fills this with one layer per sky and wipes them in as you scroll; without JavaScript it stays the plain dawn gradient from the CSS -->
+<div class="sky" id="sky" aria-hidden="true"></div>
 
 <!-- ============ FIXED HUD ============ -->
 <div class="hud-top">
