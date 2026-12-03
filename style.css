@@ -549,6 +549,12 @@ p { margin: 0; }
   background: var(--dev-bg); color: var(--dev-dim);
   font-family: var(--hud); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+/* the pin sits in the gutter between the text and the screenshot, not on the
+   screenshot's edge (the generic left-stop pin is on the 56% grid line, which
+   is where the figure starts). On phones the pin moves to the left gutter. */
+@media (min-width: 861px) {
+  #pointsmax .stop__pin { left: 50%; }
+}
 .shot img { display: block; width: 100%; height: auto; }
 .shot figcaption { margin-top: 14px; font-family: var(--hud); font-size: 12px; color: var(--dim); }
 .statrow, .sides { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -634,7 +640,16 @@ p { margin: 0; }
   .statrow { grid-template-columns: 1fr 1fr; }
   .tsi__road { grid-template-columns: repeat(5, 1fr); }
   .tsi__sign { font-size: 13px; }
+  /* number on its own line, caption balanced beneath it, so a wrapped caption
+     never hangs under a half-empty row */
+  .tsi__readout { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .tsi__readout span { font-size: 12px; line-height: 1.4; text-wrap: balance; }
   .boarding b { font-size: 30px; }
+}
+
+@media (max-width: 360px) {
+  /* the longer captions take two lines here: reserve both so the card doesn't jump when toggling */
+  .tsi__readout span { min-height: 2.8em; }
 }
 
 @media (prefers-reduced-motion: reduce) {

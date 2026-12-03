@@ -172,7 +172,7 @@ const SKIES = {
       .filter(s => !s.classList.contains('is-reached'))
       .slice(1, 3) // the next stop is already in the banner
       .map(s => `<li>${s.dataset.short} <span>${fmtDist(pts[allStops.indexOf(s)].y - pos).replace('In ', '')}</span></li>`)
-      .join('') || '<li>Destination</li>';
+      .join('') || '<li>Nothing after this</li>'; // the banner already names the final stop
   }
 
   function draw(len) {
@@ -286,16 +286,49 @@ const SKIES = {
     ctx.stroke();
   }
 
+  // A filled blob (lake, forest) that never sits behind text. If its spot
+  // collides with a content box it slides to the nearest clear spot, then
+  // shrinks, and is skipped if nothing fits. Returns where it landed (so the
+  // caller can label it) or null.
+  let mapSize = { w: 0, h: 0 };
+  let placed = [];  // blobs already drawn in this region, so moved ones don't pile up
   function blob(ctx, cx, cy, rad, color, r) {
-    ctx.beginPath();
-    for (let a = 0; a <= Math.PI * 2 + 0.01; a += 0.3) {
-      const k = rad * (0.75 + r() * 0.4);
-      const x = cx + Math.cos(a) * k, y = cy + Math.sin(a) * k * 0.8;
-      a === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    // always consume the same random numbers, so skipping one never reshapes the rest of the map
+    const f = [];
+    for (let a = 0; a <= Math.PI * 2 + 0.01; a += 0.3) f.push(0.75 + r() * 0.4);
+    const PAD = 16, cw = mapSize.w, ch = mapSize.h;
+    const hits = (x, y, k) => {
+      const l = x - rad * k * 1.15 - PAD, rt = x + rad * k * 1.15 + PAD, t = y - rad * k * 0.92 - PAD, b = y + rad * k * 0.92 + PAD;
+      return avoid.some(a => l < a.r && rt > a.l && t < a.b && b > a.t)
+        || placed.some(p => l < p.r && rt > p.l && t < p.b && b > p.t);
+    };
+    let spot = null;
+    const reach = Math.max(120, Math.min(cw, ch) * 0.3);
+    for (const k of [1, 0.75, 0.55]) {
+      for (let d = 0; d <= reach && !spot; d += 16) {
+        const steps = d ? 16 : 1;
+        for (let i = 0; i < steps; i++) {
+          const x = cx + Math.cos(i / steps * Math.PI * 2) * d, y = cy + Math.sin(i / steps * Math.PI * 2) * d;
+          if (x < 0 || x > cw || y < 0 || y > ch || hits(x, y, k)) continue;
+          spot = { x, y, k };
+          break;
+        }
+      }
+      if (spot) break;
     }
+    if (!spot) return null;
+    const R = rad * spot.k;
+    ctx.beginPath();
+    f.forEach((v, i) => {
+      const a = i * 0.3;
+      const x = spot.x + Math.cos(a) * R * v, y = spot.y + Math.sin(a) * R * v * 0.8;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
     ctx.closePath();
     ctx.fillStyle = color;
     ctx.fill();
+    placed.push({ l: spot.x - R * 1.15, r: spot.x + R * 1.15, t: spot.y - R * 0.92, b: spot.y + R * 0.92 });
+    return { x: spot.x, y: spot.y, rad: R };
   }
 
   const LIGHT = a => `rgba(236,229,211,${a})`;
@@ -327,8 +360,8 @@ const SKIES = {
       ring(ctx, cx, cy, w * 0.46, h * 0.44, DARK(0.16), 4, 0.06, 1.7);
       ring(ctx, cx, cy, w * 0.2, h * 0.2, DARK(0.12), 2.5, 0.08, 0.4);
       [['ULSOOR LAKE', 0.55, 0.38, 50], ['HEBBAL LAKE', 0.35, 0.1, 60], ['BELLANDUR LAKE', 0.78, 0.72, 90], ['SANKEY TANK', 0.22, 0.6, 40]].forEach(([n, x, y, s]) => {
-        blob(ctx, w * x, h * y, s, WATER(0.25), r);
-        label(ctx, n, w * x - s, h * y + s + 18, 11, DARK(0.35));
+        const b = blob(ctx, w * x, h * y, s, WATER(0.25), r);
+        if (b) label(ctx, n, b.x - b.rad, b.y + b.rad + 18, 11, DARK(0.35));
       });
       label(ctx, 'BENGALURU', w * 0.06, h * 0.04 + 40, 26, DARK(0.3));
       label(ctx, '12.97°N 77.59°E', w * 0.06, h * 0.04 + 66, 13, DARK(0.3));
@@ -390,6 +423,8 @@ const SKIES = {
         const r = el.getBoundingClientRect();
         return { l: r.left - rb.left, t: r.top - rb.top, r: r.right - rb.left, b: r.bottom - rb.top };
       });
+      placed = [];
+      mapSize = { w: cw, h: ch };
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cw, ch);
       draw(ctx, cw, ch);
