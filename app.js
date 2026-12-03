@@ -8,20 +8,19 @@ const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', '
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const smooth = t => t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
-const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-const mixHex = (a, b, t) => {
-  const A = hexRgb(a), B = hexRgb(b);
-  return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], t))).join(',')})`;
-};
 
 /* ============ SKY THEMES ============ */
-// sun position is in fractions of the viewport; stars is an opacity
+// sun position is in fractions of the viewport; stars is an opacity.
+// Cream text sits on dawn, dusk and night, so their lower colours stay deep (cream needs a
+// background under ~10% luminance to pass AA); the sun glow carries the warmth, parked on
+// the side of the viewport where that stop has no text. `narrow` overrides apply at
+// <= 860px, where text fills the width and a bright glow anywhere would sit under it.
 const SKIES = {
-  dawn:    { label: 'Dawn',        top: '#1d2c52', bottom: '#d9826a', core: '#ffe2a8', glow: '#ff8a5c', sx: .80, sy: .95, sun: .85, stars: .25 },
+  dawn:    { label: 'Dawn',        top: '#1d2c52', bottom: '#884838', core: '#ffe2a8', glow: '#ff8a5c', sx: .80, sy: .98, sun: .95, stars: .25, narrow: { sun: 0 } },
   day:     { label: 'Midday',      top: '#6fa8dc', bottom: '#dcebf5', core: '#fffbe6', glow: '#ffe7a3', sx: .84, sy: .12, sun: .90, stars: 0 },
   golden:  { label: 'Golden hour', top: '#e9a964', bottom: '#f8e2bf', core: '#fff1c9', glow: '#ffb35c', sx: .86, sy: .62, sun: .90, stars: 0 },
-  dusk:    { label: 'Dusk',        top: '#1c2748', bottom: '#c86a58', core: '#ffcf9a', glow: '#ff6b57', sx: .14, sy: 1.0, sun: .70, stars: .35 },
-  night:   { label: 'Night',       top: '#070c18', bottom: '#16223d', core: '#f2f4ff', glow: '#8aa4d6', sx: .80, sy: .18, sun: .30, stars: 1 },
+  dusk:    { label: 'Dusk',        top: '#1c2748', bottom: '#7e3a44', core: '#ffcf9a', glow: '#ff6b57', sx: .84, sy: 1.0, sun: .85, stars: .35, narrow: { sun: 0 } },
+  night:   { label: 'Night',       top: '#070c18', bottom: '#16223d', core: '#f2f4ff', glow: '#8aa4d6', sx: .80, sy: .18, sun: .16, stars: 1 },
   sunrise: { label: 'Sunrise',     top: '#2b4a7a', bottom: '#f6b27a', core: '#fff1c2', glow: '#ff9a5a', sx: .50, sy: .98, sun: .95, stars: .1 },
 };
 
@@ -43,8 +42,6 @@ const SKIES = {
   const skyLabel = document.getElementById('sky-label');
   const horizon = document.getElementById('horizon-list');
   const sky = document.getElementById('sky');
-  const sun = document.getElementById('sun');
-  const stars = document.getElementById('stars');
 
   const allStops = [...document.querySelectorAll('.stop')];
   const hudStops = allStops.filter(s => !s.classList.contains('hero'));
@@ -65,8 +62,19 @@ const SKIES = {
     });
     bands = allStops.map(stop => {
       const r = stop.getBoundingClientRect();
-      return { top: r.top - box.top, bottom: r.bottom - box.top };
+      const cs = getComputedStyle(stop);
+      const top = r.top - box.top, bottom = r.bottom - box.top;
+      // ct/cb: the box inside the section padding, where its text and panels live
+      return { top, bottom, ct: top + parseFloat(cs.paddingTop), cb: bottom - parseFloat(cs.paddingBottom) };
     });
+    // the sky changes only inside the text-free gap between two sections
+    skyZones = skyRuns.map((run, j) => {
+      if (!j) return null;
+      let zs = bands[skyRuns[j - 1].last].cb + 6, ze = bands[run.first].ct - 6;
+      if (ze - zs < 24) { const m = (zs + ze) / 2; zs = m - 12; ze = m + 12; }
+      return { zs, ze };
+    });
+    placeSuns();
     const narrow = window.innerWidth <= 860;
     let d = `M ${pts[0].x} ${pts[0].y}`;
     for (let i = 1; i < pts.length; i++) {
@@ -108,25 +116,64 @@ const SKIES = {
     return `${MONTHS[Math.min(11, Math.floor((y - year) * 12))]} ${year}`;
   }
 
-  /* --- sky: hold each stop's sky, blend across the boundaries --- */
+  /* --- sky: one full-viewport layer per run of stops that share a sky. The next
+     layer is wiped in from below, and the wipe is confined to the text-free gap
+     between two sections, so text on screen always sits on its own section's sky:
+     cream text never meets the light sky, navy text never meets the dark one. --- */
+  const skyRuns = [];
+  allStops.forEach((stop, i) => {
+    const last = skyRuns[skyRuns.length - 1];
+    if (last && last.key === stop.dataset.sky) last.last = i;
+    else skyRuns.push({ key: stop.dataset.sky, first: i, last: i });
+  });
+  let skyZones = [];
+  sky.textContent = '';
+  skyRuns.forEach(run => {
+    const S = SKIES[run.key];
+    run.el = document.createElement('div');
+    run.el.className = 'sky__layer';
+    run.el.style.background = `linear-gradient(${S.top}, ${S.bottom})`;
+    const starsEl = document.createElement('div');
+    starsEl.className = 'sky__stars';
+    starsEl.style.opacity = S.stars;
+    run.sun = document.createElement('div');
+    run.sun.className = 'sky__sun';
+    run.sun.style.setProperty('--sun-core', S.core);
+    run.sun.style.setProperty('--sun-glow', S.glow);
+    run.el.append(starsEl, run.sun);
+    sky.append(run.el);
+  });
+
+  function placeSuns() {
+    const narrow = window.innerWidth <= 860;
+    skyRuns.forEach(run => {
+      const S = Object.assign({}, SKIES[run.key], narrow ? SKIES[run.key].narrow : null);
+      run.sun.style.transform = `translate(${S.sx * window.innerWidth}px, ${S.sy * window.innerHeight}px) translate(-50%, -50%)`;
+      run.sun.style.opacity = S.sun;
+    });
+  }
+
+  const EASE = [[0, 0], [.25, .156], [.5, .5], [.75, .844], [1, 1]]; // smoothstep, as mask stops
   function paintSky() {
-    const y = window.innerHeight * 0.3 - drive.getBoundingClientRect().top;
-    const band = window.innerHeight * 0.2;
-    let i = bands.findIndex(b => y < b.bottom);
-    if (i === -1) i = bands.length - 1;
-    let a = i, b = i, w = 0;
-    if (i > 0 && y - bands[i].top < band) { a = i - 1; b = i; w = 0.5 + (y - bands[i].top) / (2 * band); }
-    else if (i < bands.length - 1 && bands[i].bottom - y < band) { a = i; b = i + 1; w = 0.5 - (bands[i].bottom - y) / (2 * band); }
-    w = smooth(clamp(w));
-    const A = SKIES[allStops[a].dataset.sky], B = SKIES[allStops[b].dataset.sky];
-    sky.style.setProperty('--sky-top', mixHex(A.top, B.top, w));
-    sky.style.setProperty('--sky-bottom', mixHex(A.bottom, B.bottom, w));
-    sky.style.setProperty('--sun-core', mixHex(A.core, B.core, w));
-    sky.style.setProperty('--sun-glow', mixHex(A.glow, B.glow, w));
-    sun.style.transform = `translate(${lerp(A.sx, B.sx, w) * window.innerWidth}px, ${lerp(A.sy, B.sy, w) * window.innerHeight}px) translate(-50%, -50%)`;
-    sun.style.opacity = lerp(A.sun, B.sun, w);
-    stars.style.opacity = lerp(A.stars, B.stars, w);
-    skyLabel.textContent = (w < 0.5 ? A : B).label;
+    if (!skyZones.length) return;
+    const top = drive.getBoundingClientRect().top, H = window.innerHeight;
+    let covered = 0; // topmost layer that already fills the whole viewport
+    skyRuns.forEach((run, j) => { if (j && skyZones[j].ze + top <= 0) covered = j; });
+    skyRuns.forEach((run, j) => {
+      let mask = 'none', show = j >= covered;
+      if (j > covered) {
+        const zs = skyZones[j].zs + top, d = skyZones[j].ze - skyZones[j].zs;
+        if (zs >= H) show = false;
+        else mask = 'linear-gradient(to bottom,' + EASE.map(([t, a]) => `rgba(0,0,0,${a}) ${(zs + d * t).toFixed(1)}px`).join(',') + ')';
+      }
+      run.el.style.display = show ? '' : 'none';
+      run.el.style.webkitMaskImage = run.el.style.maskImage = mask;
+    });
+    // the HUD names the sky of the section at the 30% line, switching mid-gap
+    const y = H * 0.3 - top;
+    let cur = 0;
+    skyRuns.forEach((run, j) => { if (j && (skyZones[j].zs + skyZones[j].ze) / 2 <= y) cur = j; });
+    skyLabel.textContent = SKIES[skyRuns[cur].key].label;
   }
 
   function updateHud(y) {

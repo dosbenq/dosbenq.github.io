@@ -82,9 +82,11 @@ p { margin: 0; }
 .sky {
   position: fixed; inset: 0;
   z-index: 0;
-  background: linear-gradient(var(--sky-top, #241d45), var(--sky-bottom, #6b3a5c));
+  background: linear-gradient(#1d2c52, #884838); /* dawn, until app.js builds the layers */
   overflow: hidden;
 }
+/* one per run of stops that share a sky; app.js masks the next one in across the gap between sections */
+.sky__layer { position: absolute; inset: 0; }
 .sky__sun {
   position: absolute;
   width: 70vmax; height: 70vmax;
