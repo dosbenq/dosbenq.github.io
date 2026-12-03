@@ -62,10 +62,9 @@ main:focus { outline: none; }
   font-family: var(--display); font-weight: 800; font-size: 16px; line-height: 1.2;
   text-decoration: none;
   border-radius: 10px;
-  box-shadow: 0 10px 30px -10px #000a;
   transform: translateY(calc(-100% - 24px));
 }
-.skip-link:focus-visible { transform: none; outline-offset: 2px; }
+.skip-link:focus-visible { transform: none; outline-offset: 2px; box-shadow: 0 10px 30px -10px #000a; }
 h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.05; }
 p { margin: 0; }
 
@@ -151,7 +150,7 @@ p { margin: 0; }
 }
 .hud-top.is-arrived .hud-top__arrow { background: var(--go); }
 .hud-top__text { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.2; }
-.hud-top__dist { font-family: var(--hud); font-size: 12px; color: var(--dev-dim); letter-spacing: .08em; text-transform: uppercase; }
+.hud-top__dist { font-family: var(--hud); font-size: 12px; color: var(--dev-dim); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 .hud-top__maneuver { font-family: var(--display); font-weight: 800; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hud-top__horizon, .hud-top__odo {
   display: flex; flex-direction: column; gap: 2px;
@@ -186,7 +185,12 @@ p { margin: 0; }
 .express__inner { padding: clamp(20px, 4vw, 36px); display: flex; flex-direction: column; gap: 16px; }
 .express__head { display: flex; justify-content: space-between; align-items: center; }
 .express__head .hud-label { color: var(--go); }
-.express__close { background: none; border: 0; color: var(--dev-dim); font-size: 28px; line-height: 1; cursor: pointer; padding: 4px 8px; }
+.express__close {
+  display: grid; place-items: center; flex: none;
+  /* 44px tap target; the negative margins keep the head the height it was */
+  min-width: 44px; min-height: 44px; margin: -4px -10px -4px 0;
+  background: none; border: 0; color: var(--dev-dim); font-size: 28px; line-height: 1; cursor: pointer; padding: 0;
+}
 .express h2 { font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 900; }
 .express__sub { color: var(--dev-dim); }
 .express__points { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
@@ -194,9 +198,19 @@ p { margin: 0; }
 .express__points li::before { content: ""; position: absolute; left: 0; top: .6em; width: 8px; height: 8px; border-radius: 50%; background: var(--sodium); }
 .express__points b { font-family: var(--display); font-weight: 800; }
 .express__actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.express__email { font-family: var(--hud); font-size: 14px; color: var(--dev-text); overflow-wrap: anywhere; text-decoration-color: var(--dev-line); text-underline-offset: 4px; }
+.express__email {
+  display: inline-flex; align-items: center;
+  /* 44px tap target without adding height: the extra is cancelled by the negative margin */
+  min-height: 44px; margin-block: -10px;
+  font-family: var(--hud); font-size: 14px; color: var(--dev-text); overflow-wrap: anywhere; text-decoration-color: var(--dev-line); text-underline-offset: 4px;
+}
 .express__email:hover { text-decoration-color: var(--sodium); }
-.express__scenic { align-self: flex-start; background: none; border: 0; color: var(--sodium); font-family: var(--hud); font-size: 13px; cursor: pointer; padding: 0; }
+.express__scenic {
+  align-self: flex-start;
+  /* 44px tap target; margin-top keeps it clear of the email link's tap area above */
+  min-height: 44px; margin-block: -6px -14px;
+  background: none; border: 0; color: var(--sodium); font-family: var(--hud); font-size: 13px; cursor: pointer; padding: 0;
+}
 .express .btn--ghost { color: var(--dev-text); border-color: var(--dev-line); background: transparent; }
 
 /* ============ FILM ============ */
@@ -204,13 +218,16 @@ p { margin: 0; }
   border: 1px solid var(--dev-line);
   border-radius: 18px;
   padding: 0;
-  width: min(960px, calc(100vw - 32px));
+  /* width is also capped by the height, so the 16:9 video plus its header never needs an inner scroll */
+  width: min(960px, calc(100vw - 32px), calc((100vh - 100px) * 16 / 9));
+  width: min(960px, calc(100vw - 32px), calc((100dvh - 100px) * 16 / 9));
   background: var(--dev-bg);
   color: var(--dev-text);
   overflow: hidden;
 }
 .film::backdrop { background: #050810d9; backdrop-filter: blur(4px); }
-.film__head { display: flex; justify-content: space-between; align-items: center; padding: 8px 8px 8px 18px; }
+.film__head { display: flex; justify-content: space-between; align-items: center; padding: 0 0 0 18px; }
+.film__head .express__close { margin: 0; }
 .film__head .hud-label { color: var(--sodium); }
 .film video { display: block; width: 100%; aspect-ratio: 16 / 9; max-width: 100%; background: #000; }
 
@@ -323,6 +340,7 @@ p { margin: 0; }
 .hero__title span { display: block; color: var(--sodium); margin-top: .15em; }
 .hero__lede { max-width: 50ch; font-size: 1.05em; color: color-mix(in srgb, var(--paper) 88%, var(--dim)); }
 .hero__ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.nobr { white-space: nowrap; }
 
 /* "open to" status: a device-coloured chip that reads on any sky */
 .status {
@@ -341,7 +359,7 @@ p { margin: 0; }
   display: inline-flex; align-items: center; gap: 8px;
   padding: 12px 20px;
   border-radius: 10px;
-  font-family: var(--display); font-weight: 800; font-size: 16px;
+  font-family: var(--display); font-weight: 800; font-size: 16px; line-height: 1.6; /* same height for <a> and <button> */
   text-decoration: none;
   border: 1px solid transparent;
   cursor: pointer;
@@ -464,8 +482,9 @@ p { margin: 0; }
   transition: opacity .3s, transform .3s, filter .3s;
 }
 .tsi__sign.is-unknown { opacity: .12; transform: scale(.85); filter: grayscale(1); }
-.tsi__readout { display: flex; align-items: baseline; gap: 8px; font-family: var(--hud); font-size: 13px; color: var(--dim); }
-.tsi__readout b { flex: none; font-size: 20px; color: var(--paper); font-variant-numeric: tabular-nums; }
+/* number and caption are one sentence in normal flow: a wrapped caption returns to the number's left edge */
+.tsi__readout { font-family: var(--hud); font-size: 13px; color: var(--dim); }
+.tsi__readout b { font-size: 20px; color: var(--paper); font-variant-numeric: tabular-nums; }
 
 /* instrument cluster: always a dark dashboard */
 .cluster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -567,6 +586,8 @@ p { margin: 0; }
    is where the figure starts). On phones the pin moves to the left gutter. */
 @media (min-width: 861px) {
   #pointsmax .stop__pin { left: 50%; }
+  /* the route into the next stop bends away from the pin above; this keeps the car's halo clear of the end of the stats row's rule */
+  #side-roads .stop__pin { left: 48.5%; }
 }
 .shot img { display: block; width: 100%; height: auto; }
 .shot figcaption { margin-top: 14px; font-family: var(--hud); font-size: 12px; color: var(--dim); }
@@ -635,6 +656,19 @@ p { margin: 0; }
   .hero__title { font-size: clamp(2rem, min(4vw, 8vh), 3.6rem); }
   .hero__lede { font-size: .95em; max-width: 56ch; }
 }
+/* mid widths (tablet landscape, small laptops): keep the three hero buttons on one row */
+@media (min-width: 861px) and (max-width: 1100px) {
+  .hero__ctas { gap: 10px; }
+  .hero__ctas .btn { padding: 12px 15px; }
+}
+@media (min-width: 861px) and (max-width: 1000px) {
+  .hero { grid-template-columns: 1.4fr 1fr; }
+  .hero__ctas .btn { padding: 12px 12px; font-size: 15px; }
+}
+@media (min-width: 861px) and (max-width: 900px) {
+  .hero__ctas { gap: 8px; }
+  .hero__ctas .btn { padding: 12px 10px; }
+}
 @media (max-width: 860px), (pointer: coarse) {
   /* compact bar, but the one button in it is a full 44px target */
   .hud-top { padding-top: calc(env(safe-area-inset-top, 0px) + 8px); padding-bottom: 8px; }
@@ -651,7 +685,6 @@ p { margin: 0; }
   .cluster { grid-template-columns: 1fr; }
   .gauge { grid-row: auto; }
   .hud-top__maneuver { font-size: 16px; }
-  .hud-top__inner { width: 100%; }
   .hud-top__text { width: auto; flex: 1; }
   .hud-odo__val { font-size: 13px; }
 }
@@ -660,6 +693,8 @@ p { margin: 0; }
   .express__points li { font-size: .9em; line-height: 1.45; }
   .dest__email { font-size: 13px; padding-left: 12px; }
   .hud-top__express { padding: 0 12px; }
+  .hud-top__lane { display: none; } /* the button reads "Express" here; its accessible name stays "Express lane" */
+  .express__scenic { margin-top: -2px; }
   .hero__ctas .btn--go { flex: 1 1 100%; justify-content: center; }
   .hero__ctas .btn--ghost { flex: 1 1 0; justify-content: center; white-space: nowrap; }
   .hud-top__odo { display: none; }
@@ -668,16 +703,35 @@ p { margin: 0; }
   .statrow { grid-template-columns: 1fr 1fr; }
   .tsi__road { grid-template-columns: repeat(5, 1fr); }
   .tsi__sign { font-size: 13px; }
-  /* number on its own line, caption balanced beneath it, so a wrapped caption
-     never hangs under a half-empty row */
-  .tsi__readout { flex-direction: column; align-items: flex-start; gap: 2px; }
-  .tsi__readout span { font-size: 12px; line-height: 1.4; text-wrap: balance; }
+  .tsi__readout { line-height: 1.4; }
+  .tsi__readout span { font-size: 12px; }
   .boarding b { font-size: 30px; }
 }
 
 @media (max-width: 360px) {
-  /* the longer captions take two lines here: reserve both so the card doesn't jump when toggling */
-  .tsi__readout span { min-height: 2.8em; }
+  /* the smallest phones: the top bar still has to show a whole instruction and a one-line distance */
+  .hud-top__inner { gap: 10px; }
+  .hud-top__express { padding: 0 10px; }
+  .hud-top__dist { letter-spacing: .04em; }
+}
+@media (max-width: 420px) {
+  /* two of the three captions take two lines here: reserve both so the card doesn't jump when toggling */
+  .tsi__readout { min-height: 52px; }
+}
+
+/* short windows (small laptops, phones): the express lane is for people in a hurry, so its buttons go
+   above the bullet list and the spacing tightens. Visual order only moves the bullets; the tab order
+   (close, resume, LinkedIn, film, email, scenic) is unchanged. */
+@media (max-height: 760px) {
+  .express__inner { gap: 10px; padding: 18px clamp(18px, 4vw, 32px) 20px; }
+  .express h2 { font-size: clamp(1.7rem, 4vw, 2.2rem); }
+  .express__sub, .express .status { line-height: 1.4; }
+  .express__actions { order: 1; }
+  .express__points { order: 2; gap: 10px; }
+  .express__scenic { order: 3; margin-top: -10px; }
+}
+@media (min-width: 861px) and (max-height: 760px) {
+  .express { max-width: 760px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

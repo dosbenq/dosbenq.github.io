@@ -606,3 +606,23 @@ const SKIES = {
     else fallback();
   });
 })();
+
+/* ============ SKIP LINK ============ */
+(function () {
+  const link = document.querySelector('.skip-link');
+  const main = document.getElementById('drive');
+  if (!link || !main) return;
+  // <main> is focusable only while the skip link is moving focus into it. A permanent tabindex made
+  // "click a paragraph, press Tab" jump back to the first link in main and scroll to the top.
+  const release = () => {
+    main.removeAttribute('tabindex');
+    main.removeEventListener('blur', release);
+    document.removeEventListener('pointerdown', release, true);
+  };
+  link.addEventListener('click', () => {
+    main.setAttribute('tabindex', '-1');
+    main.addEventListener('blur', release);
+    document.addEventListener('pointerdown', release, true);
+    main.focus({ preventScroll: true });
+  });
+})();
