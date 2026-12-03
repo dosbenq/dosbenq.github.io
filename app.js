@@ -164,7 +164,8 @@ const SKIES = {
     hud.classList.remove('is-arrived');
     const next = allStops[nextIdx];
     hudDist.textContent = pos <= pts[0].y + 2 && nextIdx === 1 ? 'Start · ' + fmtDist(pts[1].y - pos).toLowerCase() : fmtDist(pts[nextIdx].y - pos);
-    hudManeuver.textContent = (window.innerWidth <= 560 && next.dataset.maneuverShort) || next.dataset.maneuver;
+    const maneuverText = (window.innerWidth <= 560 && next.dataset.maneuverShort) || next.dataset.maneuver;
+    if (hudManeuver.textContent !== maneuverText) hudManeuver.textContent = maneuverText; // a live region: only touch it when the stop changes
     const dx = pts[nextIdx].x - pts[nextIdx - 1].x;
     hudArrow.style.transform = `rotate(${Math.abs(dx) < 20 ? 0 : dx > 0 ? 40 : -40}deg)`;
 

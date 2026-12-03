@@ -53,6 +53,19 @@ body {
 img { max-width: 100%; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--sodium); outline-offset: 3px; border-radius: 2px; }
+main:focus { outline: none; }
+/* off-screen until it takes keyboard focus, then slides into view */
+.skip-link {
+  position: fixed; top: 8px; left: 8px; z-index: 100;
+  padding: 12px 18px;
+  background: var(--sodium); color: #0b1220;
+  font-family: var(--display); font-weight: 800; font-size: 16px; line-height: 1.2;
+  text-decoration: none;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px -10px #000a;
+  transform: translateY(calc(-100% - 24px));
+}
+.skip-link:focus-visible { transform: none; outline-offset: 2px; }
 h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.05; }
 p { margin: 0; }
 
@@ -112,7 +125,8 @@ p { margin: 0; }
 }
 .hud-top__inner {
   display: flex; align-items: center; gap: 14px;
-  width: min(920px, 100%);
+  /* exactly the content column (.region > .stop is 1200px minus its gutters), so no body text shows beside the bar */
+  width: min(calc(1200px - 2 * var(--gutter)), 100%);
   margin-inline: auto;
   padding: 8px 10px 8px 10px;
   background: var(--dev-bg);
@@ -200,6 +214,9 @@ p { margin: 0; }
 
 .hero__hurry {
   align-self: flex-start;
+  display: inline-flex; align-items: center;
+  /* 44px tap area without adding 27px of visual height: the extra is cancelled by the negative margin */
+  min-height: 44px; margin-block: -13px;
   background: none; border: 0; padding: 0;
   font-family: var(--hud); font-size: 13px; letter-spacing: .04em;
   color: var(--paper);
@@ -369,19 +386,12 @@ p { margin: 0; }
 }
 .filmcard__play svg { width: 30px; height: 30px; fill: var(--dev-bg); margin-left: 4px; }
 .filmcard__media:hover .filmcard__play { transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 0 0 16px color-mix(in srgb, var(--sodium) 25%, transparent); }
-.filmcard__badge {
-  position: absolute; right: 10px; bottom: 10px;
-  font-family: var(--hud); font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
-  color: var(--dev-text);
-  background: #0b1220cc;
-  padding: 4px 8px; border-radius: 6px;
-}
 .filmcard__caption { display: flex; flex-direction: column; gap: 2px; padding-inline: 6px; font-size: 15px; line-height: 1.4; }
 .filmcard__caption .hud-label { color: var(--sodium); }
 .filmcard__foot { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--dev-line); padding: 12px 6px 4px; }
 .filmcard__foot div { display: flex; flex-direction: column; }
 .filmcard__foot b { font-family: var(--display); font-weight: 900; font-size: 24px; line-height: 1; }
-.filmcard__foot span { font-family: var(--hud); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dev-dim); }
+.filmcard__foot span { font-family: var(--hud); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--dev-dim); }
 
 
 /* ============ ROAD EVENTS ============ */
@@ -416,6 +426,7 @@ p { margin: 0; }
 .toggle {
   display: inline-flex; align-items: center; gap: 10px;
   font-family: var(--hud); font-size: 13px;
+  min-height: 44px;
   padding: 8px 12px;
   border-radius: 8px;
   background: var(--dev-bg);
@@ -447,7 +458,7 @@ p { margin: 0; }
   background: #fff;
   color: #111;
   display: grid; place-items: center;
-  font-family: var(--display); font-weight: 900; font-size: clamp(9px, 1vw, 13px);
+  font-family: var(--display); font-weight: 900; font-size: clamp(12px, 1vw, 13px);
   transition: opacity .3s, transform .3s, filter .3s;
 }
 .tsi__sign.is-unknown { opacity: .12; transform: scale(.85); filter: grayscale(1); }
@@ -547,7 +558,7 @@ p { margin: 0; }
 .shot__bar span {
   flex: 1; min-width: 0; margin-left: 10px; padding: 3px 10px; border-radius: 6px;
   background: var(--dev-bg); color: var(--dev-dim);
-  font-family: var(--hud); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-family: var(--hud); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 /* the pin sits in the gutter between the text and the screenshot, not on the
    screenshot's edge (the generic left-stop pin is on the 56% grid line, which
@@ -615,6 +626,19 @@ p { margin: 0; }
 @media (max-width: 1100px) {
   .hud-top__horizon { display: none; }
 }
+/* short laptop windows (about 600-760px tall): keep the whole button row on the first screen */
+@media (min-width: 861px) and (max-height: 760px) {
+  .hero { padding-block-start: calc(var(--hud-h) + 1.5rem); }
+  .hero__copy { gap: 1rem; }
+  .hero__title { font-size: clamp(2rem, min(4vw, 8vh), 3.6rem); }
+  .hero__lede { font-size: .95em; max-width: 56ch; }
+}
+@media (max-width: 860px), (pointer: coarse) {
+  /* compact bar, but the one button in it is a full 44px target */
+  .hud-top { padding-top: calc(env(safe-area-inset-top, 0px) + 8px); padding-bottom: 8px; }
+  .hud-top__inner { padding: 6px 8px; }
+  .hud-top__express { min-height: 44px; padding: 0 14px; }
+}
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; }
   .region > .stop--left, .region > .stop--right { display: block; padding-left: calc(var(--gutter) + 30px); }
@@ -633,7 +657,9 @@ p { margin: 0; }
   .express__inner { gap: 12px; padding: 18px; }
   .express__points li { font-size: .9em; line-height: 1.45; }
   .dest__email { font-size: 13px; padding-left: 12px; }
-  .hud-top__express { padding: 8px; font-size: 10px; }
+  .hud-top__express { padding: 0 12px; }
+  .hero__ctas .btn--go { flex: 1 1 100%; justify-content: center; }
+  .hero__ctas .btn--ghost { flex: 1 1 0; justify-content: center; white-space: nowrap; }
   .hud-top__odo { display: none; }
 }
 @media (max-width: 480px) {
