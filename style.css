@@ -76,6 +76,8 @@ p { margin: 0; }
   color: var(--dim);
 }
 .eyebrow { color: var(--accent); }
+/* the hero line sits on the lighter violet of the dawn sky: a brighter amber keeps it readable on small phones */
+.hero .eyebrow { color: #ffb44d; }
 
 /* ============ SKY ============ */
 .sky {
@@ -746,3 +748,8 @@ p { margin: 0; }
 /* line-art landmarks: finer than the flat silhouettes, closer to the map layer */
 .landmark--line { fill: none; stroke: var(--paper); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .32; }
 .landmark--line .landmark__win { stroke-width: 3; opacity: .65; }
+
+/* on desktop one of the three demo captions wraps to a second line: reserve it so the page below doesn't shift */
+@media (min-width: 861px) {
+  .tsi__readout { min-height: 61px; }
+}

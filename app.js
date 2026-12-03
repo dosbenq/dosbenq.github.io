@@ -386,7 +386,7 @@ const SKIES = {
     const dodge = window.innerWidth > 860;
     const hits = (x, y, k) => {
       const l = x - rad * k * 1.15 - PAD, rt = x + rad * k * 1.15 + PAD, t = y - rad * k * 0.92 - PAD, b = y + rad * k * 0.92 + PAD;
-      return (dodge && avoid.some(a => l < a.r && rt > a.l && t < a.b && b > a.t))
+      return avoid.some(a => (dodge || a.band) && l < a.r && rt > a.l && t < a.b && b > a.t)
         || placed.some(p => l < p.r && rt > p.l && t < p.b && b > p.t);
     };
     let spot = null;
@@ -511,7 +511,7 @@ const SKIES = {
         const r = el.getBoundingClientRect();
         // The destination sits on the light sunrise sky, where a dark map blob reads as a grey
         // patch beside the panel: keep the whole band clear.
-        if (el.classList.contains('dest')) return { l: 0, t: r.top - rb.top, r: cw, b: r.bottom - rb.top };
+        if (el.classList.contains('dest')) return { l: 0, t: r.top - rb.top, r: cw, b: r.bottom - rb.top, band: true };
         return { l: r.left - rb.left, t: r.top - rb.top, r: r.right - rb.left, b: r.bottom - rb.top };
       });
       placed = [];
@@ -653,6 +653,14 @@ const SKIES = {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
     else fallback();
   });
+})();
+
+/* ============ TEASER: no autoplaying loop for visitors who asked for less motion ============ */
+(function () {
+  const teaser = document.querySelector('.filmcard__teaser');
+  if (!teaser || !reduceMotion) return;
+  teaser.removeAttribute('autoplay');
+  teaser.pause();
 })();
 
 /* ============ SKIP LINK ============ */
