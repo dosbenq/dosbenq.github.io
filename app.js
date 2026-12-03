@@ -155,7 +155,6 @@ const SKIES = {
 
     if (nextIdx === -1) {
       hud.classList.add('is-arrived');
-      hud.classList.remove('is-reroute');
       hudDist.textContent = 'Arrived';
       hudManeuver.textContent = 'You have arrived';
       hudArrow.style.transform = 'rotate(0deg)';
@@ -164,7 +163,6 @@ const SKIES = {
     }
     hud.classList.remove('is-arrived');
     const next = allStops[nextIdx];
-    hud.classList.toggle('is-reroute', next.id === 'reroute');
     hudDist.textContent = pos <= pts[0].y + 2 && nextIdx === 1 ? 'Start · ' + fmtDist(pts[1].y - pos).toLowerCase() : fmtDist(pts[nextIdx].y - pos);
     hudManeuver.textContent = (window.innerWidth <= 560 && next.dataset.maneuverShort) || next.dataset.maneuver;
     const dx = pts[nextIdx].x - pts[nextIdx - 1].x;
@@ -388,7 +386,7 @@ const SKIES = {
       canvas.height = Math.round(ch * dpr);
       const ctx = canvas.getContext('2d');
       const rb = region.getBoundingClientRect();
-      avoid = [...region.querySelectorAll('.stop__body > *, .hero__copy > *, .filmcard, .reroute__inner, .shot')].map(el => {
+      avoid = [...region.querySelectorAll('.stop__body > *, .hero__copy > *, .filmcard, .newlane__inner, .shot')].map(el => {
         const r = el.getBoundingClientRect();
         return { l: r.left - rb.left, t: r.top - rb.top, r: r.right - rb.left, b: r.bottom - rb.top };
       });
