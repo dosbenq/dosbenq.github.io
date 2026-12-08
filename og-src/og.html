@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!-- Source for assets/og.png (the link preview image). Open at 1200x630 and screenshot:
+     node og-src/render.js -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@600;800;900&family=Overpass+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; position: relative; color: #ece5d3;
+    background: linear-gradient(#1b2146, #3d2a55 45%, #93505f); font-family: "Newsreader", Georgia, serif; }
+  svg.map { position: absolute; inset: 0; }
+  .mono { font-family: "Overpass Mono", monospace; text-transform: uppercase; letter-spacing: .12em; }
+  .left { position: absolute; left: 48px; top: 54px; width: 620px; }
+  .eyebrow { font-size: 13px; color: #f5a63d; }
+  h1 { font-family: "Overpass", sans-serif; font-weight: 900; font-size: 64px; line-height: 1; letter-spacing: -.02em; margin-top: 18px; text-wrap: balance; }
+  h1 span { display: block; color: #f5a63d; margin-top: .14em; }
+  .who { position: absolute; left: 48px; bottom: 44px; font-size: 24px; line-height: 1.35; color: #e6dfd0; }
+  .who b { font-family: "Overpass", sans-serif; font-weight: 800; color: #ece5d3; }
+  .city { position: absolute; left: 744px; top: 44px; color: #ece5d366; }
+  .city b { display: block; font-size: 24px; font-weight: 600; letter-spacing: .25em; }
+  .city span { font-size: 12px; letter-spacing: .25em; }
+  .card { position: absolute; left: 708px; top: 132px; width: 444px; padding: 22px 22px 20px; border-radius: 18px;
+    background: #0b1220f2; border: 1px solid #24314a; box-shadow: 0 30px 60px -30px #000; }
+  .card__head { display: flex; justify-content: space-between; font-size: 11px; color: #8f9ab0; }
+  .card__head span:last-child { color: #69d5ae; }
+  ol { list-style: none; padding: 0; margin: 20px 0 0; position: relative; }
+  ol::before { content: ""; position: absolute; left: 5px; top: 10px; bottom: 12px; border-left: 2px dotted #8f9ab0; opacity: .7; }
+  li { display: flex; align-items: center; gap: 12px; height: 31px; font-size: 16.5px; position: relative; }
+  li i { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #f5a63d; background: #0b1220; }
+  li em { font-style: normal; font-family: "Overpass Mono", monospace; font-weight: 600; font-size: 13px; color: #8f9ab0; width: 36px; }
+  li.lane { color: #f5a63d; }
+  li.lane i { background: #f5a63d; }
+  li.dest { font-family: "Overpass", sans-serif; font-weight: 800; }
+  li.dest i { background: #69d5ae; border-color: #69d5ae; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #24314a; margin-top: 16px; padding-top: 14px; }
+  .stats b { display: block; font-family: "Overpass", sans-serif; font-weight: 900; font-size: 26px; line-height: 1; }
+  .stats span { font-size: 11px; color: #8f9ab0; }
+</style>
+</head>
+<body>
+<svg class="map" viewBox="0 0 1200 630" fill="none" aria-hidden="true">
+  <g stroke="#ece5d3" stroke-opacity=".07" stroke-width="1">
+    <path d="M0 96 L1200 40 M0 236 L1200 180 M0 376 L1200 320 M0 516 L1200 460 M90 0 L150 630 M330 0 L390 630 M570 0 L630 630 M810 0 L870 630 M1050 0 L1110 630"/>
+  </g>
+  <g stroke="#ece5d3" stroke-opacity=".12" stroke-width="2.5">
+    <ellipse cx="760" cy="330" rx="300" ry="250"/><ellipse cx="760" cy="330" rx="520" ry="430"/>
+    <path d="M760 330 L1200 120 M760 330 L300 630 M760 330 L620 0"/>
+  </g>
+  <path d="M1105 -20 C1060 120 1150 250 1110 400 C1085 500 1140 580 1120 650" stroke="#78afe6" stroke-opacity=".2" stroke-width="34" stroke-linecap="round"/>
+</svg>
+
+<div class="left">
+  <p class="eyebrow mono">Aditya Aggarwal · Delhi → Bengaluru → Durham →</p>
+  <h1>I&rsquo;ve shipped software that cars and trucks depend on.<span>Code, delivery and the business case.</span></h1>
+</div>
+<p class="who"><b>Engineering, program and product.</b> Five years at HARMAN · Duke MEM</p>
+
+<div class="city mono"><b>New Delhi</b><span>28.61°N 77.21°E</span></div>
+<div class="card">
+  <div class="card__head mono"><span>Route overview</span><span>7 stops</span></div>
+  <ol>
+    <li><i></i><em>2016</em>IIIT Delhi · ECE + Economics</li>
+    <li><i></i><em>2020</em>HARMAN · Navigation &amp; ADAS</li>
+    <li class="lane"><i></i><em>2025</em>New lane · Engineering + the business</li>
+    <li><i></i><em>2025</em>Wheels up · Bengaluru → Durham</li>
+    <li><i></i><em>2025</em>Duke · Engineering Management</li>
+    <li><i></i><em>2026</em>PointsMax · Side project</li>
+    <li class="dest"><i></i><em>2027</em>Your team?</li>
+  </ol>
+  <div class="stats">
+    <div><b>10</b><span class="mono">Years</span></div>
+    <div><b>14,000</b><span class="mono">Km flown</span></div>
+    <div><b>3</b><span class="mono">Cities</span></div>
+  </div>
+</div>
+</body>
+</html>

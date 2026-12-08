@@ -3,14 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Aditya Aggarwal · Engineer turned product builder</title>
-  <meta name="description" content="Engineer turned product builder: five years shipping navigation and ADAS at HARMAN, Duke MEM (December 2026), building PointsMax. Open to PM and TPM roles." />
+  <title>Aditya Aggarwal · Engineering, program and product</title>
+  <meta name="description" content="Five years shipping navigation and ADAS software at HARMAN for Audi, BMW, MAN and Daimler. Duke MEM (December 2026). Open to product, program and engineering roles." />
   <link rel="canonical" href="https://dosbenq.github.io/" />
   <meta property="og:title" content="Aditya Aggarwal: The Long Way Round" />
-  <meta property="og:description" content="I built the software that tells cars what's ahead. Now I build products." />
+  <meta property="og:description" content="I've shipped software that cars and trucks depend on. Code, delivery and the business case." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://dosbenq.github.io/" />
-  <meta property="og:image" content="https://dosbenq.github.io/assets/og.png" />
+  <meta property="og:image" content="https://dosbenq.github.io/assets/og.png?v=2" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Aditya Aggarwal: I've shipped software that cars and trucks depend on. Code, delivery and the business case." />
   <meta name="twitter:card" content="summary_large_image" />
   <script type="application/ld+json">
   {
@@ -19,12 +22,12 @@
     "name": "Aditya Aggarwal",
     "url": "https://dosbenq.github.io/",
     "email": "mailto:aditya.aggarwal@duke.edu",
-    "description": "Engineer turned product builder. Five years shipping navigation and ADAS software at HARMAN, Duke Master of Engineering Management (December 2026), building PointsMax.",
+    "description": "Five years shipping navigation and ADAS software at HARMAN, Duke Master of Engineering Management (December 2026).",
     "alumniOf": [
       { "@type": "CollegeOrUniversity", "name": "Duke University" },
       { "@type": "CollegeOrUniversity", "name": "Indraprastha Institute of Information Technology Delhi" }
     ],
-    "knowsAbout": ["Product management", "Technical program management", "ADAS", "Navigation software", "User research"],
+    "knowsAbout": ["Software engineering", "Product management", "Technical program management", "ADAS", "Navigation software", "User research"],
     "sameAs": ["https://www.linkedin.com/in/adityaxaggarwal", "https://github.com/dosbenq"]
   }
   </script>
@@ -36,19 +39,18 @@
 </head>
 <body>
 
-<!-- Fixed sky: colour, sun and stars are blended by app.js as you scroll -->
-<div class="sky" id="sky" aria-hidden="true">
-  <div class="sky__stars" id="stars"></div>
-  <div class="sky__sun" id="sun"></div>
-</div>
+<a class="skip-link" href="#drive">Skip to content</a>
+
+<!-- Fixed sky: app.js fills this with one layer per sky and wipes them in as you scroll; without JavaScript it stays the plain dawn gradient from the CSS -->
+<div class="sky" id="sky" aria-hidden="true"></div>
 
 <!-- ============ FIXED HUD ============ -->
 <div class="hud-top">
   <div class="hud-top__inner">
     <svg class="hud-top__arrow" id="hud-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l6 7h-4v11h-4V10H6z"/></svg>
-    <div class="hud-top__text" aria-live="polite">
+    <div class="hud-top__text">
       <span class="hud-top__dist" id="hud-dist">Start</span>
-      <span class="hud-top__maneuver" id="hud-maneuver">Scroll to begin the drive</span>
+      <span class="hud-top__maneuver" id="hud-maneuver" aria-live="polite">Scroll to begin the drive</span>
     </div>
     <div class="hud-top__horizon" title="E-Horizon: what's beyond the next curve">
       <span class="hud-label">Then</span>
@@ -58,7 +60,7 @@
       <span class="hud-label" id="sky-label">Dawn</span>
       <span class="hud-odo__val" id="odo">AUG 2016</span>
     </div>
-    <button type="button" class="hud-top__express" data-express>Express lane</button>
+    <button type="button" class="hud-top__express" data-express aria-label="Express lane">Express<span class="hud-top__lane"> lane</span></button>
   </div>
 </div>
 
@@ -70,13 +72,13 @@
       <button type="button" class="express__close" data-close aria-label="Close express lane">×</button>
     </div>
     <h2 id="express-title">Aditya Aggarwal</h2>
-    <p class="express__sub">Engineer turned product builder · Duke MEM, December 2026 · ex-HARMAN</p>
-    <p class="status"><span class="status__dot" aria-hidden="true"></span>Open to PM and TPM roles</p>
+    <p class="express__sub">Engineering, program and product · Duke MEM, December 2026 · ex-HARMAN</p>
+    <p class="status"><span class="status__dot" aria-hidden="true"></span>Open to product, program and engineering roles</p>
     <ul class="express__points">
       <li><b>5 years at HARMAN</b> shipping navigation and ADAS for Audi, BMW, MAN and Daimler. 95% of sprint commitments met over 24 sprints; release cycles cut by 4 months.</li>
       <li><b>$500K in funding</b> won with a six-week proof of concept and build-vs-partner analysis for EU Intelligent Speed Assistance.</li>
-      <li><b>PointsMax</b>, an AI rewards optimizer I built solo from zero to a beta with 10+ testers.</li>
-      <li><b>3.92 GPA</b> at Duke&rsquo;s Master of Engineering Management.</li>
+      <li><b>50% fewer field crashes</b> after a Python log-analysis tool I wrote led us to a critical watchdog-timer bug.</li>
+      <li><b>3.96 GPA</b> at Duke&rsquo;s Master of Engineering Management.</li>
     </ul>
     <div class="express__actions">
       <a class="btn btn--go" href="./assets/Aditya_Aggarwal_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
@@ -91,7 +93,7 @@
 <!-- ============ FILM ============ -->
 <dialog class="film" id="film" aria-label="The Long Way Round, an animated short film">
   <div class="film__head">
-    <span class="hud-label">The Long Way Round · 1:48 · sound on</span>
+    <span class="hud-label">The Long Way Round · 1:47 · sound on</span>
     <button type="button" class="express__close" data-close aria-label="Close film">×</button>
   </div>
   <video id="film-video" poster="./assets/film-poster.jpg" controls playsinline preload="none">
@@ -129,45 +131,49 @@
     <section class="hero stop" data-sky="dawn" data-maneuver="Head out from New Delhi" data-year="2016.6" data-short="Start">
       <span class="stop__pin"></span>
       <div class="hero__copy">
-        <p class="status"><span class="status__dot" aria-hidden="true"></span>Open to PM and TPM roles · graduating December 2026</p>
+        <p class="status"><span class="status__dot" aria-hidden="true"></span><span>Open to product, program and engineering roles · <span class="nobr">Dec 2026 grad</span></span></p>
         <p class="eyebrow">Aditya Aggarwal · Delhi → Bengaluru → Durham → <span class="blink">?</span></p>
-        <h1 class="hero__title">I built the software that tells cars what&rsquo;s ahead.<span>Now I build products.</span></h1>
-        <p class="hero__lede">I&rsquo;m Aditya Aggarwal. I spent five years at HARMAN shipping navigation and driver-assist features for Audi, BMW, MAN and Daimler. Today I&rsquo;m at Duke studying engineering management and building PointsMax. Scroll to take the drive.</p>
+        <h1 class="hero__title">I&rsquo;ve shipped software that cars and trucks depend on.<span>Code, delivery and the business case.</span></h1>
+        <p class="hero__lede">I&rsquo;m Aditya Aggarwal. I spent five years at HARMAN shipping navigation and driver-assist software for Audi, BMW, MAN and Daimler, then took a master&rsquo;s in engineering management at Duke (December 2026).</p>
+        <ul class="hero__proof hero__proof--inline" aria-label="Results at a glance">
+          <li><a href="#harman"><b>$500K</b><span>funding won with a six-week proof of concept</span></a></li>
+          <li><a href="#product-engineer"><b>&minus;4 mo</b><span>off release cycles across OEM programs</span></a></li>
+          <li><a href="#harman"><b>50%</b><span>fewer field crashes after my log tool found the bug</span></a></li>
+        </ul>
         <div class="hero__ctas">
           <a href="#origin" class="btn btn--go">Start the drive <span aria-hidden="true">↓</span></a>
           <button type="button" class="btn btn--ghost" data-film><span aria-hidden="true">▶</span> Watch the film</button>
+          <a class="btn btn--ghost" href="./assets/Aditya_Aggarwal_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
         </div>
         <button type="button" class="hero__hurry" data-express>In a hurry? Take the express lane →</button>
       </div>
 
-      <figure class="filmcard">
-        <button type="button" class="filmcard__media" data-film aria-label="Play The Long Way Round, a 1 minute 48 second animated film narrated by Aditya">
-          <video class="filmcard__teaser" autoplay muted loop playsinline preload="auto" poster="./assets/film-poster.jpg" aria-hidden="true">
+      <div class="filmcard">
+        <button type="button" class="filmcard__media" data-film aria-label="Play The Long Way Round, a 1 minute 47 second animated film narrated by Aditya">
+          <video class="filmcard__teaser" autoplay muted loop playsinline preload="auto" poster="./assets/film-teaser-poster.jpg" aria-hidden="true">
             <source src="./assets/film-teaser.webm" type="video/webm" />
             <source src="./assets/film-teaser.mp4" type="video/mp4" />
           </video>
           <span class="filmcard__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
-          <span class="filmcard__badge" aria-hidden="true">In my own voice · 1:48</span>
         </button>
-        <figcaption class="filmcard__caption">
-          <span class="hud-label">The Long Way Round</span>
+        <div class="filmcard__caption">
+          <span class="hud-label">The Long Way Round · 1:47</span>
           <span>My story as an animated road trip, told in my own voice.</span>
-        </figcaption>
-        <div class="filmcard__foot">
-          <div><b>10</b><span>years</span></div>
-          <div><b>14,000</b><span>km flown</span></div>
-          <div><b>1</b><span>reroute</span></div>
         </div>
-      </figure>
+        <ul class="hero__proof hero__proof--card" aria-label="Results at a glance">
+          <li><a href="#harman"><b>$500K</b><span>funding won with a six-week proof of concept</span></a></li>
+          <li><a href="#product-engineer"><b>&minus;4 mo</b><span>off release cycles across OEM programs</span></a></li>
+          <li><a href="#harman"><b>50%</b><span>fewer field crashes after my log tool found the bug</span></a></li>
+        </ul>
+      </div>
     </section>
 
     <section class="stop stop--left" id="origin" data-sky="dawn" data-maneuver="Start at IIIT Delhi" data-year="2016.6" data-short="IIIT Delhi">
       <span class="stop__pin"></span>
       <div class="stop__body">
         <p class="eyebrow">Aug 2016 – May 2020 · New Delhi</p>
-        <h2>Math, science, and money.</h2>
-        <p>I was always the analytical one. I loved math and science, and building fun things with them, so engineering was the obvious road: a B.Tech in Electronics &amp; Communication at IIIT Delhi.</p>
-        <p>But I also loved the business side. I liked investing, and I wanted to understand how money moves and how the world actually runs. So I added a minor in Economics: game theory, econometrics, finance.</p>
+        <h2>An engineer who minored in economics.</h2>
+        <p>B.Tech in Electronics &amp; Communication at IIIT Delhi, with a minor in Economics: game theory, econometrics, finance. I wanted to know how things are built and how the money behind them moves, and I still work at that overlap.</p>
       </div>
       <svg class="landmark" viewBox="0 0 320 320" aria-hidden="true">
         <!-- India Gate -->
@@ -184,19 +190,19 @@
   <div class="region" data-city="bengaluru">
     <canvas class="region__map" aria-hidden="true"></canvas>
 
-    <section class="stop stop--right sky-light" id="harman" data-sky="day" data-maneuver="Merge onto HARMAN" data-year="2020.8" data-short="HARMAN">
+    <section class="stop stop--right sky-light" id="harman" data-sky="day" data-maneuver="Merge onto HARMAN" data-maneuver-short="To HARMAN" data-year="2020.8" data-short="HARMAN">
       <span class="stop__pin"></span>
       <div class="stop__body">
         <p class="eyebrow">Oct 2020 – Mar 2023 · Bengaluru · Associate Software Engineer</p>
-        <h2>Navigation and ADAS for trucks and cars on three continents.</h2>
+        <h2>Navigation and ADAS for Audi, BMW, MAN and Daimler.</h2>
         <p>Location-Based Services at HARMAN (a Samsung company): the software that knows the road, the speed limit and what&rsquo;s around the next bend.</p>
 
         <div class="event event--demo">
           <div class="event__head">
             <span class="sign sign--info" aria-hidden="true">i</span>
-            <h3>The camera goes blind. The map doesn&rsquo;t.</h3>
+            <h3>Traffic-sign coverage from 75% to 95% when the camera can&rsquo;t see.</h3>
           </div>
-          <p>For MAN trucks across the EU, I delivered Traffic Sign Information: sign data from the map, fed into HARMAN&rsquo;s platform and exposed via API, so the truck still knows the limit when its camera can&rsquo;t see. Try it.</p>
+          <p>A truck&rsquo;s camera can&rsquo;t always read the speed signs. For MAN trucks across the EU, I delivered Traffic Sign Information: sign data from the map, fed into HARMAN&rsquo;s platform and exposed via API, so the truck still knows the limit. Try it.</p>
           <div class="tsi" id="tsi">
             <div class="tsi__controls">
               <button type="button" class="toggle" id="tsi-camera" aria-pressed="true">Camera <b>ON</b></button>
@@ -210,17 +216,17 @@
         <div class="event">
           <div class="event__head">
             <span class="sign sign--warn" aria-hidden="true">!</span>
-            <h3>The watchdog that kept biting.</h3>
+            <h3>Field crashes cut by 50%.</h3>
           </div>
-          <p>Field crashes were slow to trace, so I wrote a Python tool that parses ADAS logs automatically. It led us to a critical watchdog-timer bug. Fixing it cut crash frequency by <b class="hl">50%</b>.</p>
+          <p>Crashes in the field were slow to trace, so I wrote a Python tool that parses ADAS logs automatically. It led us to a critical watchdog-timer bug, and fixing it cut crash frequency by <b class="hl">50%</b>.</p>
         </div>
 
         <div class="event">
           <div class="event__head">
-            <span class="sign sign--closed" aria-hidden="true"></span>
-            <h3>$500K secured. Then: road closed.</h3>
+            <span class="sign sign--info" aria-hidden="true">$</span>
+            <h3>$500K in funding from a six-week proof of concept.</h3>
           </div>
-          <p>I led a six-week proof of concept for an Intelligent Speed Assistance protocol suite, tied to the EU ISA mandate. My feasibility and build-vs-partner analysis won <b class="hl">$500K</b> in development funding. Then OEM timelines shifted and the program was shelved. Good analysis doesn&rsquo;t guarantee the road stays open.</p>
+          <p>The EU was making Intelligent Speed Assistance mandatory. I led a six-week proof of concept for an ISA protocol suite, wrote the feasibility and build-vs-partner analysis, and presented the recommendation that secured <b class="hl">$500K</b> in development funding. The program was later shelved when OEM timelines shifted.</p>
         </div>
       </div>
       <svg class="landmark landmark--line" viewBox="0 0 360 320" aria-hidden="true">
@@ -236,8 +242,8 @@
       <span class="stop__pin"></span>
       <div class="stop__body">
         <p class="eyebrow">Mar 2023 – Jul 2025 · Bengaluru · Product Engineer</p>
-        <h2>Less code, more calls about what ships.</h2>
-        <p>I owned cross-functional delivery for an augmented-reality navigation feature for global OEM customers, aligning teams in the US, EU and India on requirements, API dependencies and release scope.</p>
+        <h2>Still building.<br>Now also deciding what ships.</h2>
+        <p>I ran delivery for an augmented-reality navigation feature for global OEM customers, with teams in the US, EU and India. I kept them aligned on requirements, API dependencies and release scope, and we delivered 95% of what we committed to across 24 sprints.</p>
 
         <div class="cluster" aria-label="Results as Product Engineer">
           <div class="gauge" data-from="28" data-to="38">
@@ -258,7 +264,7 @@
           </div>
           <div class="dial">
             <span class="dial__val">5 × 3</span>
-            <span class="dial__label">Audi ADAS change requests sequenced across 3 markets</span>
+            <span class="dial__label">Five Audi ADAS change requests sequenced across three markets, every release on schedule</span>
           </div>
         </div>
 
@@ -274,22 +280,22 @@
     </section>
   </div>
 
-  <!-- ===================== THE TURN + FLIGHT ===================== -->
+  <!-- ===================== THE NEW LANE + FLIGHT ===================== -->
   <div class="region" data-city="ocean">
     <canvas class="region__map" aria-hidden="true"></canvas>
 
-    <section class="stop stop--full reroute" id="reroute" data-sky="dusk" data-maneuver="Recalculating route" data-year="2025.4" data-short="Reroute">
+    <section class="stop stop--full newlane" id="new-lane" data-sky="dusk" data-maneuver="Road widens: add a lane" data-maneuver-short="Road widens" data-year="2025.4" data-short="New lane">
       <span class="stop__pin"></span>
-      <div class="reroute__inner">
-        <span class="reroute__badge"><span class="pulse"></span> Recalculating</span>
-        <h2 class="reroute__title">New route:<br><span>Engineering</span> <em>→</em> Product</h2>
-        <p class="reroute__story">At HARMAN I often had a business opinion, or a doubt. But engineers are handed tasks, not a vote. I watched a lot of effort go into decisions that didn&rsquo;t make business sense, built only because they were on the plan.</p>
-        <p class="reroute__story">I wanted to help decide <em>what</em> gets built, not only <em>how</em>.</p>
+      <div class="newlane__inner">
+        <span class="newlane__badge"><span class="pulse"></span> Road widens</span>
+        <h2 class="newlane__title">New lane:<br>Engineering <em>+</em> the business</h2>
+        <p class="newlane__story">At HARMAN I often had a business opinion about what we were building. The work that pulled me in sat where engineering meets the business: the build-vs-partner analysis that won $500K, the dashboards that helped leads make scope calls faster.</p>
+        <p class="newlane__story">I wanted to help decide <em>what</em> gets built, as well as <em>how</em>.</p>
         <blockquote>&ldquo;I&rsquo;m drawn to products where the complexity underneath makes something feel effortless above.&rdquo;</blockquote>
       </div>
     </section>
 
-    <section class="stop stop--left flight" id="flight" data-sky="dusk" data-maneuver="Take off for Durham" data-year="2025.55" data-short="Flight">
+    <section class="stop stop--left flight" id="flight" data-sky="dusk" data-maneuver="Take off for Durham" data-maneuver-short="To Durham" data-year="2025.55" data-short="Flight">
       <span class="stop__pin"></span>
       <div class="stop__body">
         <p class="eyebrow">Aug 2025 · BLR → RDU · about 14,000 km</p>
@@ -313,11 +319,11 @@
       <span class="stop__pin"></span>
       <div class="stop__body">
         <p class="eyebrow">Aug 2025 – Dec 2026 · Durham, NC · Master of Engineering Management</p>
-        <h2>Learning the business side of the map.</h2>
-        <p>Engineering management takes management skills and points them at engineering and high tech, which is exactly where I wanted to sharpen. <b class="hl">3.92 GPA</b> so far, with coursework in competitive strategy, digital transformation, AI and the future of work, marketing, finance, and design thinking. Teaching assistant for graduate Marketing in Spring 2026.</p>
+        <h2>Duke: the business side of the map.</h2>
+        <p><b class="hl">3.96 GPA</b> in Duke&rsquo;s Master of Engineering Management, with coursework in competitive strategy, finance, marketing, digital transformation, design thinking, and AI and the future of work. Teaching assistant for graduate Marketing in Spring 2026.</p>
 
         <div class="event">
-          <div class="event__head"><span class="sign sign--info" aria-hidden="true">?</span><h3>ForOurLastNames: the barrier was trust.</h3></div>
+          <div class="event__head"><span class="sign sign--info" aria-hidden="true">?</span><h3>ForOurLastNames: 15+ interviews changed the product&rsquo;s direction.</h3></div>
           <p>As a student consultant I ran 15+ jobs-to-be-done interviews. People didn&rsquo;t lack information; they lacked trust. Referrals from people they already knew made them comfortable trying something new. That moved the product from a pure tech tool toward a trust-based referral model. I turned the research into personas and journey maps in Figma.</p>
         </div>
 
@@ -339,32 +345,14 @@
       </svg>
     </section>
 
-    <section class="stop stop--left" id="pointsmax" data-sky="night" data-maneuver="Build PointsMax" data-year="2026.0" data-short="PointsMax">
+    <section class="stop stop--left" id="pointsmax" data-sky="night" data-maneuver="Side project: PointsMax" data-year="2026.0" data-short="PointsMax">
       <span class="stop__pin"></span>
       <div class="stop__body">
-        <p class="eyebrow">Jan 2026 – now · Solo founder</p>
-        <h2>PointsMax: navigation for your points.</h2>
-        <p>Credit card points and deal-hunting are my side passion. I kept noticing how skewed hotel and airline loyalty can be: you pay full price and still don&rsquo;t get the privileges the program promises.</p>
-        <p>I was optimizing all of it by hand. I searched everywhere for a tool that did it for me and found nothing; everyone still does it manually. So I built one. PointsMax helps travelers who juggle five to eight loyalty programs see what a redemption is really worth at the moment they book.</p>
-        <p>I built the beta from zero on my own: user research, product design, onboarding, backend architecture and the AI recommendation workflow.</p>
-        <div class="statrow">
-          <div><b>0 → 1</b><span>built solo</span></div>
-          <div><b>10+</b><span>beta testers</span></div>
-          <div><b>5–8</b><span>programs per traveler</span></div>
-        </div>
-        <p class="pm-cta">
-          <a class="btn btn--go" href="https://pointsmax-delta.vercel.app/us/how-it-works" target="_blank" rel="noopener">Try PointsMax <span aria-hidden="true">↗</span></a>
-          <span class="pm-cta__note">Live beta · free to try</span>
-        </p>
+        <p class="eyebrow">Jan 2026 – now · Solo build</p>
+        <h2>PointsMax: a side project in progress.</h2>
+        <p>I work out credit card points by hand for my own trips and couldn&rsquo;t find a tool that did it, so I started building one. The idea: show a traveler what a redemption is really worth at the moment they book.</p>
+        <p>It&rsquo;s a prototype I&rsquo;m still building on my own, from user research and product design to the backend and the AI recommendation workflow.</p>
       </div>
-      <figure class="shot">
-        <a class="shot__browser" href="https://pointsmax-delta.vercel.app/us/how-it-works" target="_blank" rel="noopener">
-          <span class="shot__bar" aria-hidden="true"><i></i><i></i><i></i><span>pointsmax-delta.vercel.app</span></span>
-          <img src="./assets/pointsmax-value.webp" width="1000" height="765" loading="lazy" decoding="async"
-               alt="PointsMax How it works page: 100,000 Chase points are worth $1,000 as cash back, $1,500 in the Chase travel portal, or $4,200+ as a Lufthansa business-class seat to Europe." />
-        </a>
-        <figcaption>The live beta: what 100,000 points are really worth</figcaption>
-      </figure>
     </section>
 
     <section class="stop stop--right" id="side-roads" data-sky="night" data-maneuver="Scenic detour: side roads" data-maneuver-short="Scenic detour" data-year="2026.4" data-short="Side roads">
@@ -382,12 +370,6 @@
             <span class="side__label">Students mentored in math and science with Shanti Sahyog</span>
           </div>
         </div>
-        <h3 class="sub">Fingenuous, my finance blog</h3>
-        <ul class="posts">
-          <li><a href="https://fingenuous.wixsite.com/fingenuous/post/what-does-p-e-ratio-really-mean" target="_blank" rel="noopener">What does the P/E ratio really mean? <span aria-hidden="true">↗</span></a></li>
-          <li><a href="https://fingenuous.wixsite.com/fingenuous/post/crypto-everything-you-need-to-know" target="_blank" rel="noopener">Crypto: everything you need to know <span aria-hidden="true">↗</span></a></li>
-          <li><a href="https://fingenuous.wixsite.com/fingenuous/post/why-your-indian-mutual-fund-probably-underperforms-its-benchmark" target="_blank" rel="noopener">Why your Indian mutual fund probably underperforms its benchmark <span aria-hidden="true">↗</span></a></li>
-        </ul>
       </div>
       <svg class="landmark landmark--small" viewBox="0 0 140 180" aria-hidden="true">
         <!-- chess knight -->
@@ -406,8 +388,8 @@
         </div>
         <p class="eyebrow">Destination</p>
         <h2 class="dest__title">Your team?</h2>
-        <p class="dest__pitch">I&rsquo;m looking for a team that moves fast, has fun, and makes a real dent. Bring the destination; I&rsquo;ll help find the route.</p>
-        <p class="dest__eta"><span class="hud-label">ETA</span> Graduating December 2026 · open to product and program management roles</p>
+        <p class="dest__pitch">I&rsquo;ve shipped software that cars and trucks depend on, cut release cycles by four months, and won $500K with a business case. I&rsquo;m looking for a team that wants someone who can build the thing and help decide what&rsquo;s worth building. Bring the destination; I&rsquo;ll help find the route.</p>
+        <p class="dest__eta"><span class="hud-label">ETA</span> Duke MEM, December 2026 · open to product, program and engineering roles</p>
         <div class="dest__email">
           <span id="email">aditya.aggarwal@duke.edu</span>
           <button type="button" class="btn btn--go" id="copy-email">Copy email</button>

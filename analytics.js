@@ -151,10 +151,8 @@
     if (href.indexOf('mailto:') === 0) return once('click/email/' + at);
     if (/Resume\.pdf/i.test(href)) return once('click/resume/' + at);
     if (/PayPal_Strategy\.pdf/i.test(href)) return once('click/strategy-pdf');
-    if (/pointsmax/i.test(el.host)) return once('click/pointsmax/' + (el.closest('.shot') ? 'screenshot' : at));
     if (/linkedin\.com/i.test(href)) return once('click/linkedin/' + at);
     if (/github\.com/i.test(href)) return once('click/github/' + at);
-    if (/\/post\//i.test(href)) return once('click/blog/' + slug(href.split('/post/')[1] || ''));
     if (el.host && el.host !== location.host) once('click/other/' + slug(el.host));
   }, true);
 
