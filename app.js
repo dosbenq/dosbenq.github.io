@@ -507,7 +507,7 @@ const SKIES = {
       canvas.height = Math.round(ch * dpr);
       const ctx = canvas.getContext('2d');
       const rb = region.getBoundingClientRect();
-      avoid = [...region.querySelectorAll('.stop__body > *, .hero__copy > *, .filmcard, .newlane__inner, .dest, .shot')].map(el => {
+      avoid = [...region.querySelectorAll('.stop__body > *, .hero__copy > *, .filmcard, .newlane__inner, .dest')].map(el => {
         const r = el.getBoundingClientRect();
         // The destination sits on the light sunrise sky, where a dark map blob reads as a grey
         // patch beside the panel: keep the whole band clear.

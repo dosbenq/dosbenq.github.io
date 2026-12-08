@@ -316,7 +316,6 @@ p { margin: 0; }
 .stop__body > p { max-width: 62ch; color: color-mix(in srgb, var(--paper) 88%, var(--dim)); }
 .aside { font-style: italic; color: color-mix(in srgb, var(--paper) 75%, var(--dim)) !important; border-left: 2px solid var(--accent); padding-left: 14px; }
 .hl { color: var(--accent); font-family: var(--display); font-weight: 800; font-size: 1.05em; }
-.sub { font-size: 1.15rem; font-weight: 800; margin-top: .6rem; }
 
 /* landmark silhouettes fill the empty side of each stop */
 .landmark {
@@ -571,54 +570,11 @@ p { margin: 0; }
   font-family: var(--hud); font-size: 13px;
 }
 
-/* ============ POINTSMAX ============ */
-
-/* real product screens fill the empty side of the PointsMax stop */
-.shot {
-  grid-column: 2; grid-row: 1; align-self: start; justify-self: end;
-  position: sticky; top: 96px;
-  width: 100%; max-width: 560px; margin: 0;
-}
-.shot__browser {
-  display: block; overflow: hidden; text-decoration: none;
-  border-radius: 12px; border: 1px solid var(--dev-line); background: var(--dev-surface);
-  box-shadow: 0 30px 80px -24px rgba(0, 0, 0, .75);
-  transition: transform .3s, box-shadow .3s;
-}
-a.shot__browser:hover { transform: translateY(-4px); box-shadow: 0 36px 90px -22px rgba(0, 0, 0, .8), 0 0 0 1px color-mix(in srgb, var(--sodium) 50%, transparent); }
-.shot__bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; background: #121826; border-bottom: 1px solid var(--dev-line); }
-.shot__bar i { width: 9px; height: 9px; border-radius: 50%; background: #2c3650; }
-.shot__bar span {
-  flex: 1; min-width: 0; margin-left: 10px; padding: 3px 10px; border-radius: 6px;
-  background: var(--dev-bg); color: var(--dev-dim);
-  font-family: var(--hud); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-/* the pin sits in the gutter between the text and the screenshot, not on the
-   screenshot's edge (the generic left-stop pin is on the 56% grid line, which
-   is where the figure starts). On phones the pin moves to the left gutter. */
-@media (min-width: 861px) {
-  #pointsmax .stop__pin { left: 50%; }
-  /* the route into the next stop bends away from the pin above; this keeps the car's halo clear of the end of the stats row's rule */
-  #side-roads .stop__pin { left: 48.5%; }
-}
-.shot img { display: block; width: 100%; height: auto; }
-.shot figcaption { margin-top: 14px; font-family: var(--hud); font-size: 12px; color: var(--dim); }
-.statrow, .sides { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.sides { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.statrow div, .side { display: flex; flex-direction: column; gap: 4px; border-top: 2px solid var(--sodium); padding-top: 10px; }
-.statrow b, .side__val { font-family: var(--display); font-weight: 900; font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; }
-.statrow span, .side__label { font-size: 14px; color: var(--dim); line-height: 1.4; }
-
-.posts { list-style: none; margin: 0; padding: 0; display: grid; }
-.posts a {
-  display: flex; justify-content: space-between; gap: 1rem;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--grid);
-  text-decoration: none;
-  font-family: var(--display); font-weight: 600;
-  transition: color .2s, padding .2s;
-}
-.posts a:hover { color: var(--accent); padding-left: 6px; }
+/* ============ SIDE ROADS ============ */
+.sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.side { display: flex; flex-direction: column; gap: 4px; border-top: 2px solid var(--sodium); padding-top: 10px; }
+.side__val { font-family: var(--display); font-weight: 900; font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; }
+.side__label { font-size: 14px; color: var(--dim); line-height: 1.4; }
 
 /* ============ DESTINATION ============ */
 .dest__inner { border: 1px solid color-mix(in srgb, var(--go) 40%, var(--dev-line)); }
@@ -693,7 +649,6 @@ a.shot__browser:hover { transform: translateY(-4px); box-shadow: 0 36px 90px -22
   .hero__proof--card { display: none; }
   .region > .stop--left, .region > .stop--right { display: block; padding-left: calc(var(--gutter) + 30px); }
   .landmark { display: none; }
-  .shot { margin-top: 2.5rem; max-width: 520px; position: static; }
   .stop .stop__pin, .stop--full .stop__pin { left: calc(var(--gutter) + 8px); }
   .stop--left .stop__pin, .stop--right .stop__pin { top: calc(clamp(5rem, 12vw, 9rem) + 1rem); }
   .cluster { grid-template-columns: 1fr; }
@@ -717,7 +672,6 @@ a.shot__browser:hover { transform: translateY(-4px); box-shadow: 0 36px 90px -22
   .hero__proof { gap: 10px; }
   .hero__proof b { font-size: 21px; }
   .hero__proof span { font-size: 12.5px; }
-  .statrow { grid-template-columns: 1fr 1fr; }
   .tsi__road { grid-template-columns: repeat(5, 1fr); }
   .tsi__sign { font-size: 13px; }
   .tsi__readout { line-height: 1.4; }
