@@ -1,8 +1,11 @@
 /* Visitor analytics for dosbenq.github.io
  *
- * Privacy-friendly by design: no cookies, no fingerprinting, no personal data,
- * nothing stored about visitors. Counts go to GoatCounter (free, open source).
+ * Counts go to GoatCounter (free, open source, no cookies).
  * Dashboard: https://dosbenq.goatcounter.com (set the code to '' to switch it off).
+ * Session replays and heatmaps go to Microsoft Clarity (sets cookies, masks text
+ * typed into fields). Dashboard: https://clarity.microsoft.com (set the ID to ''
+ * to switch it off). Every GoatCounter event is also sent to Clarity as a custom
+ * event, so recordings can be filtered by e.g. "film/complete" or "click/resume".
  *
  * Useful URL switches:
  *   /?debug=1    shows every event as it fires, sends nothing (safe to test)
@@ -14,6 +17,7 @@
   'use strict';
 
   const GOATCOUNTER_CODE = 'dosbenq';
+  const CLARITY_ID = '';   // project ID from clarity.microsoft.com → Settings → Overview
 
   const params = new URLSearchParams(location.search);
   const debug = params.get('debug') === '1';
@@ -30,6 +34,8 @@
   else if (optedOut) off = 'you opted out (?notrack=1)';
   else if (dnt) off = 'Do Not Track is on';
   const sending = !off && !debug;
+  const local = /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname) || location.protocol === 'file:';
+  const replays = !!CLARITY_ID && !optedOut && !dnt && !debug && !local;
 
   /* ---------- sending ---------- */
   const queue = [];
@@ -44,6 +50,7 @@
 
   function track(path, title) {
     show(path);
+    if (replays) window.clarity('event', path);
     if (!sending) return;
     if (loaded) deliver(path, title); else queue.push([path, title]);
   }
@@ -64,8 +71,27 @@
     s.dataset.goatcounter = window.goatcounter.endpoint;
     s.onload = () => { loaded = true; queue.splice(0).forEach(q => deliver(q[0], q[1])); };
     document.head.appendChild(s);
-    const foot = document.querySelector('.foot');
-    if (foot) foot.append(' · Anonymous visit counts, no cookies');
+  }
+
+  if (replays) {
+    // Microsoft's standard loader: queues calls until the script arrives.
+    window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+    const c = document.createElement('script');
+    c.async = true;
+    c.src = 'https://www.clarity.ms/tag/' + encodeURIComponent(CLARITY_ID);
+    document.head.appendChild(c);
+    const camp = params.get('campaign') || params.get('utm_campaign');
+    if (camp) window.clarity('set', 'campaign', camp);
+    if (document.referrer) {
+      try { window.clarity('set', 'referrer', new URL(document.referrer).hostname); } catch (e) { /* ignore */ }
+    }
+  }
+
+  const foot = document.querySelector('.foot');
+  if (foot && (sending || replays)) {
+    foot.append(replays
+      ? ' · Anonymous visit stats and session replays (GoatCounter, Microsoft Clarity). Add ?notrack=1 to opt out'
+      : ' · Anonymous visit counts, no cookies');
   }
 
   /* ---------- ?debug=1 overlay ---------- */

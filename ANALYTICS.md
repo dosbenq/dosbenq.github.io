@@ -6,6 +6,18 @@ Everything lives in `analytics.js`.
 **Dashboard: https://dosbenq.goatcounter.com** (private; log in with the account email).
 To switch tracking off, set `GOATCOUNTER_CODE` in `analytics.js` to `''`.
 
+## Session replays and heatmaps (Microsoft Clarity)
+
+**Dashboard: https://clarity.microsoft.com** → the dosbenq project. Turned on by putting the project ID in
+`CLARITY_ID` at the top of `analytics.js` (`''` switches it off).
+
+- **Recordings:** watch real visits. Filter by **Custom events** using the same names as below
+  (e.g. `film/complete`, `click/resume/destination`), or by **Custom tags** `campaign` and `referrer`.
+- **Heatmaps:** where people click and how far they scroll, split by desktop and phone.
+- **Insights:** rage clicks, dead clicks and quick backs flag spots that confuse people.
+- Clarity sets cookies and masks text typed into fields. The same `?notrack=1`, `?debug=1`,
+  Do Not Track and localhost rules switch it off.
+
 Switches (add to the site URL):
 
 | URL | Effect |
@@ -13,7 +25,7 @@ Switches (add to the site URL):
 | `/?debug=1` | Shows every event as it fires in a corner panel and sends nothing. |
 | `/?notrack=1` | Stops counting your own visits in this browser. `/?notrack=0` undoes it. |
 
-Do Not Track is respected, and localhost is never counted.
+Do Not Track is respected, and localhost is never counted. Both apply to GoatCounter and Clarity.
 
 ## Tag the links you share
 
