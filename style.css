@@ -572,8 +572,6 @@ p { margin: 0; }
 }
 
 /* ============ POINTSMAX ============ */
-.pm-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: .4rem; }
-.pm-cta__note { font-family: var(--hud); font-size: 13px; color: var(--dim); }
 
 /* real product screens fill the empty side of the PointsMax stop */
 .shot {
@@ -587,7 +585,7 @@ p { margin: 0; }
   box-shadow: 0 30px 80px -24px rgba(0, 0, 0, .75);
   transition: transform .3s, box-shadow .3s;
 }
-.shot__browser:hover { transform: translateY(-4px); box-shadow: 0 36px 90px -22px rgba(0, 0, 0, .8), 0 0 0 1px color-mix(in srgb, var(--sodium) 50%, transparent); }
+a.shot__browser:hover { transform: translateY(-4px); box-shadow: 0 36px 90px -22px rgba(0, 0, 0, .8), 0 0 0 1px color-mix(in srgb, var(--sodium) 50%, transparent); }
 .shot__bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; background: #121826; border-bottom: 1px solid var(--dev-line); }
 .shot__bar i { width: 9px; height: 9px; border-radius: 50%; background: #2c3650; }
 .shot__bar span {
