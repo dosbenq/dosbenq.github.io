@@ -346,6 +346,18 @@ p { margin: 0; }
 .hero__title span { display: block; color: var(--sodium); margin-top: .15em; }
 .hero__lede { max-width: 50ch; font-size: 1.05em; color: color-mix(in srgb, var(--paper) 88%, var(--dim)); }
 .hero__ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+/* the three results a skimmer should leave with; each jumps to its stop */
+.hero__proof { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: 34rem; }
+.hero__proof a { display: flex; flex-direction: column; gap: 4px; height: 100%; border-top: 2px solid var(--sodium); padding-top: 9px; color: inherit; text-decoration: none; }
+.hero__proof b { font-family: var(--display); font-weight: 900; font-size: 26px; line-height: 1; white-space: nowrap; }
+.hero__proof span { font-size: 13.5px; line-height: 1.35; color: color-mix(in srgb, var(--paper) 88%, var(--dim)); }
+.hero__proof a:hover b, .hero__proof a:focus-visible b { color: var(--sodium); }
+/* wide screens show the results under the film card, so the buttons stay on the first screen; phones show them above the buttons */
+.hero__proof--inline { display: none; }
+.hero__proof--card { max-width: none; gap: 12px; border-top: 1px solid var(--dev-line); padding: 14px 6px 4px; }
+.hero__proof--card a { border-top: 0; padding-top: 0; }
+.hero__proof--card b { font-size: 24px; }
+.hero__proof--card span { font-size: 13px; color: var(--dev-dim); }
 .nobr { white-space: nowrap; }
 
 /* "open to" status: a device-coloured chip that reads on any sky */
@@ -414,10 +426,6 @@ p { margin: 0; }
 .filmcard__media:hover .filmcard__play { transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 0 0 16px color-mix(in srgb, var(--sodium) 25%, transparent); }
 .filmcard__caption { display: flex; flex-direction: column; gap: 2px; padding-inline: 6px; font-size: 15px; line-height: 1.4; }
 .filmcard__caption .hud-label { color: var(--sodium); }
-.filmcard__foot { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--dev-line); padding: 12px 6px 4px; }
-.filmcard__foot div { display: flex; flex-direction: column; }
-.filmcard__foot b { font-family: var(--display); font-weight: 900; font-size: 24px; line-height: 1; }
-.filmcard__foot span { font-family: var(--hud); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--dev-dim); }
 
 
 /* ============ ROAD EVENTS ============ */
@@ -683,6 +691,8 @@ p { margin: 0; }
 }
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; }
+  .hero__proof--inline { display: grid; }
+  .hero__proof--card { display: none; }
   .region > .stop--left, .region > .stop--right { display: block; padding-left: calc(var(--gutter) + 30px); }
   .landmark { display: none; }
   .shot { margin-top: 2.5rem; max-width: 520px; position: static; }
@@ -706,6 +716,9 @@ p { margin: 0; }
   .hud-top__odo { display: none; }
 }
 @media (max-width: 480px) {
+  .hero__proof { gap: 10px; }
+  .hero__proof b { font-size: 21px; }
+  .hero__proof span { font-size: 12.5px; }
   .statrow { grid-template-columns: 1fr 1fr; }
   .tsi__road { grid-template-columns: repeat(5, 1fr); }
   .tsi__sign { font-size: 13px; }
