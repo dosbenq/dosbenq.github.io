@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Lowbridge · web demo</title>
+  <meta name="description" content="A browser demo of Lowbridge, a restriction-aware navigation app: US map, search and routing." />
+  <link rel="stylesheet" href="vendor/maplibre-gl.css" />
+  <link rel="stylesheet" href="demo.css" />
+</head>
+<body>
+  <div id="map" aria-label="Map"></div>
+
+  <header class="bar">
+    <a class="bar__back" href="../">&larr; dosbenq.github.io</a>
+    <div class="bar__title"><strong>Lowbridge</strong> <span>web demo</span></div>
+  </header>
+
+  <aside class="note" id="note">
+    <p><strong>This is a demo.</strong> The real app is an iPhone navigation app. Here you can pan and zoom the US map it uses.
+      Search and routing (North Carolina first) are being added to this page.</p>
+    <button type="button" id="note-close" aria-label="Dismiss">Got it</button>
+  </aside>
+
+  <div class="status" id="status" role="status" hidden></div>
+
+  <script src="vendor/maplibre-gl.js"></script>
+  <script src="vendor/pmtiles.js"></script>
+  <script src="vendor/basemaps.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>
