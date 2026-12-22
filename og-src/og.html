@@ -14,8 +14,8 @@
   svg.map { position: absolute; inset: 0; }
   .mono { font-family: "Overpass Mono", monospace; text-transform: uppercase; letter-spacing: .12em; }
   .left { position: absolute; left: 48px; top: 54px; width: 620px; }
-  .eyebrow { font-size: 13px; color: #f5a63d; }
-  h1 { font-family: "Overpass", sans-serif; font-weight: 900; font-size: 64px; line-height: 1; letter-spacing: -.02em; margin-top: 18px; text-wrap: balance; }
+  .name { font-family: "Overpass", sans-serif; font-weight: 800; font-size: 34px; line-height: 1; }
+  h1 { font-family: "Overpass", sans-serif; font-weight: 900; font-size: 64px; line-height: 1; letter-spacing: -.02em; margin-top: 22px; text-wrap: balance; }
   h1 span { display: block; color: #f5a63d; margin-top: .14em; }
   .who { position: absolute; left: 48px; bottom: 44px; font-size: 24px; line-height: 1.35; color: #e6dfd0; }
   .who b { font-family: "Overpass", sans-serif; font-weight: 800; color: #ece5d3; }
@@ -28,16 +28,16 @@
   .card__head span:last-child { color: #69d5ae; }
   ol { list-style: none; padding: 0; margin: 20px 0 0; position: relative; }
   ol::before { content: ""; position: absolute; left: 5px; top: 10px; bottom: 12px; border-left: 2px dotted #8f9ab0; opacity: .7; }
-  li { display: flex; align-items: center; gap: 12px; height: 31px; font-size: 16.5px; position: relative; }
+  li { display: flex; align-items: center; gap: 12px; height: 35px; font-size: 17.5px; position: relative; }
   li i { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #f5a63d; background: #0b1220; }
   li em { font-style: normal; font-family: "Overpass Mono", monospace; font-weight: 600; font-size: 13px; color: #8f9ab0; width: 36px; }
   li.lane { color: #f5a63d; }
   li.lane i { background: #f5a63d; }
   li.dest { font-family: "Overpass", sans-serif; font-weight: 800; }
   li.dest i { background: #69d5ae; border-color: #69d5ae; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #24314a; margin-top: 16px; padding-top: 14px; }
-  .stats b { display: block; font-family: "Overpass", sans-serif; font-weight: 900; font-size: 26px; line-height: 1; }
-  .stats span { font-size: 11px; color: #8f9ab0; }
+  .stats { display: grid; grid-template-columns: auto auto auto; gap: 14px; border-top: 1px solid #24314a; margin-top: 16px; padding-top: 14px; }
+  .stats b { display: block; font-family: "Overpass", sans-serif; font-weight: 900; font-size: 24px; line-height: 1; white-space: nowrap; }
+  .stats span { display: block; margin-top: 5px; font-size: 14px; line-height: 1.2; color: #b3bccd; }
 </style>
 </head>
 <body>
@@ -53,27 +53,26 @@
 </svg>
 
 <div class="left">
-  <p class="eyebrow mono">Aditya Aggarwal · Delhi → Bengaluru → Durham →</p>
+  <p class="name">Aditya Aggarwal</p>
   <h1>I&rsquo;ve shipped software that cars and trucks depend on.<span>Code, delivery and the business case.</span></h1>
 </div>
-<p class="who"><b>Engineering, program and product.</b> Five years at HARMAN · Duke MEM</p>
+<p class="who"><b>Engineering, program and product.</b> Five years at HARMAN · Duke MEM, May 2027</p>
 
 <div class="city mono"><b>New Delhi</b><span>28.61°N 77.21°E</span></div>
 <div class="card">
-  <div class="card__head mono"><span>Route overview</span><span>7 stops</span></div>
+  <div class="card__head mono"><span>Route overview</span><span>6 stops</span></div>
   <ol>
-    <li><i></i><em>2016</em>IIIT Delhi · ECE + Economics</li>
     <li><i></i><em>2020</em>HARMAN · Navigation &amp; ADAS</li>
-    <li class="lane"><i></i><em>2025</em>New lane · Engineering + the business</li>
-    <li><i></i><em>2025</em>Wheels up · Bengaluru → Durham</li>
     <li><i></i><em>2025</em>Duke · Engineering Management</li>
-    <li><i></i><em>2026</em>PointsMax · Side project</li>
+    <li class="lane"><i></i><em>2026</em>Lowbridge · Vehicle-aware navigation</li>
+    <li class="lane"><i></i><em>2026</em>Gapfinder · Chess game analysis</li>
+    <li class="lane"><i></i><em>2026</em>PointsMax · Card points to miles</li>
     <li class="dest"><i></i><em>2027</em>Your team?</li>
   </ol>
   <div class="stats">
-    <div><b>10</b><span class="mono">Years</span></div>
-    <div><b>14,000</b><span class="mono">Km flown</span></div>
-    <div><b>3</b><span class="mono">Cities</span></div>
+    <div><b>$500K</b><span>funding secured</span></div>
+    <div><b>&minus;4 months</b><span>off release cycles</span></div>
+    <div><b>50%</b><span>fewer software crashes</span></div>
   </div>
 </div>
 </body>

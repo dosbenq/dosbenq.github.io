@@ -35,7 +35,7 @@ Every event is sent at most once per visit. In GoatCounter they appear in the Pa
 | `film/open/<hero-card, hero-button, express, destination>` | Where the film was started from. |
 | `film/25`, `50`, `75`, `complete` | Share of the film actually watched (scrubbing ahead does not count). |
 | `film/audio/on` or `muted` | Whether the sound was on. |
-| `express/open/<hud, hero>`, `express/scenic` | Chose the skim view; chose the long way after it. |
+| `express/open/<hud, hero>`, `express/scenic` | Chose the skim view (the "30-second version" button); chose the long way after it. |
 | `click/resume/<where>`, `click/linkedin/<where>`, `click/github/<where>`, `click/email-copy/<where>`, `click/strategy-pdf` | The things you want recruiters to do. `<where>` is `hero`, `express`, `destination`, … (`click/resume/hero` is the Resume button in the first screen). |
 | `click/jump/<section>` | In-page jump links, named by the section they point to. `click/jump/drive` is the "Skip to content" link; "See my projects" is `click/jump/projects`, and the top bar links use the same names. The three results at the top (`.hero__proof`) are `click/jump/harman` ($500K and 50%, both point to HARMAN) and `click/jump/product-engineer` (-4 mo). The list exists twice in the page (inline on narrow screens, on the film card on wide ones), but both copies use the same names and each event is sent once per visit, so there is no double counting. |
 | `demo/tsi-camera`, `demo/tsi-feature` | Played with the traffic-sign demo. |

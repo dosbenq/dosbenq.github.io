@@ -78,6 +78,9 @@ p { margin: 0; }
 .eyebrow { color: var(--accent); }
 /* the hero line sits on the lighter violet of the dawn sky: a brighter amber keeps it readable on small phones */
 .hero .eyebrow { color: #ffb44d; }
+/* job titles, dates and places: people copy these down, so they are larger, and full text colour on light skies */
+.wide > .eyebrow, .stop__body > .eyebrow { font-size: 14px; letter-spacing: .06em; line-height: 1.5; }
+.sky-light .wide > .eyebrow { color: var(--paper); font-weight: 600; }
 
 /* ============ SKY ============ */
 .sky {
@@ -155,7 +158,8 @@ p { margin: 0; }
   transition: transform .4s cubic-bezier(.2,.8,.2,1), background .3s;
 }
 .hud-top.is-arrived .hud-top__arrow { background: var(--go); }
-.hud-top__text { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.2; }
+.hud-top__name { font-family: var(--display); font-weight: 800; font-size: 17px; line-height: 1.2; white-space: nowrap; color: var(--dev-text); text-decoration: none; }
+.hud-top__text { display: flex; flex-direction: column; min-width: 0; flex: 1; padding-left: 14px; border-left: 1px solid var(--dev-line); line-height: 1.2; }
 .hud-top__dist { font-family: var(--hud); font-size: 12px; color: var(--dev-dim); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 .hud-top__maneuver { font-family: var(--display); font-weight: 800; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hud-top__odo {
@@ -290,6 +294,10 @@ p { margin: 0; }
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--sodium) 25%, transparent);
 }
 .stop--left, .stop--right { padding-block: clamp(5rem, 12vw, 9rem); display: grid; grid-template-columns: 1fr 1fr; gap: 12%; align-items: end; }
+/* short linking sections: less empty road, so the projects come sooner */
+.stop--short { padding-block: clamp(3rem, 6vw, 4.5rem); }
+.stop--short .stop__pin { top: calc(clamp(3rem, 6vw, 4.5rem) + 1.2rem); }
+.stop--short .landmark { max-width: 250px; }
 .stop--left .stop__body { grid-column: 1; grid-row: 1; }
 .stop--right .stop__body { grid-column: 2; grid-row: 1; }
 .stop__body { display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; align-self: start; }
@@ -322,6 +330,8 @@ p { margin: 0; }
   padding-block: calc(var(--hud-h) + clamp(1.5rem, 3.5vw, 3rem)) clamp(3rem, 6vw, 5rem);
 }
 .hero__copy { display: flex; flex-direction: column; gap: 1.15rem; min-width: 0; }
+.hero__name { font-family: var(--display); font-weight: 800; font-size: clamp(22px, 2vw, 26px); line-height: 1.1; }
+.hero__name + .eyebrow { margin-top: -.75rem; }
 .hero__title { font-size: clamp(2.3rem, 4vw, 3.6rem); font-weight: 900; letter-spacing: -.02em; line-height: 1; }
 .hero__title span { display: block; color: var(--sodium); margin-top: .15em; }
 .hero__lede { max-width: 50ch; font-size: 1.05em; color: color-mix(in srgb, var(--paper) 88%, var(--dim)); }
@@ -545,7 +555,9 @@ p { margin: 0; }
   background: var(--dev-surface);
   max-width: 100%;
 }
-.dest__email span { user-select: all; overflow-wrap: anywhere; }
+.dest__email a { text-decoration-color: var(--dev-line); text-underline-offset: 5px; }
+.dest__email a:hover { text-decoration-color: var(--sodium); }
+.dest__email a { user-select: all; overflow-wrap: anywhere; }
 .dest__links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .dest__inner .btn--ghost { color: var(--dev-text); border-color: var(--dev-line); background: transparent; }
 .dest__inner .btn--ghost:hover { border-color: var(--dev-text); }
@@ -602,7 +614,6 @@ p { margin: 0; }
   .express__points li { font-size: .9em; line-height: 1.45; }
   .dest__email { font-size: 13px; padding-left: 12px; }
   .hud-top__express { padding: 0 12px; }
-  .hud-top__lane { display: none; } /* the button reads "Express" here; its accessible name stays "Express lane" */
   .express__scenic { margin-top: -2px; }
   .hero__ctas .btn--go { flex: 1 1 100%; justify-content: center; }
   .hero__ctas .btn--ghost { flex: 1 1 0; justify-content: center; white-space: nowrap; }
@@ -700,15 +711,36 @@ p { margin: 0; }
 .lead figcaption { font-family: var(--display); font-size: 15px; text-align: center; line-height: 1.35; }
 .lead figcaption b { display: block; font-size: 19px; font-weight: 800; color: var(--sodium); }
 .proj img, .event--paper img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.event--paper > div { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+@media (min-width: 1001px) {
+  .event--paper { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 20px; align-items: center; }
+}
 .proj h3 { font-size: 1.7rem; font-weight: 900; }
+.event .meta { font-family: var(--hud); font-size: 13px; line-height: 1.45; color: var(--dim); }
+.proj .meta { margin-top: -8px; }
+.proj h4 { margin: auto 0 0; font-family: var(--display); font-size: 16px; font-weight: 800; line-height: 1.25; }
+.proj h4 + .bars { margin-top: 0; }
 .proj .note { font-size: 14px; margin-top: -4px; }
 .proj .bars { margin-top: auto; }
-.links { display: flex; gap: 22px; }
+.links { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .links a { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--display); font-weight: 800; font-size: 16px; color: var(--sodium); text-underline-offset: 4px; }
 
 @media (max-width: 1000px) {
   .hud-top__nav, .hud-top__express { display: none; }
   .hud-top__menu { display: block; }
+  /* narrow bars: the name sits over the next turn, where wide ones show the distance */
+  .hud-top__inner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: 12px; row-gap: 1px; }
+  .hud-top__arrow, .hud-top__odo, .hud-top__menu { grid-row: 1 / span 2; }
+  .hud-top__name { grid-column: 2; grid-row: 1; align-self: end; font-size: 16px; }
+  .hud-top__text { grid-column: 2; grid-row: 2; align-self: start; padding-left: 0; border-left: 0; }
+  .hud-top__dist { display: none; }
+  .hud-top__text .hud-top__maneuver { font-weight: 600; font-size: 14px; color: var(--dev-dim); }
+  .hud-top__odo { grid-column: 3; }
+  .hud-top__menu { grid-column: 4; }
+}
+/* small laptops: the name, the four links and the summary button matter more than the date readout */
+@media (min-width: 1001px) and (max-width: 1240px) {
+  .hud-top__odo { display: none; }
 }
 @media (max-width: 860px) {
   .region > .stop--wide { padding-left: calc(var(--gutter) + 30px); }
