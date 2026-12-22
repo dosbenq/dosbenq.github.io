@@ -42,11 +42,9 @@ const SKIES = {
   const hudArrow = document.getElementById('hud-arrow');
   const odo = document.getElementById('odo');
   const skyLabel = document.getElementById('sky-label');
-  const horizon = document.getElementById('horizon-list');
   const sky = document.getElementById('sky');
 
   const allStops = [...document.querySelectorAll('.stop')];
-  const hudStops = allStops.filter(s => !s.classList.contains('hero'));
   const flightIdx = allStops.findIndex(s => s.id === 'flight');
   const dukeIdx = allStops.findIndex(s => s.id === 'duke');
   let pts = [];          // pin centre per stop, in drive coordinates
@@ -241,7 +239,6 @@ const SKIES = {
       hudDist.textContent = 'Arrived';
       hudManeuver.textContent = 'You have arrived';
       hudArrow.style.transform = 'rotate(0deg)';
-      horizon.innerHTML = '<li>Nothing ahead</li>';
       return;
     }
     hud.classList.remove('is-arrived');
@@ -252,11 +249,6 @@ const SKIES = {
     const dx = pts[nextIdx].x - pts[nextIdx - 1].x;
     hudArrow.style.transform = `rotate(${Math.abs(dx) < 20 ? 0 : dx > 0 ? 40 : -40}deg)`;
 
-    horizon.innerHTML = hudStops
-      .filter(s => !s.classList.contains('is-reached'))
-      .slice(1, 3) // the next stop is already in the banner
-      .map(s => `<li>${s.dataset.short} <span>${fmtDist(pts[allStops.indexOf(s)].y - pos).replace('In ', '')}</span></li>`)
-      .join('') || '<li>Nothing after this</li>'; // the banner already names the final stop
   }
 
   function draw(len) {
@@ -507,7 +499,7 @@ const SKIES = {
       canvas.height = Math.round(ch * dpr);
       const ctx = canvas.getContext('2d');
       const rb = region.getBoundingClientRect();
-      avoid = [...region.querySelectorAll('.stop__body > *, .hero__copy > *, .filmcard, .newlane__inner, .dest')].map(el => {
+      avoid = [...region.querySelectorAll('.stop__body > *, .wide > *, .hero__copy > *, .filmcard, .dest')].map(el => {
         const r = el.getBoundingClientRect();
         // The destination sits on the light sunrise sky, where a dark map blob reads as a grey
         // patch beside the panel: keep the whole band clear.
@@ -539,6 +531,18 @@ const SKIES = {
   document.querySelectorAll('[data-express]').forEach(b => b.addEventListener('click', () => dialog.showModal()));
   dialog.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => dialog.close()));
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+})();
+
+/* ============ MENU (phones) ============ */
+(function () {
+  const btn = document.getElementById('menu-btn');
+  const menu = document.getElementById('menu');
+  if (!btn || !menu) return;
+  const set = open => { menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
+  btn.addEventListener('click', () => set(menu.hidden));
+  menu.addEventListener('click', e => { if (e.target.closest('a, button')) set(false); });
+  document.addEventListener('click', e => { if (!e.target.closest('.hud-top')) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { set(false); btn.focus(); } });
 })();
 
 /* ============ FILM ============ */
@@ -604,13 +608,8 @@ const SKIES = {
   render();
 })();
 
-/* ============ GAUGE + COUNTERS (final values are in the HTML; these replay them) ============ */
+/* ============ COUNTERS (final values are in the HTML; these replay them) ============ */
 (function () {
-  const ARC = 157; // half-circle of radius 50
-  const setGauge = (g, v) => {
-    g.querySelector('.gauge__fill').style.strokeDashoffset = String(ARC * (1 - v / 50));
-    g.querySelector('.gauge__val').textContent = Math.round(v);
-  };
   const run = (from, to, onTick) => {
     if (reduceMotion) { onTick(to); return; }
     const start = performance.now(), dur = 1400;
@@ -627,11 +626,10 @@ const SKIES = {
       const el = e.target;
       io.unobserve(el);
       const from = +el.dataset.from, to = +el.dataset.to;
-      if (el.classList.contains('gauge')) run(from, to, v => setGauge(el, v));
-      else run(from, to, v => { el.textContent = Math.round(v); });
+      run(from, to, v => { el.textContent = Math.round(v); });
     });
   }, { threshold: 0.6 });
-  document.querySelectorAll('.gauge, .count').forEach(el => io.observe(el));
+  document.querySelectorAll('.count').forEach(el => io.observe(el));
 })();
 
 /* ============ COPY EMAIL ============ */

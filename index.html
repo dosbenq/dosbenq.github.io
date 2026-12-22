@@ -52,16 +52,15 @@
       <span class="hud-top__dist" id="hud-dist">Start</span>
       <span class="hud-top__maneuver" id="hud-maneuver" aria-live="polite">Scroll to begin the drive</span>
     </div>
-    <div class="hud-top__horizon" title="E-Horizon: what's beyond the next curve">
-      <span class="hud-label">Then</span>
-      <ol id="horizon-list"></ol>
-    </div>
+    <nav class="hud-top__nav" aria-label="Sections"><a href="#harman">HARMAN</a><a href="#projects">Projects</a><a href="#duke">Duke</a><a href="#destination">Contact</a></nav>
     <div class="hud-top__odo" aria-hidden="true">
       <span class="hud-label" id="sky-label">Dawn</span>
       <span class="hud-odo__val" id="odo">AUG 2016</span>
     </div>
     <button type="button" class="hud-top__express" data-express aria-label="Express lane">Express<span class="hud-top__lane"> lane</span></button>
+    <button type="button" class="hud-top__menu" id="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
   </div>
+  <nav class="hud-menu" id="menu" aria-label="Sections" hidden><a href="#harman">HARMAN</a><a href="#projects">Projects</a><a href="#duke">Duke</a><a href="#destination">Contact</a><button type="button" data-express>30-second version</button></nav>
 </div>
 
 <!-- ============ EXPRESS LANE ============ -->
@@ -75,10 +74,11 @@
     <p class="express__sub">Engineering, program and product · Duke MEM, May 2027 · ex-HARMAN</p>
     <p class="status"><span class="status__dot" aria-hidden="true"></span>Open to product, program and engineering roles</p>
     <ul class="express__points">
-      <li><b>5 years at HARMAN</b> shipping navigation and ADAS for Audi, BMW, MAN and Daimler. 95% of sprint commitments met over 24 sprints; release cycles cut by 4 months.</li>
-      <li><b>$500K in funding</b> won with a six-week proof of concept and build-vs-partner analysis for EU Intelligent Speed Assistance.</li>
-      <li><b>50% fewer field crashes</b> after a Python log-analysis tool I wrote led us to a critical watchdog-timer bug.</li>
-      <li><b>3.96 GPA</b> at Duke&rsquo;s Master of Engineering Management.</li>
+      <li><b>HARMAN, 5 years.</b> Navigation and ADAS for Audi, BMW, MAN and Daimler.</li>
+      <li><b>$500K</b> won with a six-week proof of concept.</li>
+      <li><b>&minus;4 months</b> off release cycles, <b>50%</b> fewer field crashes.</li>
+      <li><b>Side projects:</b> <a href="#projects" data-close>Lowbridge, Gapfinder and PointsMax</a>.</li>
+      <li><b>Duke MEM</b>, 3.96 GPA.</li>
     </ul>
     <div class="express__actions">
       <a class="btn btn--go" href="./assets/Aditya_Aggarwal_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
@@ -134,18 +134,17 @@
         <p class="status"><span class="status__dot" aria-hidden="true"></span><span>Open to product, program and engineering roles · <span class="nobr">May 2027 grad</span></span></p>
         <p class="eyebrow">Aditya Aggarwal · Delhi → Bengaluru → Durham → <span class="blink">?</span></p>
         <h1 class="hero__title">I&rsquo;ve shipped software that cars and trucks depend on.<span>Code, delivery and the business case.</span></h1>
-        <p class="hero__lede">I&rsquo;m Aditya Aggarwal. I spent five years at HARMAN shipping navigation and driver-assist software for Audi, BMW, MAN and Daimler. Now I&rsquo;m doing a master&rsquo;s in engineering management at Duke, graduating May 2027.</p>
+        <p class="hero__lede">Five years at HARMAN on navigation and driver-assist software for Audi, BMW, MAN and Daimler. Now at Duke, graduating May 2027.</p>
         <ul class="hero__proof hero__proof--inline" aria-label="Results at a glance">
           <li><a href="#harman"><b>$500K</b><span>funding won with a six-week proof of concept</span></a></li>
           <li><a href="#product-engineer"><b>&minus;4 mo</b><span>off release cycles across OEM programs</span></a></li>
           <li><a href="#harman"><b>50%</b><span>fewer field crashes after my log tool found the bug</span></a></li>
         </ul>
         <div class="hero__ctas">
-          <a href="#origin" class="btn btn--go">Start the drive <span aria-hidden="true">↓</span></a>
+          <a href="#projects" class="btn btn--go">See my projects</a>
           <button type="button" class="btn btn--ghost" data-film><span aria-hidden="true">▶</span> Watch the film</button>
           <a class="btn btn--ghost" href="./assets/Aditya_Aggarwal_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
         </div>
-        <button type="button" class="hero__hurry" data-express>In a hurry? Take the express lane →</button>
       </div>
 
       <div class="filmcard">
@@ -158,7 +157,7 @@
         </button>
         <div class="filmcard__caption">
           <span class="hud-label">The Long Way Round · 1:47</span>
-          <span>My story as an animated road trip, told in my own voice.</span>
+          <span>My story, in my own voice.</span>
         </div>
         <ul class="hero__proof hero__proof--card" aria-label="Results at a glance">
           <li><a href="#harman"><b>$500K</b><span>funding won with a six-week proof of concept</span></a></li>
@@ -173,7 +172,7 @@
       <div class="stop__body">
         <p class="eyebrow">Aug 2016 – May 2020 · New Delhi</p>
         <h2>An engineer who minored in economics.</h2>
-        <p>B.Tech in Electronics &amp; Communication at IIIT Delhi, with a minor in Economics: game theory, econometrics, finance. I wanted to know how things are built and how the money behind them moves, and I still work at that overlap.</p>
+        <p>B.Tech in Electronics &amp; Communication at IIIT Delhi, with a minor in Economics.</p>
       </div>
       <svg class="landmark" viewBox="0 0 320 320" aria-hidden="true">
         <!-- India Gate -->
@@ -190,19 +189,16 @@
   <div class="region" data-city="bengaluru">
     <canvas class="region__map" aria-hidden="true"></canvas>
 
-    <section class="stop stop--right sky-light" id="harman" data-sky="day" data-maneuver="Merge onto HARMAN" data-maneuver-short="To HARMAN" data-year="2020.8" data-short="HARMAN">
+    <section class="stop stop--wide sky-light" id="harman" data-sky="day" data-maneuver="Merge onto HARMAN" data-maneuver-short="To HARMAN" data-year="2020.8" data-short="HARMAN">
       <span class="stop__pin"></span>
-      <div class="stop__body">
+      <div class="wide">
         <p class="eyebrow">Oct 2020 – Mar 2023 · Bengaluru · Associate Software Engineer</p>
         <h2>Navigation and ADAS for Audi, BMW, MAN and Daimler.</h2>
-        <p>Location-Based Services at HARMAN (a Samsung company): the software that knows the road, the speed limit and what&rsquo;s around the next bend.</p>
-
         <div class="event event--demo">
-          <div class="event__head">
-            <span class="sign sign--info" aria-hidden="true">i</span>
-            <h3>Traffic-sign coverage from 75% to 95% when the camera can&rsquo;t see.</h3>
+          <div class="demo__copy">
+            <h3>When a truck&rsquo;s camera can&rsquo;t read the sign, the map fills in.</h3>
+            <p>I delivered this for MAN trucks across the EU. Coverage without the camera went from 75% to 95%. Try it.</p>
           </div>
-          <p>A truck&rsquo;s camera can&rsquo;t always read the speed signs. For MAN trucks across the EU, I delivered Traffic Sign Information: sign data from the map, fed into HARMAN&rsquo;s platform and exposed via API, so the truck still knows the limit. Try it.</p>
           <div class="tsi" id="tsi">
             <div class="tsi__controls">
               <button type="button" class="toggle" id="tsi-camera" aria-pressed="true">Camera <b>ON</b></button>
@@ -212,71 +208,47 @@
             <p class="tsi__readout"><b id="tsi-pct">100%</b> <span id="tsi-caption">of signs known · camera sees them all</span></p>
           </div>
         </div>
-
         <div class="event">
-          <div class="event__head">
-            <span class="sign sign--warn" aria-hidden="true">!</span>
-            <h3>Field crashes cut by 50%.</h3>
+          <h3>Field crashes, cut in half</h3>
+          <div class="bars" role="img" aria-label="Crash frequency fell by 50% after the fix">
+            <div><span>Before</span><i style="width:100%"></i></div>
+            <div class="is-now"><span>After</span><i style="width:50%"></i><b>&minus;50%</b></div>
           </div>
-          <p>Crashes in the field were slow to trace, so I wrote a Python tool that parses ADAS logs automatically. It led us to a critical watchdog-timer bug, and fixing it cut crash frequency by <b class="hl">50%</b>.</p>
+          <p>My Python log parser led us to a watchdog-timer bug.</p>
         </div>
-
         <div class="event">
-          <div class="event__head">
-            <span class="sign sign--info" aria-hidden="true">$</span>
-            <h3>$500K in funding from a six-week proof of concept.</h3>
-          </div>
-          <p>The EU was making Intelligent Speed Assistance mandatory. I led a six-week proof of concept for an ISA protocol suite, wrote the feasibility and build-vs-partner analysis, and presented the recommendation that secured <b class="hl">$500K</b> in development funding. The program was later shelved when OEM timelines shifted.</p>
+          <h3>Six weeks to a funded program</h3>
+          <p class="big">$500K</p>
+          <p>Proof of concept and build-vs-partner case for EU speed assistance. Later shelved when OEM timelines moved.</p>
         </div>
       </div>
-      <svg class="landmark landmark--line" viewBox="0 0 360 320" aria-hidden="true">
-        <!-- Bengaluru towers with lit windows, and a MAN truck -->
-        <path d="M10 240 V90 H66 V240 M74 240 V40 H138 V240 M146 240 V120 H194 V240 M202 240 V70 H272 V240 M280 240 V140 H340 V240 M0 240 H360"/>
-        <path class="landmark__win" d="M19 106h6 M32 106h6 M45 106h6 M45 122h6 M19 138h6 M32 138h6 M32 154h6 M45 154h6 M19 170h6 M19 186h6 M32 186h6 M45 186h6 M45 202h6 M19 218h6 M32 218h6 M96 56h6 M109 56h6 M122 56h6 M109 72h6 M122 72h6 M83 88h6 M122 88h6 M83 104h6 M96 104h6 M83 120h6 M96 120h6 M109 120h6 M96 136h6 M109 136h6 M122 136h6 M109 152h6 M122 152h6 M83 168h6 M122 168h6 M83 184h6 M96 184h6 M83 200h6 M96 200h6 M109 200h6 M96 216h6 M109 216h6 M122 216h6 M181 136h6 M155 152h6 M168 152h6 M168 168h6 M181 168h6 M155 184h6 M155 200h6 M168 200h6 M181 200h6 M181 216h6 M211 86h6 M224 86h6 M211 102h6 M224 102h6 M237 102h6 M224 118h6 M237 118h6 M250 118h6 M237 134h6 M250 134h6 M211 150h6 M250 150h6 M211 166h6 M224 166h6 M211 182h6 M224 182h6 M237 182h6 M224 198h6 M237 198h6 M250 198h6 M237 214h6 M250 214h6 M211 230h6 M250 230h6 M289 156h6 M302 156h6 M289 172h6 M302 172h6 M315 172h6 M302 188h6 M315 188h6 M328 188h6 M315 204h6 M328 204h6 M289 220h6 M328 220h6"/>
-        <rect x="40" y="252" width="198" height="42" rx="4"/><path d="M246 294 V258 Q246 248 258 248 H288 Q299 248 305 262 L316 280 V294 Z M258 256 H286 L296 274 H258 Z"/>
-        <circle cx="80" cy="302" r="12"/><circle cx="200" cy="302" r="12"/><circle cx="288" cy="302" r="12"/>
-      </svg>
     </section>
 
-    <section class="stop stop--left sky-light" id="product-engineer" data-sky="golden" data-maneuver="Continue as Product Engineer" data-maneuver-short="Product Engineer" data-year="2023.2" data-short="Product Engineer">
+    <section class="stop stop--wide sky-light" id="product-engineer" data-sky="golden" data-maneuver="Continue as Product Engineer" data-maneuver-short="Product Engineer" data-year="2023.2" data-short="Product Engineer">
       <span class="stop__pin"></span>
-      <div class="stop__body">
+      <div class="wide wide--3">
         <p class="eyebrow">Mar 2023 – Jul 2025 · Bengaluru · Product Engineer</p>
-        <h2>Still building.<br>Now also deciding what ships.</h2>
-        <p>I ran delivery for an augmented-reality navigation feature for global OEM customers, with teams in the US, EU and India. I kept them aligned on requirements, API dependencies and release scope, and we delivered 95% of what we committed to across 24 sprints.</p>
-
-        <div class="cluster" aria-label="Results as Product Engineer">
-          <div class="gauge" data-from="28" data-to="38">
-            <svg viewBox="0 0 120 70" aria-hidden="true">
-              <path class="gauge__track" d="M10 64 A50 50 0 0 1 110 64" />
-              <path class="gauge__fill" d="M10 64 A50 50 0 0 1 110 64" />
-            </svg>
-            <span class="gauge__val">38</span>
-            <span class="gauge__label">Sprint velocity, up from 28. I built the Python KPI dashboards that made it visible.</span>
-          </div>
-          <div class="dial">
-            <span class="dial__val">95%</span>
-            <span class="dial__label">Sprint commitments delivered across 24 sprints</span>
-          </div>
-          <div class="dial">
-            <span class="dial__val">−4 mo</span>
-            <span class="dial__label">Release cycle, after I moved FTP releases to Jenkins CI/CD</span>
-          </div>
-          <div class="dial">
-            <span class="dial__val">5 × 3</span>
-            <span class="dial__label">Five Audi ADAS change requests sequenced across three markets, every release on schedule</span>
-          </div>
+        <h2>Still building. Now also deciding what ships.</h2>
+        <p class="wide__lede">I ran delivery for an augmented-reality navigation feature with teams in the US, EU and India, and sequenced Audi&rsquo;s ADAS changes across three markets.</p>
+        <div class="event">
+          <h3>Release cycle</h3>
+          <p class="big">&minus;4 months</p>
+          <p>Moved FTP releases to Jenkins CI/CD.</p>
         </div>
-
-        <p>On Audi&rsquo;s global ADAS program, the hard part was the tradeoff: keep legacy OEM commitments, or invest in E-Horizon, a next-generation Android navigation architecture. I sequenced the work against regulatory deadlines and engineering capacity so each release stayed on schedule.</p>
-        <p class="aside">E-Horizon uses map data to let a car see past the next curve. The &ldquo;Then&rdquo; list in the bar at the top of this page does the same thing for the drive.</p>
+        <div class="event">
+          <h3>Sprint velocity</h3>
+          <div class="bars" role="img" aria-label="Sprint velocity rose from 28 to 38 story points">
+            <div><span>Before</span><i style="width:73.7%"></i><b>28</b></div>
+            <div class="is-now"><span>After</span><i style="width:100%"></i><b>38</b></div>
+          </div>
+          <p>Story points per sprint, tracked on dashboards I built.</p>
+        </div>
+        <div class="event">
+          <h3>Commitments delivered</h3>
+          <p class="big">95%</p>
+          <p>Across 24 sprints.</p>
+        </div>
       </div>
-      <svg class="landmark landmark--line" viewBox="0 0 320 280" aria-hidden="true">
-        <!-- golden hour over the highway -->
-        <path d="M72 150 A88 88 0 0 1 248 150 M0 150 H320 M260 123 L282 117 M240 83 L257 69 M204 56 L213 36 M160 46 L160 24 M116 56 L107 36 M80 83 L63 69 M60 123 L38 117"/>
-        <path d="M152 154 L56 280 M168 154 L264 280"/>
-        <path class="landmark__win" d="M160 166 V176 M160 192 V208 M160 226 V250"/>
-      </svg>
     </section>
   </div>
 
@@ -284,23 +256,12 @@
   <div class="region" data-city="ocean">
     <canvas class="region__map" aria-hidden="true"></canvas>
 
-    <section class="stop stop--full newlane" id="new-lane" data-sky="dusk" data-maneuver="Road widens: add a lane" data-maneuver-short="Road widens" data-year="2025.4" data-short="New lane">
-      <span class="stop__pin"></span>
-      <div class="newlane__inner">
-        <span class="newlane__badge"><span class="pulse"></span> Road widens</span>
-        <h2 class="newlane__title">New lane:<br>Engineering <em>+</em> the business</h2>
-        <p class="newlane__story">At HARMAN I often had a business opinion about what we were building. The work that pulled me in sat where engineering meets the business: the build-vs-partner analysis that won $500K, the dashboards that helped leads make scope calls faster.</p>
-        <p class="newlane__story">I wanted to help decide <em>what</em> gets built, as well as <em>how</em>.</p>
-        <blockquote>&ldquo;I&rsquo;m drawn to products where the complexity underneath makes something feel effortless above.&rdquo;</blockquote>
-      </div>
-    </section>
-
     <section class="stop stop--left flight" id="flight" data-sky="dusk" data-maneuver="Take off for Durham" data-maneuver-short="To Durham" data-year="2025.55" data-short="Flight">
       <span class="stop__pin"></span>
       <div class="stop__body">
         <p class="eyebrow">Aug 2025 · BLR → RDU · about 14,000 km</p>
         <h2>Wheels up.</h2>
-        <p>The US is at the forefront of AI, and I wanted to be where it&rsquo;s being built.</p>
+        <p>I wanted to help decide what gets built, as well as how.</p>
         <div class="boarding" aria-label="Boarding pass">
           <div><span class="hud-label">From</span><b>BLR</b><span>Bengaluru</span></div>
           <div class="boarding__plane" aria-hidden="true">✈</div>
@@ -319,19 +280,20 @@
       <span class="stop__pin"></span>
       <div class="stop__body">
         <p class="eyebrow">Aug 2025 – May 2027 · Durham, NC · Master of Engineering Management</p>
-        <h2>Duke: the business side of the map.</h2>
-        <p><b class="hl">3.96 GPA</b> in Duke&rsquo;s Master of Engineering Management, with coursework in competitive strategy, finance, marketing, digital transformation, design thinking, and AI and the future of work. Teaching assistant for graduate Marketing in Spring 2026.</p>
+        <h2>Duke: the business side.</h2>
+        <p><b class="hl">3.96 GPA</b>. Teaching assistant for graduate Marketing, Spring 2026.</p>
+
+        <a class="event event--link event--paper" href="./assets/PayPal_Strategy.pdf" target="_blank" rel="noopener">
+          <img src="./assets/projects/paypal-strategy.jpg" alt="Cover of the PayPal strategy paper" loading="lazy" width="600" height="338" />
+          <h3>PayPal: from button to platform</h3>
+          <p>An 11-page competitive strategy.</p>
+          <span class="event__cta">Read it (PDF) ↗</span>
+        </a>
 
         <div class="event">
-          <div class="event__head"><span class="sign sign--info" aria-hidden="true">?</span><h3>ForOurLastNames: 15+ interviews changed the product&rsquo;s direction.</h3></div>
-          <p>As a student consultant I ran 15+ jobs-to-be-done interviews. People didn&rsquo;t lack information; they lacked trust. Referrals from people they already knew made them comfortable trying something new. That moved the product from a pure tech tool toward a trust-based referral model. I turned the research into personas and journey maps in Figma.</p>
+          <h3>15+ interviews for ForOurLastNames</h3>
+          <p>People didn&rsquo;t lack information, they lacked trust. The product moved to referrals.</p>
         </div>
-
-        <a class="event event--link" href="./assets/PayPal_Strategy.pdf" target="_blank" rel="noopener">
-          <div class="event__head"><span class="sign sign--info" aria-hidden="true">→</span><h3>Can PayPal stop being a button and become the brain of global money?</h3></div>
-          <p>An 11-page competitive strategy: four possible futures for payments, PayPal&rsquo;s four-front war with Apple, Google, the banks and Stripe, and a three-step plan to defend checkout, win on B2B payouts and stablecoins, then become a multi-rail Super Wallet.</p>
-          <span class="event__cta">Read the strategy (PDF) ↗</span>
-        </a>
       </div>
       <svg class="landmark" viewBox="0 0 260 360" aria-hidden="true">
         <!-- Duke Chapel -->
@@ -345,13 +307,45 @@
       </svg>
     </section>
 
-    <section class="stop stop--left" id="pointsmax" data-sky="night" data-maneuver="Side project: PointsMax" data-year="2026.0" data-short="PointsMax">
+    <section class="stop stop--wide" id="projects" data-sky="night" data-maneuver="Projects" data-year="2026.0" data-short="Projects">
       <span class="stop__pin"></span>
-      <div class="stop__body">
-        <p class="eyebrow">Jan 2026 – now · Solo build</p>
-        <h2>PointsMax: a side project in progress.</h2>
-        <p>I work out credit card points by hand for my own trips and couldn&rsquo;t find a tool that did it, so I started building one. The idea: show a traveler what a redemption is really worth at the moment they book.</p>
-        <p>It&rsquo;s a prototype I&rsquo;m still building on my own, from user research and product design to the backend and the AI recommendation workflow.</p>
+      <div class="wide">
+        <p class="eyebrow">2026 · Side projects</p>
+        <h2>Things I&rsquo;ve built.</h2>
+
+        <article class="event lead">
+          <div class="lead__copy">
+            <h3>Lowbridge</h3>
+            <p>An iPhone navigation app that knows how tall your vehicle is. Same trip, two vehicles, one 12 ft 4 in bridge in Durham.</p>
+            <a class="btn btn--go" href="https://github.com/dosbenq/lowbridge" target="_blank" rel="noopener">See the code <span aria-hidden="true">↗</span></a>
+          </div>
+          <figure><img src="./assets/projects/lowbridge-car.jpg" alt="Lowbridge routing a car straight down South Gregson Street, 0.1 miles" loading="lazy" width="295" height="640" /><figcaption><b>Car</b> 0.1 mi, under the bridge</figcaption></figure>
+          <figure><img src="./assets/projects/lowbridge-truck.jpg" alt="Lowbridge routing a 13-foot truck 1.3 miles around the South Gregson Street bridge" loading="lazy" width="295" height="640" /><figcaption><b>13 ft truck</b> 1.3 mi, around it</figcaption></figure>
+        </article>
+
+        <article class="event proj">
+          <img src="./assets/projects/gapfinder.jpg" alt="A Gapfinder report: pieces left where they can be taken, in 27 of 64 games" loading="lazy" width="1100" height="619" />
+          <h3>Gapfinder</h3>
+          <p>Reads your chess games and shows the habits that cost you most. The project includes a chess engine I built, measured below.</p>
+          <div class="bars" role="img" aria-label="The engine scored 73.5% against Stockfish limited to 1900, up from 51.5% before search tuning, over 100 games each">
+            <div><span>Before tuning</span><i style="width:51.5%"></i><b>51.5%</b></div>
+            <div class="is-now"><span>After</span><i style="width:73.5%"></i><b>73.5%</b></div>
+          </div>
+          <p class="note">Engine score against Stockfish set to 1900, 100 games each.</p>
+          <p class="links"><a href="https://gapfinder-murex.vercel.app" target="_blank" rel="noopener">Open the app ↗</a><a href="https://github.com/dosbenq/chessbot" target="_blank" rel="noopener">Code ↗</a></p>
+        </article>
+
+        <article class="event proj">
+          <img src="./assets/projects/pointsmax.jpg" alt="The PointsMax home page: see how far your card points can take you" loading="lazy" width="1009" height="568" />
+          <h3>PointsMax</h3>
+          <p>Shows what Indian credit card points become, across 56 cards and 36 airline and hotel programmes.</p>
+          <div class="bars" role="img" aria-label="100,000 HDFC Infinia points become 100,000 Singapore Airlines miles or 50,000 Air India miles">
+            <div class="is-now"><span>Singapore Air</span><i style="width:100%"></i><b>100,000</b></div>
+            <div><span>Air India</span><i style="width:50%"></i><b>50,000</b></div>
+          </div>
+          <p class="note">Miles from 100,000 HDFC Infinia points.</p>
+          <p class="links"><a href="https://pointsmax-delta.vercel.app" target="_blank" rel="noopener">Open the app ↗</a><a href="https://github.com/dosbenq/pointsmax" target="_blank" rel="noopener">Code ↗</a></p>
+        </article>
       </div>
     </section>
 
@@ -363,11 +357,11 @@
         <div class="sides">
           <div class="side">
             <span class="side__val"><span class="count" data-from="1000" data-to="1800">1800</span></span>
-            <span class="side__label">Chess Elo, up from 1000 through deliberate study</span>
+            <span class="side__label">Chess Elo, up from 1000</span>
           </div>
           <div class="side">
             <span class="side__val">20+</span>
-            <span class="side__label">Students mentored in math and science with Shanti Sahyog</span>
+            <span class="side__label">Students mentored with Shanti Sahyog</span>
           </div>
         </div>
       </div>
@@ -388,8 +382,7 @@
         </div>
         <p class="eyebrow">Destination</p>
         <h2 class="dest__title">Your team?</h2>
-        <p class="dest__pitch">I&rsquo;ve shipped software that cars and trucks depend on, cut release cycles by four months, and won $500K with a business case. I&rsquo;m looking for a team that wants someone who can build the thing and help decide what&rsquo;s worth building. Bring the destination; I&rsquo;ll help find the route.</p>
-        <p class="dest__eta"><span class="hud-label">ETA</span> Duke MEM, May 2027 · open to product, program and engineering roles</p>
+        <p class="dest__pitch">I&rsquo;m looking for a team where I can build the thing and help decide what&rsquo;s worth building.</p>
         <div class="dest__email">
           <span id="email">aditya.aggarwal@duke.edu</span>
           <button type="button" class="btn btn--go" id="copy-email">Copy email</button>
