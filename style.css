@@ -403,7 +403,7 @@ dialog::backdrop { background: #0a1118c7; }
   .boarding h2 { font-size: 26px; }
   .dest { margin-top: 140vh; margin-top: 140svh; padding-block: 96px 40px; }
   .dest h2 { font-size: clamp(33px, 9.6vw, 40px); }
-  .dest__card { margin-top: 26px; padding: 20px; }
+  .dest__card { margin-top: 58px; padding: 20px; }
   .dest__avatar { right: 14px; width: 112px; bottom: calc(100% - 20px); clip-path: inset(-50px -50px 20px -50px); }
   .dest__email a { font-size: 21px; }
   .express__inner { padding: 18px 20px 16px; }
