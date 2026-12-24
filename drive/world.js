@@ -45,7 +45,10 @@ export function buildWorld({ lite = false, images = {} } = {}) {
   /* ---------- zones ---------- */
   const zones = [];
   const tickers = [];
-  function zone(from, to, build, pad = 330) {
+  /* Each stretch of road is described first and built when it is needed, so the page can start quickly. */
+  const pending = [];
+  const zone = (from, to, build, pad = 330) => pending.push({ from: from - pad, to: to + pad, run: () => raise(from, to, build, pad) });
+  function raise(from, to, build, pad) {
     const g = new THREE.Group(); root.add(g);
     const plant = {}, put = new Batch(), flooded = new Batch(), lamps = new Batch(), walls = {};
     const pools = [], points = [];
@@ -432,9 +435,16 @@ export function buildWorld({ lite = false, images = {} } = {}) {
   const euB = new Batch(); P.euTruck(euB); const lorry = euB.mesh(matte); lorry.visible = false; root.add(lorry);
 
   const tmp = new THREE.Vector3();
+  let signList = null;
+  const setSigns = list => { signList = list; speedSigns.forEach((q, i) => { const ok = list[i % list.length]; const t = ok ? q.known : q.blank; q.m.material.map = t; q.m.material.emissiveMap = t; q.m.material.emissiveIntensity = ok ? .22 : .05; }); };
+  const run = i => { pending.splice(i, 1)[0].run(); if (signList) setSigns(signList); };
   return {
     root, night, flood, time, cloudTint, glowMat, seaColor: seaMat.color,
-    setSigns(list) { speedSigns.forEach((q, i) => { const ok = list[i % list.length]; const t = ok ? q.known : q.blank; q.m.material.map = t; q.m.material.emissiveMap = t; q.m.material.emissiveIntensity = ok ? .22 : .05; }); },
+setSigns,
+    /** Build whatever can be seen from s. */
+    buildNear(s) { for (let i = pending.length - 1; i >= 0; i--) if (s > pending[i].from && s < pending[i].to) run(i); },
+    /** Build the closest stretch still missing. False once the whole road stands. */
+    buildNext(s) { if (!pending.length) return false; let best = 0, gap = Infinity; pending.forEach((z, i) => { const q = s < z.from ? z.from - s : (s - z.to) * 1.5; if (q < gap) { gap = q; best = i; } }); run(best); return true; },
     update(s, t, n, carS) {
       time.value = t; night.value = n; flood.value = n; poolMat.opacity = n * .5;
       bulb.color.setHex(0x8f8c84).lerp(tmpC.setHex(0xffe0a6), clamp(n * 1.6)); glassGlow.color.setHex(0x4d5356).lerp(tmpC.setHex(0xffc25e), clamp(n * 1.3));

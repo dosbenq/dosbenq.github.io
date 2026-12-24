@@ -56,7 +56,7 @@ export const keyAt = (list, s) => {
 /* The lines of sight from camera to car. Nothing leafy is planted inside them. */
 const SIGHT = [];
 for (let s = -20; s < 4700; s += 4) {
-  if (s > 1700 && s < 3130) continue;
+  if (s > 1700 && s < 3096) continue; // on board the plane
   const [a, b, q] = keyAt(CAM, s), aim = heading(s + 16) * .45 + heading(s - 6) * .55, az = (180 - lerp(a.az, b.az, q)) * Math.PI / 180 + aim + Math.PI;
   const c = at(s, lane(s)), r = lerp(a.r, b.r, q) * PHONE_REACH + 3;
   SIGHT.push([s, c.x, c.z, Math.sin(az) * r, Math.cos(az) * r]);

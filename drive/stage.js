@@ -28,7 +28,7 @@ const DAY = [
   { s: 4800, top: 0x4793c4, mid: 0xfad49a, low: 0xffecb9, fog: 0xf6dcae, sun: 0xffcf8e, si: 3.2, sky: 0xdfeaf2, gnd: 0xb89f66, hi: 1.25, n: 0, az: 3, el: 12, disc: 1 },
 ];
 
-export async function createDrive(canvas, { base = './', reduced = false, lite = false } = {}) {
+export async function createDrive(canvas, { base = './', reduced = false, lite = false, start = 70 } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !!window.__keep, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -85,7 +85,7 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
     const m = new THREE.Mesh(cloudGeometry(i), puffMat), pre = new THREE.Mesh(m.geometry, puffPre), q = deg * Math.PI / 180; m.renderOrder = -4; pre.renderOrder = -5; m.add(pre); m.position.set(Math.sin(q) * 720, y, Math.cos(q) * 720); m.scale.set(6.4 * k, 4 * k, 6.4 * k); m.lookAt(0, y, 0); puffs.add(m);
   });
   const world = buildWorld({ lite, images: { gapfinder: got[0], pointsmax: got[1] } });
-  scene.add(world.root);
+  world.buildNear(start); scene.add(world.root);
   const car = buildCar({ env }); scene.add(car.group);
   const planeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .08, envMap: env, envMapIntensity: .55 });
   const nameTex = canvasTexture(1024, 128, g => { g.fillStyle = '#23272c'; g.font = '800 84px Overpass, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('THE LONG WAY ROUND', 512, 70); });
@@ -141,6 +141,7 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
     const v = dt > 0 ? (s - state.s) / dt : 0, acc = dt > 0 ? (v - state.v) / dt : 0; state.s = s; state.t = t;
     const ease = (cur, to, rate) => cur + (to - cur) * (1 - Math.exp(-rate * dt));
     state.v = ease(state.v, v, 14);
+    world.buildNear(s);
     const { p, hd, inPlane } = place(s, dt, t);
 
     /* the car leans, squats, dives and steers like a car */
@@ -182,9 +183,10 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
     const aim = heading(s + 16) * .45 + heading(s - 6) * .55;
     state.camH = aim;
     Object.keys(shiftNow).forEach(key => { shiftNow[key] = dt > 0 ? ease(shiftNow[key], shift[key], 3.2) : shift[key]; });
-    const breathe = reduced ? 0 : 1, ca2 = (180 - pick('az')) * Math.PI / 180 + aim + breathe * Math.sin(t * .17) * .02, cel = pick('el') * Math.PI / 180 + breathe * Math.sin(t * .23) * .006;
-    const portrait = clamp((1.15 - W / H) / .65), r = pick('r') * lerp(1, PHONE_REACH + .5 * smooth(1800, 1900, s) * (1 - smooth(3060, 3160, s)), portrait) * shiftNow.zoom; // room for the wings
-    const cx = Math.sin(ca2 + Math.PI), cz = Math.cos(ca2 + Math.PI), look = v2.copy(car.group.position).addScaledVector(v1.set(Math.sin(aim), 0, Math.cos(aim)), pick('ahead') * lerp(1, .42, portrait));
+    const tall = clamp((1.15 - W / H) / .65); // 0 on wide windows, 1 on phones, which turn to face India Gate
+    const breathe = reduced ? 0 : 1, ca2 = (180 - lerp(pick('az'), 183, tall * smooth(95, 135, s) * (1 - smooth(215, 285, s)))) * Math.PI / 180 + aim + breathe * Math.sin(t * .17) * .02, cel = pick('el') * Math.PI / 180 + breathe * Math.sin(t * .23) * .006;
+    const r = pick('r') * lerp(1, PHONE_REACH + .5 * smooth(1800, 1900, s) * (1 - smooth(3060, 3160, s)), tall) * shiftNow.zoom; // room for the wings
+    const cx = Math.sin(ca2 + Math.PI), cz = Math.cos(ca2 + Math.PI), look = v2.copy(car.group.position).addScaledVector(v1.set(Math.sin(aim), 0, Math.cos(aim)), pick('ahead') * lerp(1, .42, tall));
     if (inPlane) look.y += 2.2; look.y += pick('up');
     camera.position.set(p.x + cx * Math.cos(cel) * r, Math.max(1.2, car.group.position.y + 1 + Math.sin(cel) * r), p.z + cz * Math.cos(cel) * r);
     camera.position.x = car.group.position.x + cx * Math.cos(cel) * r; camera.position.z = car.group.position.z + cz * Math.cos(cel) * r;
@@ -209,6 +211,8 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
     setShift(x, y = 0, zoom = 1) { shift = { x, y, zoom }; },
     snap() { shiftNow = { ...shift }; },
     setSigns: l => world.setSigns(l),
+    /** Build one more stretch of road ahead of time; false when there is nothing left to build. */
+    prepare: () => world.buildNext(state.s),
     dispose() { renderer.dispose(); },
   };
 }

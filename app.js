@@ -47,7 +47,7 @@ function measure() {
   const shiftOf = s => !wide() ? 0 : (s.side === 'left' ? 1 : -1) * (s.shift || .2);
   stops.forEach((s, i) => {
     const r = s.el.getBoundingClientRect(); s.top = r.top + top0; s.bottom = r.bottom + top0;
-    if (!i) { add(0, s.from, shiftOf(s), wide() ? .12 : .2); add(Math.max(60, s.bottom - H * .62), s.to, shiftOf(s) * .7, .06); return; }
+    if (!i) { add(0, s.from, shiftOf(s), wide() ? .12 : .2); add(Math.max(60, s.bottom - H * (W < 700 ? .3 : .62)), s.to, shiftOf(s) * .7, .06); return; }
     if (i === stops.length - 1) { add(s.top - H * .5, s.from, shiftOf(s), .12); add(end, s.to, shiftOf(s), wide() ? .12 : .16); return; }
     add(s.top - H * .72, s.from, shiftOf(s), 0); add(s.bottom - H * .3, s.to, shiftOf(s), 0);
   });
@@ -119,11 +119,12 @@ async function start() {
     probe.getExtension('WEBGL_lose_context')?.loseContext();
     const { createDrive } = await import('./drive/stage.js');
     ratio = Math.min(devicePixelRatio || 1, phone ? 1.6 : 2);
-    const d = await createDrive(canvas, { base: './', reduced: calm, lite: phone });
+    const d = await createDrive(canvas, { base: './', reduced: calm, lite: phone, start: road(window.scrollY) });
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); drive = null; scene.classList.remove('is-live'); stillsOn = true; });
     drive = d; window.__drive = d; size(); measure(); at = road(window.scrollY);
     drive.setShift(side(window.scrollY), lift(window.scrollY), W < 700 ? .94 : 1); drive.snap(); drive.frame(at, 0, clock); showSigns();
     scene.classList.add('is-live');
+    const ahead = () => { if (drive && drive.prepare()) setTimeout(ahead, 120); }; setTimeout(ahead, 700); // the rest of the road, a stretch at a time
   } catch (e) { stillsOn = true; still(road(window.scrollY)); }
 }
 
