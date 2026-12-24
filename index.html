@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Aditya Aggarwal · Engineering, program and product</title>
-  <meta name="description" content="Five years shipping navigation and ADAS software at HARMAN for Audi, BMW, MAN and Daimler. Duke MEM (May 2027). Open to product, program and engineering roles." />
+  <title>Aditya Aggarwal · The long way round</title>
+  <meta name="description" content="I find the route through messy problems. Five years at HARMAN with Audi, BMW, MAN and Daimler, now a master's in engineering management at Duke (May 2027). Ride along from New Delhi to Durham." />
   <link rel="canonical" href="https://dosbenq.github.io/" />
-  <meta property="og:title" content="Aditya Aggarwal: navigation and ADAS, ex-HARMAN, Duke MEM 2027" />
-  <meta property="og:description" content="I've shipped software that cars and trucks depend on. Code, delivery and the business case." />
+  <meta property="og:title" content="Aditya Aggarwal: I find the route through messy problems" />
+  <meta property="og:description" content="Five years at HARMAN with Audi, BMW, MAN and Daimler. Now at Duke, graduating May 2027. Ride along from New Delhi to Durham." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://dosbenq.github.io/" />
-  <meta property="og:image" content="https://dosbenq.github.io/assets/og.png?v=3" />
+  <meta property="og:image" content="https://dosbenq.github.io/assets/og.png?v=4" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Aditya Aggarwal: I've shipped software that cars and trucks depend on. Code, delivery and the business case." />
+  <meta property="og:image:alt" content="A red car with suitcases on the roof drives towards India Gate at dawn. Aditya Aggarwal: I find the route through messy problems." />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#f3d7ae" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -22,80 +23,104 @@
     "name": "Aditya Aggarwal",
     "url": "https://dosbenq.github.io/",
     "email": "mailto:aditya.aggarwal@duke.edu",
-    "description": "Five years shipping navigation and ADAS software at HARMAN, Duke Master of Engineering Management (May 2027).",
+    "description": "Five years at HARMAN, a Samsung company, with Audi, BMW, MAN and Daimler. Duke Master of Engineering Management, May 2027.",
     "alumniOf": [
       { "@type": "CollegeOrUniversity", "name": "Duke University" },
       { "@type": "CollegeOrUniversity", "name": "Indraprastha Institute of Information Technology Delhi" }
     ],
-    "knowsAbout": ["Software engineering", "Product management", "Technical program management", "ADAS", "Navigation software", "User research"],
     "sameAs": ["https://www.linkedin.com/in/adityaxaggarwal", "https://github.com/dosbenq"]
   }
   </script>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1220'/%3E%3Cpath d='M6 26 C10 14 22 20 26 6' fill='none' stroke='%23f5a63d' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='26' cy='6' r='3.5' fill='%23ece5d3'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&family=Overpass+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f6b43'/%3E%3Cpath d='M16 5l8 9h-5v13h-6V14H8z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="preload" href="./assets/fonts/overpass.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
 
-<a class="skip-link" href="#drive">Skip to content</a>
+<a class="skip-link" href="#origin">Skip to content</a>
 
-<!-- Fixed sky: app.js fills this with one layer per sky and wipes them in as you scroll; without JavaScript it stays the plain dawn gradient from the CSS -->
-<div class="sky" id="sky" aria-hidden="true"></div>
-
-<!-- ============ FIXED HUD ============ -->
-<div class="hud-top">
-  <div class="hud-top__inner">
-    <svg class="hud-top__arrow" id="hud-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l6 7h-4v11h-4V10H6z"/></svg>
-    <a class="hud-top__name" href="#drive">Aditya Aggarwal</a>
-    <div class="hud-top__text">
-      <span class="hud-top__dist" id="hud-dist">Start</span>
-      <span class="hud-top__maneuver" id="hud-maneuver" aria-live="polite">Scroll to begin the drive</span>
-    </div>
-    <nav class="hud-top__nav" aria-label="Sections"><a href="#harman">HARMAN</a><a href="#projects">Projects</a><a href="#duke">Duke</a><a href="#destination">Contact</a></nav>
-    <div class="hud-top__odo" aria-hidden="true">
-      <span class="hud-label" id="sky-label">Dawn</span>
-      <span class="hud-odo__val" id="odo">AUG 2016</span>
-    </div>
-    <button type="button" class="hud-top__express" data-express>30-second version</button>
-    <button type="button" class="hud-top__menu" id="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
-  </div>
-  <nav class="hud-menu" id="menu" aria-label="Sections" hidden><a href="#harman">HARMAN</a><a href="#projects">Projects</a><a href="#duke">Duke</a><a href="#destination">Contact</a><button type="button" data-express>30-second version</button></nav>
+<!-- The drive. app.js renders the 3D scene into the canvas; until it is ready, or where it can't run, the stills show. -->
+<div class="scene" id="scene" aria-hidden="true">
+  <picture class="scene__still is-on">
+    <source media="(max-aspect-ratio: 4/5)" srcset="./assets/scene/hero-tall.jpg" />
+    <img src="./assets/scene/hero.jpg" alt="" fetchpriority="high" />
+  </picture>
+  <canvas class="scene__canvas" id="drive-canvas"></canvas>
 </div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-out" viewBox="0 0 16 16"><path d="M5 3h8v8M13 3L3.5 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 16 16"><path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor"/></symbol>
+</svg>
+
+<!-- ============ NAVIGATION BAR ============ -->
+<header class="hud-top" id="hud">
+  <div class="turn">
+    <svg class="turn__arrow" id="hud-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7.5 8.6h-4.7V21.5H9.2V11.1H4.5z"/></svg>
+    <span class="turn__text"><span class="turn__dist" id="hud-dist">In 230 m</span><span class="turn__name" id="hud-maneuver">IIIT Delhi</span></span>
+  </div>
+  <a class="hud-top__name" href="#top">Aditya Aggarwal</a>
+  <span class="hud-top__date" id="odo" aria-hidden="true">Aug 2016</span>
+  <div class="hud-top__actions">
+    <button type="button" class="btn btn--quiet" data-express>30-second version</button>
+    <a class="btn btn--red" href="./assets/Aditya_Aggarwal_Resume.pdf" target="_blank" rel="noopener">Resume</a>
+    <button type="button" class="btn btn--quiet hud-top__menu" id="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+  </div>
+  <nav class="hud-menu" id="menu" aria-label="Chapters" hidden>
+    <a href="#origin">New Delhi</a><a href="#harman">HARMAN, Bengaluru</a><a href="#duke">Duke</a><a href="#projects">Projects</a><a href="#destination">Contact</a>
+    <button type="button" data-express>30-second version</button>
+  </nav>
+  <span class="hud-line" aria-hidden="true"><i id="hud-line"></i></span>
+</header>
+
+<!-- ============ TRIP BAR (larger screens) ============ -->
+<nav class="trip" id="trip" aria-label="Chapters">
+  <button type="button" class="trip__cruise" id="cruise" aria-pressed="false"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Drive for me</span></button>
+  <div class="trip__road">
+    <span class="trip__done" id="trip-done" aria-hidden="true"></span>
+    <svg class="trip__car" id="trip-car" viewBox="0 0 34 18" aria-hidden="true"><rect x="1" y="2" width="31" height="14" rx="5" fill="#e23a26"/><rect x="8" y="3.5" width="15" height="11" rx="2.5" fill="#1c2831"/><rect x="11" y="4.5" width="9" height="9" rx="1.5" fill="#c9812f"/><path d="M30.5 4v3M30.5 11v3" stroke="#ffe9b0" stroke-width="2" stroke-linecap="round"/></svg>
+    <ol>
+      <li><a href="#top" data-at="top">Start</a></li>
+      <li><a href="#origin" data-at="origin">New Delhi</a></li>
+      <li><a href="#harman" data-at="harman">Bengaluru</a></li>
+      <li><a href="#flight" data-at="flight">Flight</a></li>
+      <li><a href="#duke" data-at="duke">Duke</a></li>
+      <li><a href="#projects" data-at="projects">Projects</a></li>
+      <li><a href="#destination" data-at="destination">Next stop</a></li>
+    </ol>
+  </div>
+</nav>
 
 <!-- ============ 30-SECOND VERSION ============ -->
 <dialog class="express" id="express" aria-labelledby="express-title">
   <div class="express__inner">
     <div class="express__head">
-      <span class="hud-label">30-second version</span>
-      <button type="button" class="express__close" data-close aria-label="Close 30-second version">×</button>
+      <h2 id="express-title">Aditya Aggarwal, in 30 seconds</h2>
+      <button type="button" class="close" data-close aria-label="Close 30-second version">×</button>
     </div>
-    <h2 id="express-title">Aditya Aggarwal</h2>
-    <p class="express__sub">Engineering, program and product · Duke MEM, May 2027 · ex-HARMAN</p>
-    <p class="status"><span class="status__dot" aria-hidden="true"></span>Open to product, program and engineering roles</p>
     <ul class="express__points">
-      <li><b>HARMAN (Samsung), 5 years.</b> Navigation and driver-assist software for Audi, BMW, MAN and Daimler.</li>
-      <li><b>$500K</b> in development funding secured with a six-week proof of concept.</li>
-      <li><b>&minus;4 months</b> off release cycles, <b>50%</b> fewer software crashes in the field.</li>
-      <li><b>Side projects:</b> <a href="#projects" data-close>Lowbridge, Gapfinder and PointsMax</a>.</li>
-      <li><b>Duke MEM</b>, 3.96 GPA.</li>
+      <li><b>HARMAN, a Samsung company</b> Five years with Audi, BMW, MAN and Daimler. Joined as a software engineer, left as a product engineer.</li>
+      <li><b>Results there</b> Software crashes in the field cut by 50%. $500K in funding from a six-week proof of concept. Release cycle four months shorter. 95% of commitments on time over 24 sprints.</li>
+      <li><b>Duke</b> Master of Engineering Management, May 2027. 3.97 GPA. Teaching assistant for five courses.</li>
+      <li><b>Built since</b> An iPhone navigation app, a chess engine with a web app beside it, and a card-points planner.</li>
+      <li><b>Before that</b> B.Tech in electronics and communication at IIIT Delhi, with a minor in economics.</li>
     </ul>
     <div class="express__actions">
-      <a class="btn btn--go" href="./assets/Aditya_Aggarwal_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
-      <a class="btn btn--ghost" href="https://www.linkedin.com/in/adityaxaggarwal" target="_blank" rel="noopener">LinkedIn</a>
-      <button type="button" class="btn btn--ghost" data-film data-close>▶ Watch the film</button>
+      <a class="btn btn--red" href="./assets/Aditya_Aggarwal_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+      <a class="btn" href="https://www.linkedin.com/in/adityaxaggarwal" target="_blank" rel="noopener">LinkedIn</a>
+      <button type="button" class="btn" data-film data-close><svg aria-hidden="true"><use href="#i-play"/></svg>Watch the film</button>
       <a class="express__email" href="mailto:aditya.aggarwal@duke.edu">aditya.aggarwal@duke.edu</a>
     </div>
-    <button type="button" class="express__scenic" data-close>Or take the scenic route ↓</button>
+    <button type="button" class="express__scenic" data-close>Take the long way round instead</button>
   </div>
 </dialog>
 
 <!-- ============ FILM ============ -->
 <dialog class="film" id="film" aria-label="The Long Way Round, an animated short film">
   <div class="film__head">
-    <span class="hud-label">The Long Way Round · 1:36 · sound on</span>
-    <button type="button" class="express__close" data-close aria-label="Close film">×</button>
+    <span>The Long Way Round · 1:47 · sound on</span>
+    <button type="button" class="close" data-close aria-label="Close film">×</button>
   </div>
   <video id="film-video" poster="./assets/film-poster.jpg" controls playsinline preload="none">
     <source src="./assets/film.webm" type="video/webm" />
@@ -103,314 +128,275 @@
   </video>
 </dialog>
 
-<main class="drive" id="drive">
+<main class="drive" id="top">
 
-  <!-- The route is generated by app.js from the .stop__pin positions -->
-  <svg class="route" id="route" aria-hidden="true">
-    <path id="route-planned" class="route__planned" />
-    <path id="route-casing" class="route__casing" />
-    <path id="route-driven" class="route__driven" />
-    <g id="car" class="car">
-      <circle r="22" class="car__halo"/>
-      <g id="car-shape">
-        <path d="M-5 -14 L-14 -34 L14 -34 L5 -14 Z" class="car__beam"/>
-        <rect x="-9" y="-15" width="18" height="30" rx="6" class="car__body"/>
-        <path d="M-7 -7 Q0 -11 7 -7 L6 -2 L-6 -2 Z" class="car__glass"/>
-        <rect x="-6" y="7" width="12" height="4" rx="1.5" class="car__glass"/>
-        <circle cx="-5.5" cy="-13.5" r="1.6" class="car__light"/><circle cx="5.5" cy="-13.5" r="1.6" class="car__light"/>
-      </g>
-      <g id="plane-shape" display="none">
-        <path d="M0 -20 C2 -20 3 -16 3 -12 L3 -4 L18 4 L18 8 L3 4 L2 13 L7 17 L7 20 L0 18 L-7 20 L-7 17 L-2 13 L-3 4 L-18 8 L-18 4 L-3 -4 L-3 -12 C-3 -16 -2 -20 0 -20 Z" class="car__body"/>
-      </g>
-    </g>
-  </svg>
-
-  <!-- ===================== DELHI ===================== -->
-  <div class="region" data-city="delhi">
-    <canvas class="region__map" aria-hidden="true"></canvas>
-
-    <section class="hero stop" data-sky="dawn" data-maneuver="Head out from New Delhi" data-year="2016.6" data-short="Start">
-      <span class="stop__pin"></span>
-      <div class="hero__copy">
-        <p class="status"><span class="status__dot" aria-hidden="true"></span><span>Open to product, program and engineering roles · <span class="nobr">May 2027 grad</span></span></p>
-        <p class="hero__name">Aditya Aggarwal</p>
-        <p class="eyebrow">Delhi → Bengaluru → Durham → <span class="blink">?</span></p>
-        <h1 class="hero__title">I&rsquo;ve shipped software that cars and trucks depend on.<span>Code, delivery and the business case.</span></h1>
-        <p class="hero__lede">Five years at HARMAN (Samsung) on navigation and driver-assist software for Audi, BMW, MAN and Daimler. Now at Duke, graduating May 2027.</p>
-        <ul class="hero__proof hero__proof--inline" aria-label="Results at a glance">
-          <li><a href="#harman"><b>$500K</b><span>funding secured with a six-week proof of concept</span></a></li>
-          <li><a href="#product-engineer"><b>&minus;4 mo</b><span>off release cycles across carmaker programs</span></a></li>
-          <li><a href="#harman"><b>50%</b><span>fewer software crashes in the field</span></a></li>
-        </ul>
-        <div class="hero__ctas">
-          <a href="#projects" class="btn btn--go">See my projects</a>
-          <button type="button" class="btn btn--ghost" data-film><span aria-hidden="true">▶</span> Watch the film</button>
-          <a class="btn btn--ghost" href="./assets/Aditya_Aggarwal_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
-        </div>
+  <!-- ===================== NEW DELHI, dawn ===================== -->
+  <section class="stop hero" data-from="70" data-to="128" data-side="left" data-year="2016.6" data-name="Start">
+    <div class="hero__copy">
+      <h1><span class="hero__name">Aditya Aggarwal</span> I find the route through messy problems.</h1>
+      <p class="hero__lede">Five years at HARMAN, a Samsung company, with Audi, BMW, MAN and Daimler. Now a master&rsquo;s in engineering management at Duke, graduating May 2027. Ride along from New Delhi.</p>
+      <div class="hero__ctas">
+        <button type="button" class="btn btn--red btn--big" data-film><svg aria-hidden="true"><use href="#i-play"/></svg>Watch my film</button>
+        <a class="btn btn--big" href="./assets/Aditya_Aggarwal_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
       </div>
-
+    </div>
+    <div class="dash panel">
       <div class="filmcard">
-        <button type="button" class="filmcard__media" data-film aria-label="Play The Long Way Round, a 1 minute 36 second animated film narrated by Aditya">
+        <button type="button" class="filmcard__media" data-film aria-label="Play The Long Way Round, a 1 minute 47 second animated film narrated by Aditya">
           <video class="filmcard__teaser" autoplay muted loop playsinline preload="auto" poster="./assets/film-teaser-poster.jpg" aria-hidden="true">
             <source src="./assets/film-teaser.webm" type="video/webm" />
             <source src="./assets/film-teaser.mp4" type="video/mp4" />
           </video>
-          <span class="filmcard__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="filmcard__play" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
         </button>
-        <div class="filmcard__caption">
-          <span class="hud-label">The Long Way Round · 1:36</span>
-          <span>My story, in my own voice.</span>
-        </div>
-        <ul class="hero__proof hero__proof--card" aria-label="Results at a glance">
-          <li><a href="#harman"><b>$500K</b><span>funding secured with a six-week proof of concept</span></a></li>
-          <li><a href="#product-engineer"><b>&minus;4 mo</b><span>off release cycles across carmaker programs</span></a></li>
-          <li><a href="#harman"><b>50%</b><span>fewer software crashes in the field</span></a></li>
-        </ul>
+        <p class="filmcard__caption"><b>The Long Way Round</b> 1:47, in my own voice</p>
       </div>
-    </section>
+      <ul class="proof" aria-label="Results at a glance">
+        <li><a href="#crashes"><b>&minus;50%</b><span>software crashes in the field, once I found the cause</span></a></li>
+        <li><a href="#crashes"><b>$500K</b><span>in funding, from a six-week proof of concept</span></a></li>
+        <li><a href="#product-engineer"><b>&minus;4 months</b><span>off the release cycle</span></a></li>
+        <li><a href="#product-engineer"><b>95%</b><span>of commitments on time, 24 sprints, three regions</span></a></li>
+      </ul>
+    </div>
+  </section>
 
-    <section class="stop stop--left stop--short" id="origin" data-sky="dawn" data-maneuver="Start at IIIT Delhi" data-year="2016.6" data-short="IIIT Delhi">
-      <span class="stop__pin"></span>
-      <div class="stop__body">
-        <p class="eyebrow">Aug 2016 – May 2020 · New Delhi</p>
+  <section class="stop" id="origin" data-from="292" data-to="440" data-side="left" data-year="2016.6" data-name="IIIT Delhi" data-city="New Delhi">
+    <article class="panel">
+      <header class="sign"><span class="sign__tab">2016 – 2020</span><b>IIIT Delhi</b><span>B.Tech, Electronics and Communication</span></header>
+      <div class="card">
         <h2>An engineer who minored in economics.</h2>
-        <p>B.Tech in Electronics &amp; Communication at IIIT Delhi, with a minor in Economics.</p>
-      </div>
-      <svg class="landmark" viewBox="0 0 320 320" aria-hidden="true">
-        <!-- India Gate -->
-        <path d="M20 320 V140 H180 V320 H132 V200 Q100 160 68 200 V320 Z"/>
-        <rect x="8" y="118" width="184" height="24"/><rect x="40" y="100" width="120" height="20"/><rect x="82" y="84" width="36" height="18"/>
-        <!-- Qutub Minar -->
-        <path d="M232 320 L247 40 L265 40 L280 320 Z"/>
-        <rect x="236" y="120" width="40" height="8"/><rect x="232" y="200" width="48" height="8"/><rect x="240" y="40" width="32" height="8"/><rect x="250" y="20" width="12" height="22"/>
-      </svg>
-    </section>
-  </div>
-
-  <!-- ===================== BENGALURU ===================== -->
-  <div class="region" data-city="bengaluru">
-    <canvas class="region__map" aria-hidden="true"></canvas>
-
-    <section class="stop stop--wide sky-light" id="harman" data-sky="day" data-maneuver="Merge onto HARMAN" data-maneuver-short="To HARMAN" data-year="2020.8" data-short="HARMAN">
-      <span class="stop__pin"></span>
-      <div class="wide">
-        <p class="eyebrow">Associate Software Engineer · Oct 2020 – Mar 2023 · Bengaluru</p>
-        <h2>Navigation and ADAS for Audi, BMW, MAN and Daimler.</h2>
-        <div class="event event--demo">
-          <div class="demo__copy">
-            <h3>When a truck&rsquo;s camera can&rsquo;t read the sign, the map fills in.</h3>
-            <p>I delivered this for MAN trucks across the EU. Coverage without the camera went from 75% to 95%. Try it.</p>
-          </div>
-          <div class="tsi" id="tsi">
-            <div class="tsi__controls">
-              <button type="button" class="toggle" id="tsi-camera" aria-pressed="true">Camera <b>ON</b></button>
-              <button type="button" class="toggle" id="tsi-feature" aria-pressed="true">My feature <b>ON</b></button>
-            </div>
-            <div class="tsi__road" id="tsi-road" aria-hidden="true"></div>
-            <p class="tsi__readout"><b id="tsi-pct">100%</b> <span id="tsi-caption">of signs known · camera sees them all</span></p>
-          </div>
-        </div>
-        <div class="event">
-          <h3>Software crashes, cut in half</h3>
-          <div class="bars" role="img" aria-label="Software crash frequency fell by 50% after the fix">
-            <div><span>Before</span><i style="width:100%"></i></div>
-            <div class="is-now"><span>After</span><i style="width:50%"></i><b>&minus;50%</b></div>
-          </div>
-          <p>My Python log tool traced crashes in the field to a bug in a safety timer.</p>
-        </div>
-        <div class="event">
-          <h3>Six weeks to a funded program</h3>
-          <p class="big">$500K</p>
-          <p>Development funding secured with a proof of concept and a build-or-partner recommendation for the EU&rsquo;s speed-assistance rule. Later shelved when carmakers&rsquo; timelines moved.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="stop stop--wide sky-light" id="product-engineer" data-sky="golden" data-maneuver="Continue as Product Engineer" data-maneuver-short="Product Engineer" data-year="2023.2" data-short="Product Engineer">
-      <span class="stop__pin"></span>
-      <div class="wide wide--3">
-        <p class="eyebrow">Product Engineer · Mar 2023 – Jul 2025 · Bengaluru</p>
-        <h2>Still building. Now also deciding what ships.</h2>
-        <p class="wide__lede">I ran delivery for an augmented-reality navigation feature with teams in the US, EU and India, and sequenced Audi&rsquo;s ADAS changes across three markets.</p>
-        <div class="event">
-          <h3>Release cycle</h3>
-          <p class="big">&minus;4 months</p>
-          <p>Replaced FTP-based releases with an automated Jenkins pipeline.</p>
-        </div>
-        <div class="event">
-          <h3>Sprint velocity</h3>
-          <div class="bars" role="img" aria-label="Sprint velocity rose from 28 to 38 story points">
-            <div><span>Before</span><i style="width:73.7%"></i><b>28</b></div>
-            <div class="is-now"><span>After</span><i style="width:100%"></i><b>38</b></div>
-          </div>
-          <p>Story points per sprint, tracked on dashboards I built.</p>
-        </div>
-        <div class="event">
-          <h3>Commitments delivered</h3>
-          <p class="big">95%</p>
-          <p>Across 24 sprints.</p>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- ===================== THE NEW LANE + FLIGHT ===================== -->
-  <div class="region" data-city="ocean">
-    <canvas class="region__map" aria-hidden="true"></canvas>
-
-    <section class="stop stop--left stop--short flight" id="flight" data-sky="dusk" data-maneuver="Take off for Durham" data-maneuver-short="To Durham" data-year="2025.55" data-short="Flight">
-      <span class="stop__pin"></span>
-      <div class="stop__body">
-        <p class="eyebrow">Aug 2025 · BLR → RDU · about 14,000 km</p>
-        <h2>Wheels up.</h2>
-        <p>I was already prioritizing releases. I came to Duke for the strategy, finance and marketing behind those calls.</p>
-        <div class="boarding" aria-label="Boarding pass">
-          <div><span class="hud-label">From</span><b>BLR</b><span>Bengaluru</span></div>
-          <div class="boarding__plane" aria-hidden="true">✈</div>
-          <div><span class="hud-label">To</span><b>RDU</b><span>Raleigh–Durham</span></div>
-          <div class="boarding__row"><span class="boarding__pair"><span class="hud-label">Passenger</span> AGGARWAL/ADITYA</span> <span class="boarding__pair"><span class="hud-label">Class</span> MEM ’27</span></div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- ===================== DURHAM ===================== -->
-  <div class="region" data-city="durham">
-    <canvas class="region__map" aria-hidden="true"></canvas>
-
-    <section class="stop stop--right" id="duke" data-sky="night" data-maneuver="Arrive at Duke University" data-maneuver-short="Arrive at Duke" data-year="2025.65" data-short="Duke">
-      <span class="stop__pin"></span>
-      <div class="stop__body">
-        <p class="eyebrow">Master of Engineering Management · Aug 2025 – May 2027 · Durham, NC</p>
-        <h2>Duke: the business side.</h2>
-        <p><b class="hl">3.96 GPA</b>. Teaching assistant for graduate Marketing, Spring 2026.</p>
-
-        <a class="event event--link event--paper" href="./assets/PayPal_Strategy.pdf" target="_blank" rel="noopener">
-          <img src="./assets/projects/paypal-strategy.jpg" alt="Cover of the PayPal strategy paper" loading="lazy" width="600" height="338" />
-          <div>
-          <h3>PayPal: from button to platform</h3>
-          <p>Defend checkout, grow business payouts and stablecoins, then become one wallet across payment networks.</p>
-          <span class="event__cta">Read the 11 slides (PDF) ↗</span>
-          </div>
-        </a>
-
-        <div class="event">
-          <h3>15+ user interviews for ForOurLastNames</h3>
-          <p>As a student consultant, I found people didn&rsquo;t lack information, they lacked trust. The product direction moved to referrals.</p>
-        </div>
-      </div>
-      <svg class="landmark" viewBox="0 0 260 360" aria-hidden="true">
-        <!-- Duke Chapel -->
-        <path d="M10 360 V250 L60 214 L110 250 V360 Z"/><path d="M150 360 V250 L200 214 L250 250 V360 Z"/>
-        <rect x="96" y="96" width="68" height="264"/>
-        <path d="M96 96 L130 30 L164 96 Z"/>
-        <path d="M90 100 L96 70 L102 100 Z"/><path d="M158 100 L164 70 L170 100 Z"/>
-        <path d="M118 200 V170 Q130 152 142 170 V200 Z" class="landmark__hole"/>
-        <path d="M120 300 V262 Q130 246 140 262 V300 Z" class="landmark__hole"/>
-        <rect x="128" y="10" width="4" height="24"/>
-      </svg>
-    </section>
-
-    <section class="stop stop--wide" id="projects" data-sky="night" data-maneuver="Projects" data-year="2026.0" data-short="Projects">
-      <span class="stop__pin"></span>
-      <div class="wide">
-        <p class="eyebrow">2026 · Side projects</p>
-        <h2>Things I&rsquo;ve built.</h2>
-
-        <article class="event lead">
-          <div class="lead__copy">
-            <h3>Lowbridge</h3>
-            <p class="meta">In development · Swift · North Carolina map</p>
-            <p>An iPhone navigation app that knows how tall your vehicle is. Same trip, two vehicles, one 12 ft 4 in bridge in Durham.</p>
-            <a class="btn btn--go" href="https://github.com/dosbenq/lowbridge" target="_blank" rel="noopener">See the code <span aria-hidden="true">↗</span></a>
-          </div>
-          <figure><img src="./assets/projects/lowbridge-car.jpg" alt="Lowbridge routing a car straight down South Gregson Street, 0.1 miles" loading="lazy" width="295" height="640" /><figcaption><b>Car</b> 0.1 mi, under the bridge</figcaption></figure>
-          <figure><img src="./assets/projects/lowbridge-truck.jpg" alt="Lowbridge routing a 13-foot truck 1.3 miles around the South Gregson Street bridge" loading="lazy" width="295" height="640" /><figcaption><b>13 ft truck</b> 1.3 mi, around it</figcaption></figure>
-        </article>
-
-        <article class="event proj">
-          <img src="./assets/projects/gapfinder.jpg" alt="Gapfinder&rsquo;s sample report: the biggest gap is pieces left where they can be taken, with the move played and the better move on a board" loading="lazy" width="1200" height="675" />
-          <h3>Gapfinder</h3>
-          <p class="meta">Live web app · JavaScript · analysis by Stockfish · sample report shown</p>
-          <p>Finds the habits that cost you most, from your own Chess.com or Lichess games.</p>
-          <h4>Also in the repo: a chess engine I built</h4>
-          <div class="bars" role="img" aria-label="My engine won 73.5% of the points against Stockfish limited to a 1900 level, up from 51.5% before search tuning, over 100 games each">
-            <div><span>Before tuning</span><i style="width:51.5%"></i><b>51.5%</b></div>
-            <div class="is-now"><span>After</span><i style="width:73.5%"></i><b>73.5%</b></div>
-          </div>
-          <p class="note">Share of points won against Stockfish, a leading chess engine, limited to a 1900 level. 100 games each.</p>
-          <p class="links"><a href="https://gapfinder-murex.vercel.app/report.html" target="_blank" rel="noopener">See a sample report ↗</a><a href="https://gapfinder-murex.vercel.app" target="_blank" rel="noopener">Try your games ↗</a><a href="https://github.com/dosbenq/chessbot" target="_blank" rel="noopener">Code ↗</a></p>
-        </article>
-
-        <article class="event proj">
-          <img src="./assets/projects/pointsmax.jpg" alt="The PointsMax home page: see how far your card points can take you" loading="lazy" width="1009" height="568" />
-          <h3>PointsMax</h3>
-          <p class="meta">Live web app · Next.js and TypeScript · solo build</p>
-          <p>Shows what points on 56 Indian credit cards become across 36 airline and hotel programs, within each bank&rsquo;s limits.</p>
-          <div class="bars" role="img" aria-label="100,000 HDFC Infinia points become 100,000 Singapore Airlines miles or 50,000 Air India miles">
-            <div class="is-now"><span>Singapore Air</span><i style="width:100%"></i><b>100,000</b></div>
-            <div><span>Air India</span><i style="width:50%"></i><b>50,000</b></div>
-          </div>
-          <p class="note">Miles you get for 100,000 points on one Indian premium card (HDFC Infinia).</p>
-          <p class="links"><a href="https://pointsmax-delta.vercel.app" target="_blank" rel="noopener">Open the app ↗</a><a href="https://github.com/dosbenq/pointsmax" target="_blank" rel="noopener">Code ↗</a></p>
-        </article>
-      </div>
-    </section>
-
-    <section class="stop stop--right" id="side-roads" data-sky="night" data-maneuver="Scenic detour: side roads" data-maneuver-short="Scenic detour" data-year="2026.4" data-short="Side roads">
-      <span class="stop__pin"></span>
-      <div class="stop__body">
-        <p class="eyebrow">Off the main road</p>
-        <h2>Side roads.</h2>
-        <div class="sides">
-          <div class="side">
-            <span class="side__val"><span class="count" data-from="1000" data-to="1800">1800</span></span>
-            <span class="side__label">Chess Elo, up from 1000</span>
-          </div>
-          <div class="side">
-            <span class="side__val">20+</span>
-            <span class="side__label">Students mentored with Shanti Sahyog</span>
-          </div>
-        </div>
-      </div>
-      <svg class="landmark landmark--small" viewBox="0 0 140 180" aria-hidden="true">
-        <!-- chess knight -->
-        <path d="M30 168 H110 V150 H100 C104 120 112 96 106 72 C100 44 78 24 54 22 L50 8 L40 24 C28 30 20 44 16 60 L8 80 C6 90 16 96 26 90 L38 82 C46 80 52 78 58 74 C54 96 40 112 36 130 L36 150 H30 Z"/>
-        <circle cx="46" cy="44" r="4" class="landmark__hole"/>
-      </svg>
-    </section>
-
-    <section class="stop stop--full dest" id="destination" data-sky="sunrise" data-maneuver="Destination: your team" data-maneuver-short="Your team" data-year="2026.9" data-short="Destination">
-      <span class="stop__pin"></span>
-      <div class="dest__inner">
-        <div class="dest__arrive" aria-hidden="true">
-          <!-- the cartoon from the film, waving at the finish -->
-          <svg class="dest__avatar" viewBox="-118 -136 276 298"><g><g><path d="M-112 160 Q-110 52 -44 26 L44 26 Q110 52 112 160 Z" fill="#1c1b1f"></path><path d="M-26 26 L26 26 L16 160 L-16 160 Z" fill="#222a3e"></path><path d="M-44 26 L-16 92 L-6 30 Z" fill="#2c2a2f"></path><path d="M44 26 L16 92 L6 30 Z" fill="#2c2a2f"></path><path d="M-96 70 Q-80 44 -50 38 Q-76 60 -82 96 Z" fill="#3a363b" opacity="0.7"></path><line x1="14" y1="92" x2="10" y2="160" stroke="#77706a" stroke-width="2"></line></g><rect x="-15" y="-4" width="30" height="34" rx="8" fill="#a8704c"></rect><g><ellipse cx="-45" cy="-36" rx="8" ry="13" fill="#a8704c"></ellipse><ellipse cx="45" cy="-36" rx="8" ry="13" fill="#a8704c"></ellipse><path d="M-44 -56 Q-46 -2 -26 12 Q-12 22 0 22 Q12 22 26 12 Q46 -2 44 -56 Q44 -96 0 -96 Q-44 -96 -44 -56 Z" fill="#c98b62"></path><path d="M-43 -30 Q-40 8 -24 16 Q-10 24 0 24 Q10 24 24 16 Q40 8 43 -30 Q34 -6 18 -8 Q0 -14 -18 -8 Q-34 -6 -43 -30 Z" fill="#3a2418" opacity="0.26"></path><path d="M-47 -50 Q-56 -96 -18 -110 Q14 -124 44 -104 Q62 -90 50 -52 Q46 -74 30 -80 Q8 -88 -18 -82 Q-38 -76 -47 -50 Z" fill="#271a14"></path><path d="M-30 -96 Q-6 -132 34 -118 Q52 -110 54 -92 Q34 -112 6 -106 Q-14 -102 -30 -96 Z" fill="#3b281f"></path><path d="M-47 -50 Q-50 -64 -44 -74 L-40 -54 Z" fill="#271a14"></path><path d="M47 -48 Q52 -64 46 -78 L42 -52 Z" fill="#271a14"></path><rect x="-33" y="-60" width="25" height="7" rx="3.5" fill="#271a14" transform="rotate(-4 -20 -56)"></rect><rect x="8" y="-60" width="25" height="7" rx="3.5" fill="#271a14" transform="rotate(4 20 -56)"></rect><g stroke="#271a14" stroke-width="4" fill="none" stroke-linecap="round"><path d="M-28 -40 Q-20 -47 -12 -40"></path><path d="M12 -40 Q20 -47 28 -40"></path></g><path d="M-1 -34 Q-7 -18 1 -15" stroke="#a8704c" stroke-width="3" fill="none" stroke-linecap="round"></path><path d="M-19 -3 Q0 16 19 -3 Q0 3 -19 -3 Z" fill="#fff" stroke="#5a2d22" stroke-width="2.5" stroke-linejoin="round"></path></g><g class="arm"><path d="M70 50 Q104 10 118 -56 L142 -50 Q130 20 92 70 Z" fill="#1c1b1f"></path><circle cx="131" cy="-66" r="17" fill="#c98b62"></circle><rect x="122" y="-96" width="8" height="22" rx="4" fill="#c98b62" transform="rotate(-10 126 -85)"></rect><rect x="132" y="-98" width="8" height="24" rx="4" fill="#c98b62"></rect><rect x="142" y="-94" width="8" height="22" rx="4" fill="#c98b62" transform="rotate(10 146 -83)"></rect></g></g></svg>
-          <span class="dest__flag"></span>
-        </div>
-        <p class="eyebrow">Destination</p>
-        <h2 class="dest__title">Your team?</h2>
-        <p class="dest__eta">Duke MEM, May 2027 · open to product, program and engineering roles</p>
-        <p class="dest__pitch">I&rsquo;m looking for a team where I can build the thing and help decide what&rsquo;s worth building.</p>
-        <div class="dest__email">
-          <a id="email" href="mailto:aditya.aggarwal@duke.edu">aditya.aggarwal@duke.edu</a>
-          <button type="button" class="btn btn--go" id="copy-email">Copy email</button>
-        </div>
-        <ul class="dest__links">
-          <li><a class="btn btn--go" href="./assets/Aditya_Aggarwal_Resume.pdf" target="_blank" rel="noopener">Resume (PDF) <span aria-hidden="true">↗</span></a></li>
-          <li><a class="btn btn--ghost" href="https://www.linkedin.com/in/adityaxaggarwal" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a></li>
-          <li><a class="btn btn--ghost" href="https://github.com/dosbenq" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></li>
-          <li><button type="button" class="btn btn--ghost dest__film" data-film><span aria-hidden="true">▶</span> Replay the film</button></li>
+        <p>I wanted to know how things are built, and how the money behind them moves. I still work where those two meet.</p>
+        <ul class="rows">
+          <li><b>Finding fraud</b> in card payments where only 0.2% were fraudulent</li>
+          <li><b>Speech recognition</b> for Tamil and Telugu, on recordings we made ourselves</li>
+          <li><b>Brain-signal research</b> at IIT Delhi, summer 2018</li>
+          <li><b>Tutoring</b> 20+ students in maths and science with Shanti Sahyog</li>
         </ul>
       </div>
-    </section>
-  </div>
+    </article>
+  </section>
+
+  <!-- ===================== BENGALURU, midday ===================== -->
+  <section class="stop" id="harman" data-from="905" data-to="1015" data-side="left" data-year="2020.8" data-name="HARMAN" data-city="Bengaluru">
+    <article class="panel">
+      <header class="sign"><span class="sign__tab">2020 – 2023</span><b>HARMAN, a Samsung company</b><span>Associate Software Engineer, Bengaluru</span></header>
+      <div class="card">
+        <h2>The camera misses a speed sign. The truck should still know the limit.</h2>
+        <p>For MAN trucks across the EU, I delivered the feature that fills those gaps from map data. Turn it off and watch the signs along this road.</p>
+        <div class="tsi" id="tsi">
+          <div class="tsi__controls">
+            <button type="button" class="toggle" id="tsi-camera" aria-pressed="true"><i aria-hidden="true"></i>Camera <b>on</b></button>
+            <button type="button" class="toggle" id="tsi-feature" aria-pressed="true"><i aria-hidden="true"></i>My feature <b>on</b></button>
+          </div>
+          <div class="tsi__road" id="tsi-road" aria-hidden="true"></div>
+          <p class="tsi__readout" aria-live="polite"><b id="tsi-pct">100%</b> <span id="tsi-caption">of signs known. The camera sees them all.</span></p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="stop" id="crashes" data-from="1078" data-to="1185" data-side="right" data-year="2022.2" data-name="Hard problems" data-city="Bengaluru">
+    <article class="panel">
+      <header class="sign sign--small"><b>Two hard problems</b></header>
+      <div class="card card--split">
+        <section>
+          <p class="big">&minus;50%</p>
+          <h3>software crashes in the field</h3>
+          <p>Each one took too long to trace by hand. I wrote a Python tool that read the logs for us, and it led to a bug in a safety timer. Fixing that halved the crashes.</p>
+        </section>
+        <section>
+          <p class="big">$500K</p>
+          <h3>in development funding</h3>
+          <p>Europe was making speed assistance mandatory in new cars. In six weeks I led a working prototype, compared building with partnering, and made the case. It got funded. It was shelved later, when the market moved.</p>
+        </section>
+      </div>
+    </article>
+  </section>
+
+  <!-- ===================== EXPRESSWAY, golden hour ===================== -->
+  <section class="stop" id="product-engineer" data-from="1300" data-to="1440" data-side="right" data-year="2023.2" data-name="Product Engineer" data-city="Bengaluru">
+    <article class="panel">
+      <header class="sign sign--blue"><span class="sign__tab">2023 – 2025</span><b>Product Engineer</b><span>HARMAN, Bengaluru</span></header>
+      <div class="card">
+        <h2>Still building. Now also deciding what ships.</h2>
+        <p>I ran delivery of augmented-reality navigation with teams in the US, the EU and India, and was Audi&rsquo;s main contact for 50+ deliverables. The signs overhead are three markets I shipped changes for.</p>
+        <dl class="facts">
+          <div><dt>off the release cycle, after I replaced manual file transfers with an automated pipeline</dt><dd>&minus;4 months</dd></div>
+          <div><dt>story points a sprint, up from 28, tracked on dashboards I built</dt><dd>38</dd></div>
+          <div><dt>of commitments delivered on time, over 24 sprints</dt><dd>95%</dd></div>
+        </dl>
+      </div>
+    </article>
+  </section>
+
+  <section class="stop" id="recalculating" data-from="1530" data-to="1562" data-side="right" data-year="2025.3" data-name="Road closed" data-city="Bengaluru">
+    <article class="panel panel--narrow">
+      <header class="sign sign--amber"><b>Recalculating</b></header>
+      <div class="card">
+        <h2>As an engineer, you get tasks, not a vote.</h2>
+        <p>I wanted to help decide what gets built, not just how. So I changed route.</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- ===================== THE FLIGHT, dusk ===================== -->
+  <section class="stop stop--far" id="flight" data-from="2330" data-to="2560" data-side="left" data-shift=".13" data-year="2025.6" data-name="Flight to Durham" data-city="In the air">
+    <article class="panel panel--narrow boarding">
+      <div class="boarding__main">
+        <p class="boarding__route"><span><b>BLR</b>Bengaluru</span><i aria-hidden="true"></i><span><b>RDU</b>Raleigh&ndash;Durham</span></p>
+        <h2>I learned how. Now I&rsquo;m learning what.</h2>
+      </div>
+      <dl class="boarding__stub"><div><dt>Passenger</dt><dd>Aggarwal, A.</dd></div><div><dt>Date</dt><dd>Aug 2025</dd></div><div><dt>Luggage</dt><dd>One red car</dd></div></dl>
+    </article>
+  </section>
+
+  <!-- ===================== DURHAM, night ===================== -->
+  <section class="stop stop--far is-night" id="duke" data-from="3296" data-to="3394" data-side="right" data-year="2025.65" data-name="Duke" data-city="Durham">
+    <article class="panel">
+      <header class="sign"><span class="sign__tab">2025 – May 2027</span><b>Duke University</b><span>Master of Engineering Management</span></header>
+      <div class="card">
+        <h2>The business half of the job.</h2>
+        <dl class="facts facts--two">
+          <div><dt>GPA</dt><dd>3.97</dd></div>
+          <div><dt>courses as teaching assistant: marketing, competitive strategy, digital transformation, negotiation, and business as a force for good</dt><dd>5</dd></div>
+        </dl>
+        <ul class="rows">
+          <li><b>Innovation and Entrepreneurship Certificate</b></li>
+          <li><b>Runner-up</b>, MEM Executive Challenge</li>
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <section class="stop is-night" id="people" data-from="3420" data-to="3460" data-side="left" data-year="2025.9" data-name="Asking people" data-city="Durham">
+    <article class="panel">
+      <header class="sign sign--small"><b>At Duke: starting with people</b></header>
+      <div class="card">
+        <blockquote>&ldquo;People weren&rsquo;t missing information. They were missing trust.&rdquo;</blockquote>
+        <p>What I found in 15+ interviews for ForOurLastNames, a client project. The plan moved from a tech tool to referrals from people you already know.</p>
+        <a class="paper" href="./assets/PayPal_Strategy.pdf" target="_blank" rel="noopener">
+          <img src="./assets/projects/paypal-strategy.jpg" alt="" loading="lazy" width="600" height="338" />
+          <span><b>PayPal: from button to platform</b> Four possible futures for payments, and a three-step plan. <em>Read the PDF <svg aria-hidden="true"><use href="#i-out"/></svg></em></span>
+        </a>
+      </div>
+    </article>
+  </section>
+
+  <section class="stop is-night" id="factory" data-from="3480" data-to="3530" data-side="right" data-shift=".13" data-year="2026.75" data-name="The factory" data-city="Durham">
+    <article class="panel panel--wide">
+      <header class="sign sign--small"><b>At Duke: the factory</b></header>
+      <div class="card">
+        <h2>Eighth of nine on day 149. First at the end.</h2>
+        <p>Nine teams each ran a simulated factory. Ours, a team of four, put its cash into machines while the scoreboard counted money in the bank. The minute loans opened we borrowed $700,000 and bought six more. That put us dead last, as planned.</p>
+        <figure class="linechart" id="factory-chart">
+          <figcaption>Our cash minus debt, by factory day</figcaption>
+          <div class="linechart__plot"></div>
+        </figure>
+      </div>
+    </article>
+  </section>
+
+  <section class="stop is-night" id="returns" data-from="3554" data-to="3608" data-side="left" data-year="2026.85" data-name="Returns" data-city="Durham">
+    <article class="panel panel--wide">
+      <header class="sign sign--small"><b>At Duke: the returns problem</b></header>
+      <div class="card">
+        <h2>What does it cost to collect a return from someone&rsquo;s doorstep?</h2>
+        <p>I built a simulator of New York City to find out, from 20.4 million ride-hail trips, 6,368 census block groups and 322 drop-off counters. Waiting for one evening run cuts the cost by two thirds.</p>
+        <table class="barchart" id="returns-chart">
+          <caption>Driver cost per return, and the average wait</caption>
+          <thead><tr><th scope="col">Pickups go out</th><th scope="col">Cost per return</th><th scope="col">Wait</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">One by one</th><td><i style="--v:1"></i>$5.20</td><td>4 min</td></tr>
+            <tr><th scope="row">Every 2 hours</th><td><i style="--v:.544"></i>$2.83</td><td>2 h</td></tr>
+            <tr><th scope="row">Every 4 hours</th><td><i style="--v:.440"></i>$2.29</td><td>3 h</td></tr>
+            <tr class="is-pick"><th scope="row">Once a day</th><td><i style="--v:.321"></i>$1.67</td><td>7 h</td></tr>
+            <tr><th scope="row">Every 2 days</th><td><i style="--v:.281"></i>$1.46</td><td>19 h</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+
+  <section class="stop is-night" id="projects" data-from="3642" data-to="3682" data-side="right" data-year="2026.9" data-name="Lowbridge" data-city="Things I built">
+    <article class="panel panel--wide">
+      <header class="sign sign--brown"><b>Lowbridge</b><span>Things I built, 1 of 3</span></header>
+      <div class="card">
+        <h2>Navigation that knows how tall your vehicle is.</h2>
+        <p>Durham has a 12 ft 4 in bridge that keeps peeling the roofs off trucks. Same trip, two vehicles, two routes.</p>
+        <div class="phones">
+          <figure><img src="./assets/projects/lowbridge-car.jpg" alt="Lowbridge sends a car straight down South Gregson Street, 0.1 miles" loading="lazy" width="295" height="640" /><figcaption><b>Car</b> 0.1 mi, under the bridge</figcaption></figure>
+          <figure><img src="./assets/projects/lowbridge-truck.jpg" alt="Lowbridge sends a 13-foot truck 1.3 miles around the South Gregson Street bridge" loading="lazy" width="295" height="640" /><figcaption><b>13 ft truck</b> 1.3 mi, around it</figcaption></figure>
+          <div class="phones__copy">
+            <p>An iPhone road-trip planner with voice guidance and lane diagrams, routing over 36 million road points. Open source, still in development.</p>
+            <p class="links"><a href="https://github.com/dosbenq/lowbridge" target="_blank" rel="noopener">See the code <svg aria-hidden="true"><use href="#i-out"/></svg></a></p>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="stop is-night" id="gapfinder" data-from="3734" data-to="3820" data-side="left" data-shift=".1" data-year="2026.95" data-name="Gap Finder" data-city="Things I built">
+    <article class="panel panel--wide">
+      <header class="sign sign--brown"><b>Gap Finder</b><span>Things I built, 2 of 3</span></header>
+      <div class="card">
+        <h2>It reads your chess games and names the habit that costs you most.</h2>
+        <div class="report">
+          <img src="./assets/projects/gapfinder-board.jpg" alt="Chess board from the report. White has just played pawn to d3." loading="lazy" width="428" height="428" />
+          <div><p class="report__tag">From the sample report</p><h3>Biggest gap: pieces left where they can be taken</h3><p>It happens in <b>41%</b> of these games. Here, White played pawn to d3 and missed something better.</p></div>
+        </div>
+        <p class="links"><a href="https://gapfinder-murex.vercel.app/report.html" target="_blank" rel="noopener">See a sample report <svg aria-hidden="true"><use href="#i-out"/></svg></a><a href="https://gapfinder-murex.vercel.app" target="_blank" rel="noopener">Try your own games <svg aria-hidden="true"><use href="#i-out"/></svg></a><a href="https://github.com/dosbenq/chessbot" target="_blank" rel="noopener">Code <svg aria-hidden="true"><use href="#i-out"/></svg></a></p>
+        <div class="aside">
+          <p class="big">66%</p>
+          <p><b>My own chess engine</b> scored this against Stockfish set to 2800, over 200 games. I directed a team of AI coding agents to build it. My own rating went from 1000 to 1800 the slow way.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="stop is-night" id="pointsmax" data-from="3878" data-to="3966" data-side="right" data-shift=".13" data-year="2026.97" data-name="PointsMax" data-city="Things I built">
+    <article class="panel panel--wide">
+      <header class="sign sign--brown"><b>PointsMax</b><span>Things I built, 3 of 3</span></header>
+      <div class="card">
+        <h2>What are your card points really worth?</h2>
+        <p>I used to work this out by hand for my own trips. Now it covers 56 Indian credit cards and 413 ways to move points into airline and hotel programs.</p>
+        <table class="barchart barchart--two">
+          <caption>Miles for 100,000 HDFC Infinia points</caption>
+          <tbody>
+            <tr class="is-pick"><th scope="row">Singapore Airlines</th><td><i style="--v:1"></i>100,000</td></tr>
+            <tr><th scope="row">Air India</th><td><i style="--v:.5"></i>50,000</td></tr>
+          </tbody>
+        </table>
+        <img class="shot" src="./assets/projects/pointsmax.jpg" alt="The PointsMax home page: see how far your card points can take you" loading="lazy" width="1009" height="568" />
+        <p class="links"><a href="https://pointsmax-delta.vercel.app" target="_blank" rel="noopener">Open the app <svg aria-hidden="true"><use href="#i-out"/></svg></a><a href="https://github.com/dosbenq/pointsmax" target="_blank" rel="noopener">Code <svg aria-hidden="true"><use href="#i-out"/></svg></a></p>
+      </div>
+    </article>
+  </section>
+
+  <!-- ===================== SUNRISE ===================== -->
+  <section class="stop dest" id="destination" data-from="4470" data-to="4585" data-side="left" data-year="2026.98" data-name="Your team" data-city="Next stop">
+    <div class="dest__copy">
+      <h2>Next stop? A team that moves fast, has fun, and makes a real dent. <span>Maybe yours.</span></h2>
+      <div class="dest__card">
+        <!-- the cartoon from the film, waving at the finish -->
+        <svg class="dest__avatar" aria-hidden="true" viewBox="-118 -136 276 298"><g><g><path d="M-112 160 Q-110 52 -44 26 L44 26 Q110 52 112 160 Z" fill="#1c1b1f"></path><path d="M-26 26 L26 26 L16 160 L-16 160 Z" fill="#222a3e"></path><path d="M-44 26 L-16 92 L-6 30 Z" fill="#2c2a2f"></path><path d="M44 26 L16 92 L6 30 Z" fill="#2c2a2f"></path><path d="M-96 70 Q-80 44 -50 38 Q-76 60 -82 96 Z" fill="#3a363b" opacity="0.7"></path><line x1="14" y1="92" x2="10" y2="160" stroke="#77706a" stroke-width="2"></line></g><rect x="-15" y="-4" width="30" height="34" rx="8" fill="#a8704c"></rect><g><ellipse cx="-45" cy="-36" rx="8" ry="13" fill="#a8704c"></ellipse><ellipse cx="45" cy="-36" rx="8" ry="13" fill="#a8704c"></ellipse><path d="M-44 -56 Q-46 -2 -26 12 Q-12 22 0 22 Q12 22 26 12 Q46 -2 44 -56 Q44 -96 0 -96 Q-44 -96 -44 -56 Z" fill="#c98b62"></path><path d="M-43 -30 Q-40 8 -24 16 Q-10 24 0 24 Q10 24 24 16 Q40 8 43 -30 Q34 -6 18 -8 Q0 -14 -18 -8 Q-34 -6 -43 -30 Z" fill="#3a2418" opacity="0.26"></path><path d="M-47 -50 Q-56 -96 -18 -110 Q14 -124 44 -104 Q62 -90 50 -52 Q46 -74 30 -80 Q8 -88 -18 -82 Q-38 -76 -47 -50 Z" fill="#271a14"></path><path d="M-30 -96 Q-6 -132 34 -118 Q52 -110 54 -92 Q34 -112 6 -106 Q-14 -102 -30 -96 Z" fill="#3b281f"></path><path d="M-47 -50 Q-50 -64 -44 -74 L-40 -54 Z" fill="#271a14"></path><path d="M47 -48 Q52 -64 46 -78 L42 -52 Z" fill="#271a14"></path><rect x="-33" y="-60" width="25" height="7" rx="3.5" fill="#271a14" transform="rotate(-4 -20 -56)"></rect><rect x="8" y="-60" width="25" height="7" rx="3.5" fill="#271a14" transform="rotate(4 20 -56)"></rect><g stroke="#271a14" stroke-width="4" fill="none" stroke-linecap="round"><path d="M-28 -40 Q-20 -47 -12 -40"></path><path d="M12 -40 Q20 -47 28 -40"></path></g><path d="M-1 -34 Q-7 -18 1 -15" stroke="#a8704c" stroke-width="3" fill="none" stroke-linecap="round"></path><path d="M-19 -3 Q0 16 19 -3 Q0 3 -19 -3 Z" fill="#fff" stroke="#5a2d22" stroke-width="2.5" stroke-linejoin="round"></path></g><g class="arm"><path d="M70 50 Q104 10 118 -56 L142 -50 Q130 20 92 70 Z" fill="#1c1b1f"></path><circle cx="131" cy="-66" r="17" fill="#c98b62"></circle><rect x="122" y="-96" width="8" height="22" rx="4" fill="#c98b62" transform="rotate(-10 126 -85)"></rect><rect x="132" y="-98" width="8" height="24" rx="4" fill="#c98b62"></rect><rect x="142" y="-94" width="8" height="22" rx="4" fill="#c98b62" transform="rotate(10 146 -83)"></rect></g></g></svg>
+      <div class="dest__email">
+        <a id="email" href="mailto:aditya.aggarwal@duke.edu">aditya.aggarwal@duke.edu</a>
+        <button type="button" class="btn btn--red" id="copy-email">Copy email</button>
+      </div>
+      <ul class="dest__links">
+        <li><a class="btn" href="./assets/Aditya_Aggarwal_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a></li>
+        <li><a class="btn" href="https://www.linkedin.com/in/adityaxaggarwal" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a class="btn" href="https://github.com/dosbenq" target="_blank" rel="noopener">GitHub</a></li>
+        <li><button type="button" class="btn dest__film" data-film><svg aria-hidden="true"><use href="#i-play"/></svg>Watch the film</button></li>
+      </ul>
+      <p class="foot">Duke MEM, May 2027. © 2026 Aditya Aggarwal</p>
+      </div>
+    </div>
+  </section>
 
 </main>
 
-<footer class="foot">© 2026 Aditya Aggarwal</footer>
-
 <script src="./analytics.js" defer></script>
-<script src="./app.js" defer></script>
+<script src="./app.js" type="module"></script>
 </body>
 </html>
