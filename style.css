@@ -27,7 +27,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { background: #e9cfa5; -webkit-text-size-adjust: 100%; }
 body { margin: 0; color: var(--ink); font-size: 18px; line-height: 1.5; font-variant-numeric: tabular-nums; overflow-x: hidden; }
-h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 h1, h2, h3 { line-height: 1.12; text-wrap: balance; }
 p { text-wrap: pretty; }
@@ -249,8 +249,8 @@ main:focus, section:focus { outline: none; }
 .linechart__tip { position: absolute; top: 0; left: 0; padding: 7px 11px 5px; border-radius: 8px; background: #f2f4ef; color: #16202a; font-size: 15px; font-weight: 600; line-height: 1.25; white-space: nowrap; pointer-events: none; opacity: 0; }
 
 /* ============ DUKE AND PROJECT CARDS ============ */
-blockquote { font-size: 31px; font-weight: 800; line-height: 1.14; letter-spacing: -.012em; text-wrap: balance; }
-blockquote + p { margin-top: 14px; }
+.card h2.lead { font-size: 31px; font-weight: 800; line-height: 1.14; letter-spacing: -.012em; text-wrap: balance; }
+.card h2.lead + p { margin-top: 14px; }
 .paper { display: grid; grid-template-columns: 170px 1fr; gap: 20px; align-items: center; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); text-decoration: none; line-height: 1.4; }
 .paper img { border-radius: 6px; }
 .paper b { display: block; font-weight: 800; font-size: 19px; line-height: 1.2; margin-bottom: 4px; }
@@ -288,11 +288,11 @@ blockquote + p { margin-top: 14px; }
 dialog { padding: 0; border: 0; border-radius: 18px; background: var(--asphalt); color: #f2f4ef; box-shadow: 0 40px 90px -20px #000; }
 dialog::backdrop { background: #0a1118c7; }
 .express { width: min(660px, calc(100vw - 32px)); --paper: #17212b; --ink: #f2f4ef; }
-.express__inner { padding: 26px 32px 24px; }
+.express__inner { padding: 20px 32px 14px; }
 .express__head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-right: -10px; }
 .express h2 { font-size: 28px; font-weight: 800; letter-spacing: -.01em; }
-.express__points { margin-top: 10px; }
-.express__points li { padding: 13px 0 11px; border-top: 1px solid #344350; line-height: 1.42; }
+.express__points { margin-top: 6px; }
+.express__points li { padding: 10px 0 8px; border-top: 1px solid #344350; line-height: 1.42; }
 .express__points b { display: block; font-weight: 800; }
 .express__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
 .express .btn:not(.btn--red):hover { background: #f2f4ef; color: #17212b; border-color: #f2f4ef; }
@@ -375,7 +375,7 @@ dialog::backdrop { background: #0a1118c7; }
   .sign--small b { font-size: 18.5px; }
   .sign__tab { font-size: 16px; }
   .card { padding: 24px 20px 22px; }
-  .card h2, blockquote { font-size: 27px; }
+  .card h2, .card h2.lead { font-size: 27px; }
   .facts > div { grid-template-columns: 1fr; gap: 2px; }
   .facts dd { grid-area: auto; order: -1; }
   .facts--two > div { grid-template-columns: 82px 1fr; gap: 14px; }
