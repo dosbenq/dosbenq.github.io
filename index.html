@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Aditya Aggarwal · The long way round</title>
-  <meta name="description" content="I find the route through messy problems. Five years at HARMAN with Audi, BMW, MAN and Daimler, now a master's in engineering management at Duke (May 2027). Ride along from New Delhi to Durham." />
+  <meta name="description" content="I find the route through messy problems. Nearly five years at HARMAN with Audi, BMW, MAN and Daimler, now a master's in engineering management at Duke (May 2027). Ride along from New Delhi to Durham." />
   <link rel="canonical" href="https://dosbenq.github.io/" />
   <meta property="og:title" content="Aditya Aggarwal: I find the route through messy problems" />
-  <meta property="og:description" content="Five years at HARMAN with Audi, BMW, MAN and Daimler. Now at Duke, graduating May 2027. Ride along from New Delhi to Durham." />
+  <meta property="og:description" content="Nearly five years at HARMAN with Audi, BMW, MAN and Daimler. Now at Duke, graduating May 2027. Ride along from New Delhi to Durham." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://dosbenq.github.io/" />
   <meta property="og:image" content="https://dosbenq.github.io/assets/og.png?v=4" />
@@ -23,7 +23,7 @@
     "name": "Aditya Aggarwal",
     "url": "https://dosbenq.github.io/",
     "email": "mailto:aditya.aggarwal@duke.edu",
-    "description": "Five years at HARMAN, a Samsung company, with Audi, BMW, MAN and Daimler. Duke Master of Engineering Management, May 2027.",
+    "description": "Nearly five years at HARMAN, a Samsung company, with Audi, BMW, MAN and Daimler. Duke Master of Engineering Management, May 2027.",
     "alumniOf": [
       { "@type": "CollegeOrUniversity", "name": "Duke University" },
       { "@type": "CollegeOrUniversity", "name": "Indraprastha Institute of Information Technology Delhi" }
@@ -34,6 +34,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f6b43'/%3E%3Cpath d='M16 5l8 9h-5v13h-6V14H8z' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="preload" href="./assets/fonts/overpass.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./style.css" />
+  <noscript><style>.trip, .turn, .hud-top__date, .toggle, .hud-top__menu, [data-express], .linechart, #factory .label { display: none !important; }</style></noscript>
 </head>
 <body>
 
@@ -69,6 +70,7 @@
   </div>
   <nav class="hud-menu" id="menu" aria-label="Chapters" hidden>
     <a href="#origin">New Delhi</a><a href="#harman">HARMAN, Bengaluru</a><a href="#duke">Duke</a><a href="#projects">Projects</a><a href="#destination">Contact</a>
+    <button type="button" data-cruise>Drive for me</button>
     <button type="button" data-express>30-second version</button>
   </nav>
   <span class="hud-line" aria-hidden="true"><i id="hud-line"></i></span>
@@ -100,7 +102,7 @@
       <button type="button" class="close" data-close aria-label="Close 30-second version">×</button>
     </div>
     <ul class="express__points">
-      <li><b>HARMAN, a Samsung company</b> Five years with Audi, BMW, MAN and Daimler. Joined as a software engineer, left as a product engineer.</li>
+      <li><b>HARMAN, a Samsung company</b> Nearly five years with Audi, BMW, MAN and Daimler. Joined as a software engineer, left as a product engineer.</li>
       <li><b>Results there</b> Software crashes in the field cut by 50%. $500K in funding from a six-week proof of concept. Release cycle four months shorter. 95% of commitments on time over 24 sprints.</li>
       <li><b>Duke</b> Master of Engineering Management, May 2027. 3.97 GPA. Teaching assistant for five courses.</li>
       <li><b>Built since</b> An iPhone navigation app, a chess engine with a web app beside it, and a card-points planner.</li>
@@ -119,7 +121,7 @@
 <!-- ============ FILM ============ -->
 <dialog class="film" id="film" aria-label="The Long Way Round, an animated short film">
   <div class="film__head">
-    <span>The Long Way Round · 1:47 · sound on</span>
+    <span>The Long Way Round, 1:47</span>
     <button type="button" class="close" data-close aria-label="Close film">×</button>
   </div>
   <video id="film-video" poster="./assets/film-poster.jpg" controls playsinline preload="none">
@@ -134,7 +136,7 @@
   <section class="stop hero" data-from="70" data-to="128" data-side="left" data-year="2016.6" data-name="Start">
     <div class="hero__copy">
       <h1><span class="hero__name">Aditya Aggarwal</span> I find the route through messy problems.</h1>
-      <p class="hero__lede">Five years at HARMAN, a Samsung company, with Audi, BMW, MAN and Daimler. Now a master&rsquo;s in engineering management at Duke, graduating May 2027. Ride along from New Delhi.</p>
+      <p class="hero__lede">Nearly five years at HARMAN, a Samsung company, with Audi, BMW, MAN and Daimler. Now a master&rsquo;s in engineering management at Duke, graduating May 2027. Ride along from New Delhi.</p>
       <div class="hero__ctas">
         <button type="button" class="btn btn--red btn--big" data-film><svg aria-hidden="true"><use href="#i-play"/></svg>Watch my film</button>
         <a class="btn btn--big" href="./assets/Aditya_Aggarwal_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
@@ -182,7 +184,7 @@
       <header class="sign"><span class="sign__tab">2020 – 2023</span><b>HARMAN, a Samsung company</b><span>Associate Software Engineer, Bengaluru</span></header>
       <div class="card">
         <h2>The camera misses a speed sign. The truck should still know the limit.</h2>
-        <p>For MAN trucks across the EU, I delivered the feature that fills those gaps from map data. Turn it off and watch the signs along this road.</p>
+        <p>For MAN trucks across the EU, I delivered the feature that fills those gaps from map data. Switch the camera off, then my feature, and watch the signs along this road.</p>
         <div class="tsi" id="tsi">
           <div class="tsi__controls">
             <button type="button" class="toggle" id="tsi-camera" aria-pressed="true"><i aria-hidden="true"></i>Camera <b>on</b></button>

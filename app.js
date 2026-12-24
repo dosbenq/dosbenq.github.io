@@ -190,6 +190,7 @@ const cruise = {
   },
 };
 cruise.btn.addEventListener('click', () => cruise.on ? cruise.stop() : cruise.start());
+$('[data-cruise]').addEventListener('click', () => cruise.start()); // on phones it lives in the menu
 ['wheel', 'touchstart'].forEach(ev => window.addEventListener(ev, () => cruise.stop(), { passive: true }));
 window.addEventListener('keydown', e => { if (cruise.on && !e.target.closest('#cruise')) cruise.stop(); });
 
