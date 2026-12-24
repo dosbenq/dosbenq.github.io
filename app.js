@@ -74,7 +74,7 @@ function tick(now) {
   if (!calm) creep = quiet > .35 ? creep + (7 - creep) * (1 - Math.exp(-dt / 7)) : creep * Math.exp(-dt / .5);
   const target = goal + creep;
   if (calm) { if (Math.abs(target - at) > 1 && !cutting) cut(() => { at = road(window.scrollY); }); }
-  else if (Math.abs(target - at) > 1100 && !cutting) cut(() => { at = road(window.scrollY); vel = 0; });
+  else if (Math.abs(target - at) > 1100 && !cutting) cut(() => { at = road(window.scrollY); });
   else if (!cutting) { // a critically damped spring: quick to follow, no overshoot
     const w = 7.5, x = at - target, k = Math.exp(-w * dt), q = (vel + w * x) * dt;
     at = target + (x + q) * k; vel = (vel - w * q) * k;
@@ -88,9 +88,17 @@ function tick(now) {
   if (slowFrames >= 45) { slowFrames = 0; if (ratio > .8) { ratio = Math.max(.75, ratio * .8); size(); } else drive.renderer.shadowMap.enabled = false; }
 }
 
+/** Jump along the road: the old view dissolves into the new one. */
+const ghost = $('#drive-ghost');
 function cut(change) {
-  cutting = true; scene.classList.add('is-cut');
-  setTimeout(() => { change(); drive.setShift(side(window.scrollY), lift(window.scrollY), W < 700 ? .94 : 1); drive.snap(); cutting = false; scene.classList.remove('is-cut'); }, 200);
+  cutting = true;
+  drive.frame(at, .001, clock); // drawn now, so that it can be copied before the browser clears it
+  ghost.width = canvas.width; ghost.height = canvas.height; ghost.getContext('2d').drawImage(canvas, 0, 0);
+  ghost.classList.add('is-on');
+  change(); vel = creep = 0;
+  drive.setShift(side(window.scrollY), lift(window.scrollY), W < 700 ? .94 : 1); drive.snap(); drive.frame(at, .001, clock);
+  void ghost.offsetWidth; ghost.classList.remove('is-on');
+  setTimeout(() => { cutting = false; }, calm ? 500 : 0);
 }
 
 function size() {
@@ -164,7 +172,10 @@ function go(id, push = true) {
   const el = document.getElementById(id); if (!el) return;
   const land = () => { window.scrollTo({ top: id === 'top' ? 0 : el.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(el).scrollMarginTop || 0), behavior: 'instant' }); };
   if (push) history.pushState(null, '', id === 'top' ? location.pathname + location.search : '#' + id);
-  if (drive && !cutting) { main.animate([{ opacity: 1 }, { opacity: 0, offset: .4 }, { opacity: 0, offset: .55 }, { opacity: 1 }], { duration: 520 }); scene.classList.add('is-cut'); setTimeout(() => { land(); at = road(window.scrollY); vel = 0; creep = 0; drive.setShift(side(window.scrollY), lift(window.scrollY), W < 700 ? .94 : 1); drive.snap(); scene.classList.remove('is-cut'); }, 210); }
+  if (drive && !cutting) {
+    cutting = true; main.animate([{ opacity: 1 }, { opacity: 0, offset: .35 }, { opacity: 0, offset: .5 }, { opacity: 1 }], { duration: 620 });
+    setTimeout(() => cut(() => { land(); at = road(window.scrollY); }), 225);
+  }
   else land();
   el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true });
 }
