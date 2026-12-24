@@ -247,7 +247,7 @@ export function buildWorld({ lite = false, images = {} } = {}) {
     z.put.at(frame(566, -86, 0, .6, .92), b => P.lotus(b));
     // IIIT Delhi: brick, white bands and glass
     block(z, 'red', 446, 34, 44, 17, 15, { floor: 3.4 }); block(z, 'tower', 446, 48, 16, 25, 13, { roof: 0xd9d3c4 }); block(z, 'red', 482, 42, 18, 13.6, 30);
-    z.sign(P.signTexture(1024, 200, '#12324a', [{ t: 'IIIT DELHI', size: 120, y: 108 }], { edge: '#12324a' }), 13, 2.54, 446, 25.4, 12.2, { ry: -Math.PI / 2, posts: false, glow: .8 });
+    z.sign(P.signTexture(1024, 200, '#12324a', [{ t: 'IIIT DELHI', size: 120, y: 108 }], { edge: '#12324a' }), 13, 2.54, 446, 25.4, 12.2, { ry: Math.PI / 2, posts: false, glow: .8 });
     z.put.at(frame(446, 24.8), b => { b.box(1.6, .5, 14, 0xe6dccb, 0, 5.2, 0); [-6, 0, 6].forEach(q => b.cyl(.28, 5.2, 0xe6dccb, 0, 0, q, 10)); });
     z.gantry(118, [[P.signTexture(900, 340, '#0f6b43', [{ t: 'नई दिल्ली', size: 96, y: 104, font: '"Sign Devanagari"', weight: 700 }, { t: 'NEW DELHI', size: 110, y: 232 }]), 6.6, 2.5, -2.4]]);
     [[1, 104], [1, 110], [1, 198], [1, 392]].forEach(([k, s]) => z.on(s, k * 7.4, Math.PI, b => P.autoRickshaw(b)));
@@ -286,7 +286,7 @@ export function buildWorld({ lite = false, images = {} } = {}) {
     for (let i = 0; i < 54; i++) { const s = lerp(790, 1300, r()), d = (r() < .5 ? -1 : 1) * lerp(105, 250, r()), h = lerp(22, 92, r() * r() + .1); block(z, ['tower', 'teal', 'concrete'][Math.floor(r() * 3)], s, d, lerp(16, 28, r()), h, lerp(16, 26, r()), { plain: true, turn: (r() - .5) * .3 }); }
     // the office where the five years happened
     block(z, 'tower', 920, 38, 46, 27, 20, { floor: 3.4, roof: 0xe9eef0 }); block(z, 'teal', 920, 27, 20, 7, 9, { plain: true });
-    z.sign(P.signTexture(1024, 220, '#f7f7f4', [{ t: 'HARMAN', size: 150, y: 120, color: '#15181c', weight: 900 }], { edge: '#f7f7f4' }), 15, 3.2, 920, 27.4, 21.6, { ry: -Math.PI / 2, posts: false, glow: .8 });
+    z.sign(P.signTexture(1024, 220, '#f7f7f4', [{ t: 'HARMAN', size: 150, y: 120, color: '#15181c', weight: 900 }], { edge: '#f7f7f4' }), 15, 3.2, 920, 27.4, 21.6, { ry: Math.PI / 2, posts: false, glow: .8 });
     // metro on its viaduct, running alongside
     const deck = ribbon(800, 1262, -35.6, -28.4, 10.9, 10); const dm = new THREE.Mesh(deck, flatMat(0xc9c5ba)); dm.receiveShadow = true; z.mesh(dm);
     const under = new THREE.Mesh(ribbon(800, 1262, -28.4, -35.6, 9.8, 10), new THREE.MeshLambertMaterial({ color: 0x9d998e, side: THREE.DoubleSide })); under.castShadow = true; z.mesh(under);
@@ -325,7 +325,8 @@ export function buildWorld({ lite = false, images = {} } = {}) {
     z.on(1772, 60, 0, b => { b.box(16, 1, 106, 0xf0ebdf, 6, 14, 0, 0, 0, .09); for (let k = -48; k <= 48; k += 12) b.cyl(.35, 14, 0xe4dfd2, 12, 0, k, 10); });
     z.on(1700, 62, 0, b => { b.cyl(2.3, 26, 0xe7e2d6, 0, 0, 0, 16, 1.7); b.cyl(3.4, 1, 0x9aa0a3, 0, 26, 0, 16, 4.4); b.cyl(4.3, 3, 0x24333d, 0, 27, 0, 16, 4.7); b.cyl(4.9, .7, 0xe7e2d6, 0, 30, 0, 16); b.cyl(.2, 6, 0xc9463a, 0, 30.6, 0, 6); });
     z.light(at(1700, 62, 36.8), 0xff3b24, 9); for (let k = 0; k < 8; k++) z.light(at(1700 + Math.cos(k * .785) * 4.4, 62 + Math.sin(k * .785) * 4.4, 28.4), 0xffe2a4, 5);
-    z.sign(P.signTexture(900, 200, '#0b2f4a', [{ t: 'BLR  Bengaluru', size: 108, y: 108 }], { edge: '#0b2f4a' }), 15, 3.3, 1772, 53.6, 15.4, { ry: -Math.PI / 2, posts: false, glow: 1 });
+    const blr = P.signTexture(900, 200, '#0b2f4a', [{ t: 'BLR  Bengaluru', size: 108, y: 108 }], { edge: '#0b2f4a' }); // read from the expressway, then again from the runway
+    [[53.6, 1], [53.8, -1]].forEach(([d, k]) => z.sign(blr, 15, 3.3, 1772, d, 15.4, { ry: k * Math.PI / 2, posts: false, glow: 1 }));
     for (let s = 1716; s < 2196; s += 16) [-16.4, 16.4].forEach(d => { z.lamps.at(frame(s, d), b => b.ball(.16, 0xffffff, 0, .2, 0, 1)); z.light(at(s, d, .3), s > 2080 ? 0xff5a3c : 0xffe0a0, 3.4); });
     scatter(z, ['palm', 'round', 'tall', 'bush'], 1660, 2240, 82, 230, 90, 61);
     z.on(1860, 30, 0, b => { b.cyl(.09, 6, 0xc9463a, 0, 0, 0, 8); for (let i = 0; i < 5; i++) b.add(new THREE.CylinderGeometry(.42 - i * .05, .46 - i * .05, .62, 12, 1, true), i % 2 ? 0xf6f3ea : 0xe8562a, xf(0, 5.8 - i * .05, .4 + i * .62, Math.PI / 2 + .1)); });
@@ -346,7 +347,7 @@ export function buildWorld({ lite = false, images = {} } = {}) {
     for (let s = 2908; s < 3122; s += 14) [-16.4, 16.4].forEach(d => { z.lamps.at(frame(s, d), b => b.ball(.16, 0xffffff, 0, .2, 0, 1)); z.light(at(s, d, .3), 0xffe6b4, 3.6); });
     for (let i = 0; i < 9; i++) z.light(at(2870 + i * 4, 0, .4), 0xbfe8ff, 5);
     block(z, 'teal', 3070, -72, 80, 11, 22, { bay: 4, floor: 5.5, plain: true, roof: 0xd9d6cc });
-    z.sign(P.signTexture(900, 200, '#0b2f4a', [{ t: 'RDU  Raleigh–Durham', size: 92, y: 108 }], { edge: '#0b2f4a' }), 15, 3.3, 3070, -60.6, 12.6, { ry: Math.PI / 2, posts: false, glow: 1 });
+    z.sign(P.signTexture(900, 200, '#0b2f4a', [{ t: 'RDU  Raleigh–Durham', size: 92, y: 108 }], { edge: '#0b2f4a' }), 15, 3.3, 3070, -60.6, 12.6, { ry: -Math.PI / 2, posts: false, glow: 1 });
     z.sign(P.signTexture(1000, 460, '#0f6b43', [{ t: 'Durham', size: 150, y: 140, x: 400, weight: 700 }, { t: 'Duke University', size: 96, y: 310, x: 400, weight: 700 }], { arrow: [860, 230, 104, 0] }), 8, 3.7, 3196, 11, 2.7);
     for (let s = 3150; s < 3335; s += 30) z.lampPost(s, (s / 30 | 0) % 2 ? 8.6 : -8.6, { h: 7.4 });
   });
