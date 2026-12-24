@@ -143,6 +143,7 @@
     }
     if (el.hasAttribute('data-express')) return once('express/open/' + (at === 'hud' ? 'hud' : 'hero'));
     if (el.classList.contains('express__scenic')) return once('express/scenic');
+    if (el.id === 'cruise' || el.hasAttribute('data-cruise')) return once('demo/drive-for-me');
     if (el.id === 'copy-email') return once('click/email-copy/' + at);
     if (el.id === 'tsi-camera' || el.id === 'tsi-feature') return once('demo/' + el.id);
     if (el.tagName !== 'A') return;
@@ -200,4 +201,8 @@
   } catch (e) { /* older browsers: skip */ }
 
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) once('pref/reduced-motion');
+
+  /* the moving 3D road, or the still pictures shown where it can't run */
+  const scene = document.getElementById('scene');
+  if (scene) setTimeout(() => once('scene/' + (scene.classList.contains('is-live') ? 'moving' : 'stills')), 10000);
 })();

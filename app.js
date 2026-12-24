@@ -1,684 +1,316 @@
-/* app.js: the drive. Builds the route from the stop pins, moves the car (a
-   plane over the ocean) with scroll, blends the sky from dawn to sunrise,
-   draws the city maps and keeps the HUD in sync. */
-'use strict';
+/* The page is a drive: the scroll position is a place on a 4.7 km road, and the 3D scene in
+   drive/ is drawn at that place. This file owns the mapping from scroll to road, the animation
+   loop, the bars at the top and bottom, and the small interactive pieces inside the cards. */
 
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const smooth = t => t * t * (3 - 2 * t);
+const lerp = (a, b, t) => a + (b - a) * t;
+const query = new URLSearchParams(location.search);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/* ============ SKY THEMES ============ */
-// sx/sy: sun position as fractions of the viewport; kx/ky: how wide and tall its glow is drawn
-// (1 = a round glow); sun: its opacity; stars: their opacity; mid: an optional middle colour.
-// Cream text sits on dawn, dusk and night, so their lower colours stay deep (cream needs a
-// background under ~12% luminance to pass AA); the sun glow carries the warmth, parked where
-// that stop has no text. Dawn is cool blue-violet to rose with a wide, pale horizon glow;
-// dusk is deep indigo to ember with a compact red sun, so the two never read alike.
-// `narrow` overrides apply at <= 860px, where text fills the width, so the glow is kept
-// faint and low.
-const SKIES = {
-  dawn:    { label: 'Dawn',        top: '#2e3b8c', mid: '#5a3f86', bottom: '#783d5a', core: '#ffecc8', glow: '#ff9f86', sx: .70, sy: 1.04, kx: 1.5, ky: .6,  sun: .95, stars: .2,  narrow: { sx: .5, sy: 1.1, sun: .6 } },
-  day:     { label: 'Midday',      top: '#6fa8dc', bottom: '#dcebf5', core: '#fffbe6', glow: '#ffe7a3', sx: .84, sy: .12, kx: 1, ky: 1, sun: .90, stars: 0 },
-  golden:  { label: 'Golden hour', top: '#e9a964', bottom: '#f8e2bf', core: '#fff1c9', glow: '#ffb35c', sx: .86, sy: .62, kx: 1, ky: 1, sun: .90, stars: 0 },
-  dusk:    { label: 'Dusk',        top: '#10163a', bottom: '#702a26', core: '#ffc48a', glow: '#ff5a3c', sx: .86, sy: 1.0,  kx: .85, ky: .85, sun: .9, stars: .4,  narrow: { sx: .8, sy: 1.06, sun: .5 } },
-  night:   { label: 'Night',       top: '#070c18', bottom: '#16223d', core: '#f2f4ff', glow: '#8aa4d6', sx: .80, sy: .18, kx: 1, ky: 1, sun: .16, stars: 1 },
-  sunrise: { label: 'Sunrise',     top: '#2b4a7a', bottom: '#f6b27a', core: '#fff1c2', glow: '#ff9a5a', sx: .50, sy: .98, kx: 1, ky: 1, sun: .95, stars: .1 },
+const scene = $('#scene'), canvas = $('#drive-canvas'), main = $('#top');
+const stops = $$('.stop').map(el => ({
+  el, id: el.id || 'top', from: +el.dataset.from, to: +el.dataset.to, side: el.dataset.side, shift: +el.dataset.shift || 0,
+  year: +el.dataset.year, name: el.dataset.name, city: el.dataset.city || '',
+}));
+const byId = Object.fromEntries(stops.map(s => [s.id, s]));
+let drive = null;
+
+/* ================= SCROLL TO ROAD ================= */
+
+/** A smooth curve through points that never doubles back (Fritsch and Carlson, 1980). */
+function curve(xs, ys) {
+  const n = xs.length, d = [], m = [];
+  for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / Math.max(1e-6, xs[i + 1] - xs[i]));
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]);
+  return x => {
+    if (x <= xs[0]) return ys[0]; if (x >= xs[n - 1]) return ys[n - 1];
+    let i = 0; while (xs[i + 1] < x) i++;
+    const h = xs[i + 1] - xs[i], t = (x - xs[i]) / h, t2 = t * t, t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * m[i] + (3 * t2 - 2 * t3) * ys[i + 1] + (t3 - t2) * h * m[i + 1];
+  };
+}
+
+let road = () => 70, side = () => 0, lift = () => 0, W = 0, H = 0, end = 1;
+const wide = () => W >= 1000;
+
+function measure() {
+  W = document.documentElement.clientWidth; H = window.innerHeight;
+  const top0 = window.scrollY, xs = [], ys = [], sx = [], sy = [], ly = [];
+  end = document.documentElement.scrollHeight - H;
+  const add = (x, s, a, b) => { // keep the points in order, whatever the layout does
+    if (xs.length && x <= xs[xs.length - 1] + 1) x = xs[xs.length - 1] + 1;
+    xs.push(x); ys.push(s); sx.push(a); sy.push(b);
+  };
+  const shiftOf = s => !wide() ? 0 : (s.side === 'left' ? 1 : -1) * (s.shift || .2);
+  stops.forEach((s, i) => {
+    const r = s.el.getBoundingClientRect(); s.top = r.top + top0; s.bottom = r.bottom + top0;
+    if (!i) { add(0, s.from, shiftOf(s), wide() ? .12 : .2); add(Math.max(60, s.bottom - H * (W < 700 ? .3 : .62)), s.to, shiftOf(s) * .7, .06); return; }
+    if (i === stops.length - 1) { add(s.top - H * .5, s.from, shiftOf(s), .12); add(end, s.to, shiftOf(s), wide() ? .12 : .16); return; }
+    add(s.top - H * .72, s.from, shiftOf(s), 0); add(s.bottom - H * .3, s.to, shiftOf(s), 0);
+  });
+  road = curve(xs, ys); side = curve(xs, sx); lift = curve(xs, sy);
+}
+
+/* ================= THE LOOP ================= */
+
+let at = 70, vel = 0, creep = 0, quiet = 0, last = 0, clock = 0, cutting = false, odd = false, lastY = -1, slowFrames = 0, ratio = 1, stillKey = '';
+
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (document.hidden || dialogOpen()) { last = now; return; }
+  const raw = now - last, dt = clamp(raw / 1000, .001, .05); last = now; clock += dt;
+  if (cruise.on) cruise.step(dt);
+  const y = clamp(window.scrollY, 0, end), moved = Math.abs(y - lastY) > .5; lastY = y;
+  quiet = moved ? 0 : quiet + dt;
+  const goal = road(y);
+  hud(goal);
+  if (!drive) { still(goal); return; }
+  if (quiet > 2.5 && (odd = !odd)) return; // half rate while someone is reading
+
+  /* the car keeps rolling a little when the page rests, and never quite stops dead */
+  if (!calm) creep = quiet > .35 ? creep + (7 - creep) * (1 - Math.exp(-dt / 7)) : creep * Math.exp(-dt / .5);
+  const target = goal + creep;
+  if (calm) { if (Math.abs(target - at) > 1 && !cutting) cut(() => { at = road(window.scrollY); }); }
+  else if (Math.abs(target - at) > 1100 && !cutting) cut(() => { at = road(window.scrollY); });
+  else if (!cutting) { // a critically damped spring: quick to follow, no overshoot
+    const w = 7.5, x = at - target, k = Math.exp(-w * dt), q = (vel + w * x) * dt;
+    at = target + (x + q) * k; vel = (vel - w * q) * k;
+  }
+  const phone = W < 700;
+  drive.setShift(side(y), lift(y), phone ? .94 : 1);
+  drive.frame(at, dt, clock);
+
+  /* keep it smooth: give up sharpness first, then shadows */
+  if (quiet < 2.5 && raw < 200) slowFrames = clamp(slowFrames + (raw > 23 ? 1 : -1.5), 0, 60);
+  if (slowFrames >= 45) { slowFrames = 0; if (ratio > .8) { ratio = Math.max(.75, ratio * .8); size(); } else drive.renderer.shadowMap.enabled = false; }
+}
+
+/** Jump along the road: the old view dissolves into the new one. */
+const ghost = $('#drive-ghost');
+function cut(change) {
+  cutting = true;
+  drive.frame(at, .001, clock); // drawn now, so that it can be copied before the browser clears it
+  ghost.width = canvas.width; ghost.height = canvas.height; ghost.getContext('2d').drawImage(canvas, 0, 0);
+  ghost.classList.add('is-on');
+  change(); vel = creep = 0;
+  drive.setShift(side(window.scrollY), lift(window.scrollY), W < 700 ? .94 : 1); drive.snap(); drive.frame(at, .001, clock);
+  void ghost.offsetWidth; ghost.classList.remove('is-on');
+  setTimeout(() => { cutting = false; }, calm ? 500 : 0);
+}
+
+function size() {
+  if (!drive) return;
+  drive.resize(canvas.clientWidth, canvas.clientHeight, ratio);
+}
+
+/* where the 3D scene can't run, a painted still for each part of the trip */
+const STILLS = [[0, 'hero'], [250, 'delhi'], [700, 'bengaluru'], [1240, 'expressway'], [1500, 'closed'], [1900, 'flight'], [3150, 'duke'], [3480, 'homes'], [3630, 'bridge'], [3770, 'chess'], [3920, 'cards'], [4300, 'sunrise']];
+let stillsOn = false;
+function still(s) {
+  if (!stillsOn) return;
+  let key = 'hero'; STILLS.forEach(([a, k]) => { if (s >= a) key = k; });
+  if (key === stillKey) return; stillKey = key;
+  $$('.scene__still').forEach(p => p.classList.remove('is-on'));
+  let p = $(`.scene__still[data-key="${key}"]`) || (key === 'hero' && $('.scene__still'));
+  if (!p) { p = document.createElement('picture'); p.className = 'scene__still'; p.dataset.key = key; const i = new Image(); i.alt = ''; i.src = `./assets/scene/${key}.jpg`; p.append(i); scene.append(p); void p.offsetWidth; }
+  p.classList.add('is-on');
+}
+
+async function start() {
+  const phone = Math.min(screen.width, screen.height) < 700 || (navigator.hardwareConcurrency || 8) < 4;
+  try {
+    const probe = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: query.get('gl') !== '1' });
+    if (!probe) throw new Error('no fast WebGL');
+    probe.getExtension('WEBGL_lose_context')?.loseContext();
+    const { createDrive } = await import('./drive/stage.js');
+    ratio = Math.min(devicePixelRatio || 1, phone ? 1.6 : 2);
+    const d = await createDrive(canvas, { base: './', reduced: calm, lite: phone, start: road(window.scrollY) });
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); drive = null; scene.classList.remove('is-live'); stillsOn = true; });
+    drive = d; window.__drive = d; size(); measure(); at = road(window.scrollY);
+    drive.setShift(side(window.scrollY), lift(window.scrollY), W < 700 ? .94 : 1); drive.snap(); drive.frame(at, 0, clock); showSigns();
+    scene.classList.add('is-live');
+    const ahead = () => { if (drive && drive.prepare()) setTimeout(ahead, 120); }; setTimeout(ahead, 700); // the rest of the road, a stretch at a time
+  } catch (e) { stillsOn = true; still(road(window.scrollY)); }
+}
+
+/* ================= THE BARS ================= */
+
+const bar = { hud: $('#hud'), arrow: $('#hud-arrow'), dist: $('#hud-dist'), name: $('#hud-maneuver'), date: $('#odo'), line: $('#hud-line'), done: $('#trip-done'), car: $('#trip-car'), links: $$('#trip a') };
+const marks = bar.links.map(a => byId[a.dataset.at]);
+bar.links.forEach((a, i) => { a.parentElement.style.left = i / (marks.length - 1) * 100 + '%'; });
+const put = (el, key, v) => { if (el[key] !== v) el[key] = v; };
+
+function hud(s) {
+  /* the next turn */
+  const next = stops.find(q => q.from > s + 1), here = [...stops].reverse().find(q => q.from <= s + 1) || stops[0];
+  if (next) {
+    let d = next.from - s, text = d >= 1000 ? `In ${(d / 1000).toFixed(1)} km` : d > 12 ? `In ${Math.round(d / 10) * 10} m` : 'Now';
+    if (s > 2005 && s < 3000) text = `${(Math.round(14000 * (3000 - s) / 99500) * 100).toLocaleString('en-US')} km to go`; // the flight counts real kilometres
+    put(bar.dist, 'textContent', text); put(bar.name, 'textContent', next.name);
+  } else { put(bar.dist, 'textContent', 'You have arrived'); put(bar.name, 'textContent', 'Your team'); }
+  const turn = !next ? 0 : next.id === 'recalculating' ? 90 : next.id === 'flight' ? 0 : next.side === 'left' ? -38 : 38;
+  bar.arrow.style.transform = `rotate(${turn}deg)`;
+
+  /* the date, between one chapter and the next */
+  const i = stops.indexOf(here), nx = stops[Math.min(i + 1, stops.length - 1)], k = nx === here ? 1 : clamp((s - here.from) / (nx.from - here.from));
+  const yr = lerp(here.year, nx.year, k), y0 = Math.floor(yr); put(bar.date, 'textContent', `${MONTHS[Math.min(11, Math.floor((yr - y0) * 12))]} ${y0}`);
+
+  /* the trip */
+  let p = 1; for (let j = 0; j < marks.length - 1; j++) if (s < marks[j + 1].from) { p = (j + clamp((s - marks[j].from) / (marks[j + 1].from - marks[j].from))) / (marks.length - 1); break; }
+  bar.done.style.transform = `scaleX(${p.toFixed(4)})`; bar.car.style.left = (p * 100).toFixed(2) + '%'; bar.line.style.transform = `scaleX(${p.toFixed(4)})`;
+  const cur = Math.min(marks.length - 1, Math.floor(p * (marks.length - 1) + .001));
+  bar.links.forEach((a, j) => { if (j === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+}
+
+/* ================= GETTING AROUND ================= */
+
+/** Follow a link inside the page: near ones scroll, far ones cut to the place. */
+function go(id, push = true) {
+  const el = document.getElementById(id); if (!el) return;
+  const land = () => { window.scrollTo({ top: id === 'top' ? 0 : el.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(el).scrollMarginTop || 0), behavior: 'instant' }); };
+  if (push) history.pushState(null, '', id === 'top' ? location.pathname + location.search : '#' + id);
+  if (drive && !cutting) {
+    cutting = true; main.animate([{ opacity: 1 }, { opacity: 0, offset: .35 }, { opacity: 0, offset: .5 }, { opacity: 1 }], { duration: 620 });
+    setTimeout(() => cut(() => { land(); at = road(window.scrollY); }), 225);
+  }
+  else land();
+  el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true });
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault(); cruise.stop(); go(a.getAttribute('href').slice(1));
+});
+window.addEventListener('popstate', () => go(location.hash.slice(1) || 'top', false));
+
+/** "Drive for me": the page scrolls itself, slowly past the cards and quicker between them. */
+const cruise = {
+  on: false, y: 0, v: 0, btn: $('#cruise'),
+  start() { if (window.scrollY > end - 4) go('top'); this.on = true; this.y = window.scrollY; this.v = 0; this.label(); },
+  stop() { if (!this.on) return; this.on = false; this.label(); },
+  label() { this.btn.setAttribute('aria-pressed', String(this.on)); this.btn.lastElementChild.textContent = this.on ? 'Pause' : 'Drive for me'; $('use', this.btn).setAttribute('href', this.on ? '#i-pause' : '#i-play'); },
+  step(dt) {
+    const mid = this.y + H * .55, card = stops.find(s => mid > s.top - H * .1 && mid < s.bottom + H * .1);
+    let want = H * .36;
+    if (card) { const words = card.words || (card.words = card.el.innerText.split(/\s+/).length); want = clamp((card.bottom - card.top + H * .2) / (words / 3.4), 26, H * .22); }
+    this.v = lerp(this.v, want, 1 - Math.exp(-dt * 2.2)); this.y += this.v * dt;
+    if (this.y >= end) { this.stop(); return; }
+    window.scrollTo({ top: this.y, behavior: 'instant' });
+  },
 };
+cruise.btn.addEventListener('click', () => cruise.on ? cruise.stop() : cruise.start());
+$('[data-cruise]').addEventListener('click', () => cruise.start()); // on phones it lives in the menu
+['wheel', 'touchstart'].forEach(ev => window.addEventListener(ev, () => cruise.stop(), { passive: true }));
+window.addEventListener('keydown', e => { if (cruise.on && !e.target.closest('#cruise')) cruise.stop(); });
 
-/* ============ ROUTE + CAR + HUD + SKY ============ */
+/* ================= DIALOGS AND MENU ================= */
+
+const express = $('#express'), film = $('#film'), video = $('#film-video');
+const dialogOpen = () => express.open || film.open;
+$$('[data-express]').forEach(b => b.addEventListener('click', () => { cruise.stop(); express.showModal(); }));
+$$('[data-film]').forEach(b => b.addEventListener('click', () => { cruise.stop(); film.showModal(); video.play().catch(() => {}); }));
+[express, film].forEach(d => {
+  $$('[data-close]', d).forEach(b => b.addEventListener('click', () => d.close()));
+  d.addEventListener('click', e => { if (e.target === d) d.close(); });
+});
+film.addEventListener('close', () => video.pause());
+
+const menuBtn = $('#menu-btn'), menu = $('#menu');
+const setMenu = open => { menu.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open)); };
+menuBtn.addEventListener('click', () => setMenu(menu.hidden));
+menu.addEventListener('click', e => { if (e.target.closest('a, button')) setMenu(false); });
+document.addEventListener('click', e => { if (!e.target.closest('.hud-top')) setMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
+
+/* the teaser only plays while it is on screen, and not at all for people who prefer less motion */
+const teaser = $('.filmcard__teaser');
+if (calm) { teaser.removeAttribute('autoplay'); teaser.pause(); }
+else new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? teaser.play().catch(() => {}) : teaser.pause())).observe(teaser);
+
+$('#copy-email').addEventListener('click', async e => {
+  const b = e.currentTarget, mail = $('#email').textContent.trim();
+  try { await navigator.clipboard.writeText(mail); b.textContent = 'Copied'; }
+  catch { const r = document.createRange(); r.selectNodeContents($('#email')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected'; }
+  setTimeout(() => { b.textContent = 'Copy email'; }, 2200);
+});
+
+/* ================= THE SPEED SIGNS ================= */
+
+const tsi = { camera: true, feature: true, cam: $('#tsi-camera'), feat: $('#tsi-feature'), row: $('#tsi-road'), pct: $('#tsi-pct'), cap: $('#tsi-caption'), timers: [] };
+const LIMITS = [50, 80, 30, 60, 80, 50, 70, 30, 90, 60, 50, 80, 60, 30, 70, 50, 90, 60, 80, 50];
+const GAPS_BEFORE = new Set([2, 7, 11, 14, 18]), GAPS_AFTER = new Set([14]); // 75% and 95% of twenty
+tsi.row.innerHTML = LIMITS.map(l => `<span class="tsi__sign">${l}</span>`).join('');
+function showSigns() {
+  const gaps = tsi.camera ? new Set() : tsi.feature ? GAPS_AFTER : GAPS_BEFORE;
+  [[tsi.cam, tsi.camera], [tsi.feat, tsi.feature]].forEach(([b, on]) => { b.setAttribute('aria-pressed', String(on)); $('b', b).textContent = on ? 'on' : 'off'; });
+  [...tsi.row.children].forEach((s, i) => s.classList.toggle('is-unknown', gaps.has(i)));
+  tsi.pct.textContent = Math.round((20 - gaps.size) / 20 * 100) + '%';
+  tsi.cap.textContent = tsi.camera ? 'of signs known. The camera sees them all.' : tsi.feature ? 'of signs known without the camera.' : 'of signs known from the old map data.';
+  drive?.setSigns([1, 1, 1, 1, 1, 1, 1, 1].map((_, i) => tsi.camera || tsi.feature || !(i === 1 || i === 4))); // the signs beside the road follow along
+}
+const byHand = fn => () => { tsi.timers.forEach(clearTimeout); fn(); showSigns(); };
+tsi.cam.addEventListener('click', byHand(() => { tsi.camera = !tsi.camera; }));
+tsi.feat.addEventListener('click', byHand(() => { tsi.feature = !tsi.feature; }));
+if (calm) { tsi.camera = false; } else {
+  const io = new IntersectionObserver(es => { // plays once: camera goes blind, then the map fills in
+    if (!es.some(e => e.isIntersecting)) return; io.disconnect();
+    tsi.timers = [setTimeout(() => { tsi.camera = tsi.feature = false; showSigns(); }, 1100), setTimeout(() => { tsi.feature = true; showSigns(); }, 3200)];
+  }, { threshold: .7 });
+  io.observe($('#tsi'));
+}
+showSigns();
+
+/* ================= THE FACTORY CHART ================= */
+
 (function () {
-  const drive = document.getElementById('drive');
-  const svg = document.getElementById('route');
-  const planned = document.getElementById('route-planned');
-  const casing = document.getElementById('route-casing');
-  const driven = document.getElementById('route-driven');
-  const car = document.getElementById('car');
-  const carShape = document.getElementById('car-shape');
-  const planeShape = document.getElementById('plane-shape');
-  const hud = document.querySelector('.hud-top');
-  const hudDist = document.getElementById('hud-dist');
-  const hudManeuver = document.getElementById('hud-maneuver');
-  const hudArrow = document.getElementById('hud-arrow');
-  const odo = document.getElementById('odo');
-  const skyLabel = document.getElementById('sky-label');
-  const horizon = document.getElementById('horizon-list');
-  const sky = document.getElementById('sky');
-
-  const allStops = [...document.querySelectorAll('.stop')];
-  const hudStops = allStops.filter(s => !s.classList.contains('hero'));
-  const flightIdx = allStops.findIndex(s => s.id === 'flight');
-  const dukeIdx = allStops.findIndex(s => s.id === 'duke');
-  let pts = [];          // pin centre per stop, in drive coordinates
-  let bands = [];        // top/bottom of each stop, in drive coordinates
-  let totalLen = 0;
-  let shownLen = 0;
-  let lastKey = '';
-
-  function measure() {
-    const box = drive.getBoundingClientRect();
-    svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
-    pts = allStops.map(stop => {
-      const r = stop.querySelector('.stop__pin').getBoundingClientRect();
-      return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
-    });
-    bands = allStops.map(stop => {
-      const r = stop.getBoundingClientRect();
-      const cs = getComputedStyle(stop);
-      const top = r.top - box.top, bottom = r.bottom - box.top;
-      // ct/cb: the box inside the section padding, where its text and panels live
-      return { top, bottom, ct: top + parseFloat(cs.paddingTop), cb: bottom - parseFloat(cs.paddingBottom) };
-    });
-    // the sky changes only inside the text-free gap between two sections
-    skyZones = skyRuns.map((run, j) => {
-      if (!j) return null;
-      let zs = bands[skyRuns[j - 1].last].cb + 6, ze = bands[run.first].ct - 6;
-      if (ze - zs < 24) { const m = (zs + ze) / 2; zs = m - 12; ze = m + 12; }
-      return { zs, ze, d: ze - zs };
-    });
-    layoutSky();
-    const narrow = window.innerWidth <= 860;
-    let d = `M ${pts[0].x} ${pts[0].y}`;
-    for (let i = 1; i < pts.length; i++) {
-      const a = pts[i - 1], b = pts[i];
-      const dy = b.y - a.y;
-      let bendA = narrow ? (i % 2 ? 14 : -14) : 0;
-      let bendB = -bendA;
-      if (i === dukeIdx && i - 1 === flightIdx) { // the flight sweeps wide across the sky
-        bendA = bendB = narrow ? 0 : box.width * 0.34;
-      }
-      d += ` C ${a.x + bendA} ${a.y + dy * 0.5} ${b.x + bendB} ${b.y - dy * 0.5} ${b.x} ${b.y}`;
-    }
-    [planned, casing, driven].forEach(p => p.setAttribute('d', d));
-    totalLen = driven.getTotalLength();
-    driven.style.strokeDasharray = casing.style.strokeDasharray = `${totalLen} ${totalLen}`;
-    update(true);
+  const box = $('#factory-chart .linechart__plot'); if (!box) return;
+  // cash minus debt in $ thousands, from the game's own daily history
+  const D = [[1, 5.3], [13, 41.1], [26, 5.5], [39, 60.2], [52, 105.2], [65, 61.8], [78, 87.7], [91, 13.4], [104, 25], [117, 45.2], [130, 5.6], [143, 17], [150, 55.8], [151, -570], [156, -510.3], [169, -358], [182, -160.4], [195, 114.8], [208, 168], [221, 368.9], [234, 319.9], [247, 544.5], [256, 667.5], [257, 41], [260, 169.9], [273, 726.3], [286, 1305.8], [299, 1644.2], [312, 1960.8], [325, 2165.3], [338, 2482.5], [351, 2834.9], [364, 3022.3], [377, 3414.4], [390, 3643.6], [403, 3996.2], [416, 4353.9], [429, 4562.5], [442, 4944], [455, 5291.8], [468, 5527.6], [481, 5899.3], [486, 5996]];
+  const REST = [4409.6, 3962.7, 2550.1, 2511.7, 764.7, 656.6, 575.3, 488.7];
+  let w = 540; const h = 262, L = 40, R = 90, T = 14, B = 28, x = d => L + (d - 1) / 485 * (w - L - R), y = v => T + (6200 - v) / 6900 * (h - T - B);
+  const money = v => (v < 0 ? '−' : '') + (Math.abs(v) >= 1000 ? '$' + (Math.abs(v) / 1000).toFixed(1) + 'M' : '$' + Math.round(Math.abs(v)) + 'K');
+  let svg, g, tip;
+  function draw() {
+    if (!box.clientWidth || (svg && Math.abs(box.clientWidth - w) < 2)) return; w = box.clientWidth;
+    const line = D.map(([d, v], i) => `${i ? 'L' : 'M'}${x(d).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Line chart. Our cash minus debt hovers near zero until day 150, drops to minus $570,000 when we take the loan, then climbs to $6.0 million on day 486. The second-placed team finished on $4.4 million.">
+      ${[2000, 4000, 6000].map(v => `<line class="grid" x1="${L}" x2="${w - R}" y1="${y(v)}" y2="${y(v)}"/><text class="axis" x="${L - 8}" y="${y(v) + 5}" text-anchor="end">$${v / 1000}M</text>`).join('')}
+      <line class="zero" x1="${L}" x2="${w - R}" y1="${y(0)}" y2="${y(0)}"/><text class="axis" x="${L - 8}" y="${y(0) + 5}" text-anchor="end">0</text>
+      ${(w < 420 ? [1, 150, 300, 486] : [1, 100, 200, 300, 400, 486]).map(d => `<text class="axis" x="${x(d)}" y="${h - 4}" text-anchor="middle">${d === 1 ? 'Day 1' : d}</text>`).join('')}
+      <path class="line" d="${line}"/>
+      ${REST.map(v => `<circle class="others" cx="${x(486) + 12}" cy="${y(v)}" r="5"/>`).join('')}
+      <circle class="dot" cx="${x(486)}" cy="${y(5996)}" r="6"/><text x="${x(486) + 13}" y="${y(5996) + 5}">$6.0M, 1st</text><text x="${x(486) + 24}" y="${y(4409.6) + 5}">$4.4M, 2nd</text>
+      <circle class="dot" cx="${x(151)}" cy="${y(-570)}" r="5"/><text x="${x(151) + 12}" y="${y(-570) + 6}">Day 150: we borrow $700K</text>
+      <g class="hover" visibility="hidden"><line class="cross" y1="${T}" y2="${h - B}"/><circle class="dot" r="5"/></g></svg><div class="linechart__tip" aria-hidden="true"></div>`;
+    svg = $('svg', box); g = $('.hover', box); tip = $('.linechart__tip', box);
   }
+  draw(); new ResizeObserver(draw).observe(box);
+  const move = e => {
+    const r = svg.getBoundingClientRect(), k = w / r.width, d = 1 + (((e.clientX - r.left) * k - L) / (w - L - R)) * 485;
+    if (d < -8 || d > 500) return leave();
+    const p = D.reduce((a, b) => Math.abs(b[0] - d) < Math.abs(a[0] - d) ? b : a), px = x(p[0]), py = y(p[1]);
+    g.setAttribute('visibility', 'visible'); $('line', g).setAttribute('x1', px); $('line', g).setAttribute('x2', px); $('circle', g).setAttribute('cx', px); $('circle', g).setAttribute('cy', py);
+    tip.textContent = `Day ${p[0]}: ${money(p[1])}`; tip.style.opacity = 1;
+    tip.style.transform = `translate(${clamp(px / k - tip.offsetWidth / 2, 0, r.width - tip.offsetWidth)}px, ${Math.max(0, py / k - 48)}px)`;
+  };
+  const leave = () => { g.setAttribute('visibility', 'hidden'); tip.style.opacity = 0; };
+  box.addEventListener('pointermove', move); box.addEventListener('pointerdown', move); box.addEventListener('pointerleave', leave);
+})();
 
-  // y along the path only increases, so binary search for the length at a given y
-  function lengthAtY(y) {
-    if (y <= pts[0].y) return 0;
-    if (y >= pts[pts.length - 1].y) return totalLen;
-    let lo = 0, hi = totalLen;
-    for (let i = 0; i < 22; i++) {
-      const mid = (lo + hi) / 2;
-      if (driven.getPointAtLength(mid).y < y) lo = mid; else hi = mid;
-    }
-    return lo;
-  }
+/* ================= GO ================= */
 
-  const carY = () => window.innerHeight * 0.55 - drive.getBoundingClientRect().top;
-
-  function fmtDist(px) {
-    const m = Math.max(0, Math.round(px / 10) * 10); // 1px = 1m on this map
-    return m >= 1000 ? `In ${(m / 1000).toFixed(1)} km` : `In ${m} m`;
-  }
-  function fmtYear(y) {
-    const year = Math.floor(y);
-    return `${MONTHS[Math.min(11, Math.floor((y - year) * 12))]} ${year}`;
-  }
-
-  /* --- sky: one full-viewport layer per run of stops that share a sky. The next
-     layer is wiped in from below, and the wipe is confined to the text-free gap
-     between two sections, so text on screen always sits on its own section's sky:
-     cream text never meets the light sky, navy text never meets the dark one.
-     A layer is two nested boxes: the outer one carries a soft-edged mask that never
-     changes and slides down the screen with `transform`; the inner one holds the sky
-     and slides back the same distance, so the sky itself stays put while the edge
-     moves. Scrolling then only moves composited layers; no mask is repainted. Every
-     layer but the first starts hidden, so a script error leaves the dawn sky. --- */
-  const skyRuns = [];
-  allStops.forEach((stop, i) => {
-    const last = skyRuns[skyRuns.length - 1];
-    if (last && last.key === stop.dataset.sky) last.last = i;
-    else skyRuns.push({ key: stop.dataset.sky, first: i, last: i });
-  });
-  let skyZones = [];
-  sky.textContent = '';
-  skyRuns.forEach((run, j) => {
-    const S = SKIES[run.key];
-    run.el = document.createElement('div');
-    run.el.className = 'sky__layer';
-    run.in = document.createElement('div');
-    run.in.className = 'sky__inner';
-    run.in.style.background = `linear-gradient(${S.top}, ${S.mid ? S.mid + ' 55%, ' : ''}${S.bottom})`;
-    const starsEl = document.createElement('div');
-    starsEl.className = 'sky__stars';
-    starsEl.style.opacity = S.stars;
-    run.sun = document.createElement('div');
-    run.sun.className = 'sky__sun';
-    run.sun.style.setProperty('--sun-core', S.core);
-    run.sun.style.setProperty('--sun-glow', S.glow);
-    run.in.append(starsEl, run.sun);
-    run.el.append(run.in);
-    run.state = j ? 'hide' : 'base';
-    if (j) run.el.style.display = 'none';
-    sky.append(run.el);
-  });
-
-  const EASE = [[0, 0], [.25, .156], [.5, .5], [.75, .844], [1, 1]]; // smoothstep, as mask stops
-  // Sizes and positions that follow the viewport (it changes height on its own when a phone's
-  // address bar hides), so this runs from measure() and from every window resize.
-  function layoutSky() {
-    const W = window.innerWidth, H = window.innerHeight, narrow = W <= 860;
-    skyRuns.forEach((run, j) => {
-      const S = Object.assign({}, SKIES[run.key], narrow ? SKIES[run.key].narrow : null);
-      const z = skyZones[j];
-      run.in.style.height = H + 'px';
-      if (z) {
-        run.el.style.height = (H + z.d) + 'px'; // tall enough to still cover the screen when the edge sits above it
-        run.el.style.setProperty('--wipe', 'linear-gradient(to bottom,' + EASE.map(([t, a]) => `rgba(0,0,0,${a}) ${(z.d * t).toFixed(1)}px`).join(',') + ')');
-      }
-      run.sun.style.transform = `translate(${S.sx * W}px, ${S.sy * H}px) translate(-50%, -50%) scale(${S.kx}, ${S.ky})`;
-      run.sunY = S.sy * H;
-      run.reach = .21 * Math.max(W, H) * S.ky; // how far the glow reaches above and below its centre
-      run.sunOpacity = S.sun;
-      run.shown = null;
-    });
-  }
-
-  function paintSky() {
-    if (!skyZones.length) return;
-    const top = drive.getBoundingClientRect().top, H = window.innerHeight;
-    let covered = 0; // topmost layer that already fills the whole viewport
-    skyRuns.forEach((run, j) => { if (j && skyZones[j].ze + top <= 0) covered = j; });
-    skyRuns.forEach((run, j) => {
-      const z = skyZones[j];
-      const edge = j ? Math.round(z.zs + top) : 0; // screen y where this layer starts to show through
-      const state = j < covered ? 'hide' : j === covered ? 'base' : edge >= H ? 'hide' : 'wipe';
-      if (state !== run.state) {
-        run.state = state;
-        run.el.style.display = state === 'hide' ? 'none' : '';
-        run.el.classList.toggle('is-wipe', state === 'wipe');
-        if (state !== 'wipe') { run.el.style.transform = run.in.style.transform = ''; run.edge = null; }
-      }
-      if (state === 'wipe' && edge !== run.edge) {
-        run.edge = edge;
-        run.el.style.transform = `translateY(${edge}px)`;
-        run.in.style.transform = `translateY(${-edge}px)`;
-      }
-      // A sun's glow dims as the next sky's edge approaches it and comes in once its own edge
-      // has gone past, so the edge never cuts through a glow and smears it.
-      let k = 1;
-      if (j) k *= smooth(clamp((run.sunY - edge) / Math.min(run.reach, run.sunY + z.d)));
-      if (j < skyRuns.length - 1) k *= 1 - smooth(clamp((run.sunY + run.reach - (skyZones[j + 1].zs + top)) / (1.25 * run.reach)));
-      const op = (run.sunOpacity * k).toFixed(2);
-      if (op !== run.shown) { run.shown = op; run.sun.style.opacity = op; }
-    });
-    // the HUD names the sky of the section at the 30% line, switching mid-gap
-    const y = H * 0.3 - top;
-    let cur = 0;
-    skyRuns.forEach((run, j) => { if (j && (skyZones[j].zs + skyZones[j].ze) / 2 <= y) cur = j; });
-    skyLabel.textContent = SKIES[skyRuns[cur].key].label;
-  }
-
-  function updateHud(y) {
-    const pos = clamp(y, pts[0].y, pts[pts.length - 1].y);
-    let nextIdx = -1;
-    allStops.forEach((stop, i) => {
-      const reached = pos >= pts[i].y - 2;
-      stop.classList.toggle('is-reached', reached);
-      if (!reached && nextIdx === -1 && i > 0) nextIdx = i;
-    });
-
-    let year = parseFloat(allStops[0].dataset.year);
-    for (let i = 1; i < pts.length; i++) {
-      if (pos <= pts[i].y) {
-        const a = parseFloat(allStops[i - 1].dataset.year), b = parseFloat(allStops[i].dataset.year);
-        year = a + (b - a) * (pos - pts[i - 1].y) / Math.max(1, pts[i].y - pts[i - 1].y);
-        break;
-      }
-      year = parseFloat(allStops[i].dataset.year);
-    }
-    odo.textContent = fmtYear(year);
-
-    const key = nextIdx + ':' + Math.round((nextIdx > -1 ? pts[nextIdx].y - pos : 0) / 50);
-    if (key === lastKey) return;
-    lastKey = key;
-
-    if (nextIdx === -1) {
-      hud.classList.add('is-arrived');
-      hudDist.textContent = 'Arrived';
-      hudManeuver.textContent = 'You have arrived';
-      hudArrow.style.transform = 'rotate(0deg)';
-      horizon.innerHTML = '<li>Nothing ahead</li>';
-      return;
-    }
-    hud.classList.remove('is-arrived');
-    const next = allStops[nextIdx];
-    hudDist.textContent = pos <= pts[0].y + 2 && nextIdx === 1 ? 'Start · ' + fmtDist(pts[1].y - pos).toLowerCase() : fmtDist(pts[nextIdx].y - pos);
-    const maneuverText = (window.innerWidth <= 560 && next.dataset.maneuverShort) || next.dataset.maneuver;
-    if (hudManeuver.textContent !== maneuverText) hudManeuver.textContent = maneuverText; // a live region: only touch it when the stop changes
-    const dx = pts[nextIdx].x - pts[nextIdx - 1].x;
-    hudArrow.style.transform = `rotate(${Math.abs(dx) < 20 ? 0 : dx > 0 ? 40 : -40}deg)`;
-
-    horizon.innerHTML = hudStops
-      .filter(s => !s.classList.contains('is-reached'))
-      .slice(1, 3) // the next stop is already in the banner
-      .map(s => `<li>${s.dataset.short} <span>${fmtDist(pts[allStops.indexOf(s)].y - pos).replace('In ', '')}</span></li>`)
-      .join('') || '<li>Nothing after this</li>'; // the banner already names the final stop
-  }
-
-  function draw(len) {
-    const off = String(totalLen - len);
-    driven.style.strokeDashoffset = off;
-    casing.style.strokeDashoffset = off;
-    const p = driven.getPointAtLength(len);
-    const q = driven.getPointAtLength(Math.min(totalLen, len + 2));
-    const angle = len >= totalLen ? 0 : Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI + 90;
-    const flying = flightIdx > -1 && p.y > pts[flightIdx].y + 4 && p.y < pts[dukeIdx].y - 24;
-    planeShape.setAttribute('display', flying ? 'inline' : 'none');
-    carShape.setAttribute('display', flying ? 'none' : 'inline');
-    const planeScale = window.innerWidth <= 860 ? 1.1 : 1.5;
-    car.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${angle}) scale(${flying ? planeScale : 1})`);
-  }
-
-  let raf = 0;
-  function update(snap) {
-    if (!pts.length) return;
-    const y = carY();
-    const target = lengthAtY(y);
-    if (snap || reduceMotion) shownLen = target;
-    else shownLen += (target - shownLen) * 0.18;
-    draw(shownLen);
-    updateHud(y);
-    paintSky();
-    if (!snap && !reduceMotion && Math.abs(target - shownLen) > 0.5) raf = requestAnimationFrame(() => update(false));
-    else raf = 0;
-  }
-
-  window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => update(false)); }, { passive: true });
-  window.addEventListener('resize', () => { layoutSky(); update(true); });
-  new ResizeObserver(() => measure()).observe(drive);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+let sizeW = 0, sizeH = 0;
+function relayout() { // phones change their height as the address bar hides: that alone is no reason to jump
+  const w = document.documentElement.clientWidth, h = window.innerHeight;
+  if (w !== sizeW || Math.abs(h - sizeH) > 140) { sizeW = w; sizeH = h; size(); }
   measure();
-})();
-
-/* ============ CITY MAPS ============ */
-(function () {
-  const rng = seed => () => {
-    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
-    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-
-  let avoid = [];   // content boxes in the current region, so labels never sit under text
-  function label(ctx, text, x, y, size, color, angle = 0) {
-    if (window.innerWidth <= 860) return;
-    ctx.font = `600 ${size}px "Overpass Mono", ui-monospace, monospace`;
-    const len = ctx.measureText(text).width + text.length * size * 0.25;
-    const w = angle ? size : len, h = angle ? len : size;
-    const box = { l: x - 12, t: y - h - 12, r: x + w + 12, b: y + 12 };
-    if (avoid.some(a => box.l < a.r && box.r > a.l && box.t < a.b && box.b > a.t)) return;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    ctx.font = `600 ${size}px "Overpass Mono", ui-monospace, monospace`;
-    if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.round(size * 0.25)}px`;
-    ctx.fillStyle = color;
-    ctx.fillText(text, 0, 0);
-    ctx.restore();
-  }
-
-  // a jittered street grid, rotated, with random gaps so it reads as a city
-  function streets(ctx, w, h, r, color, step, angle) {
-    ctx.save();
-    ctx.translate(w / 2, h / 2);
-    ctx.rotate(angle);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1;
-    const span = Math.max(w, h) * 1.2;
-    for (let dir = 0; dir < 2; dir++) {
-      for (let s = -span / 2; s < span / 2; s += step * (0.6 + r() * 0.8)) {
-        ctx.beginPath();
-        let t = -span / 2;
-        while (t < span / 2) {
-          const len = 40 + r() * 220;
-          if (r() > 0.25) {
-            const wob = (r() - 0.5) * 6;
-            if (dir) { ctx.moveTo(s, t); ctx.lineTo(s + wob, t + len); }
-            else { ctx.moveTo(t, s); ctx.lineTo(t + len, s + wob); }
-          }
-          t += len + r() * 30;
-        }
-        ctx.stroke();
-      }
-    }
-    ctx.restore();
-  }
-
-  function ring(ctx, cx, cy, rx, ry, color, width, wobble, phase) {
-    ctx.beginPath();
-    for (let a = 0; a <= Math.PI * 2 + 0.01; a += 0.04) {
-      const k = 1 + wobble * Math.sin(3 * a + phase) + wobble * 0.5 * Math.sin(7 * a + phase * 2);
-      const x = cx + Math.cos(a) * rx * k, y = cy + Math.sin(a) * ry * k;
-      a === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-    }
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.stroke();
-  }
-
-  function river(ctx, pts, color, width) {
-    ctx.beginPath();
-    pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.stroke();
-  }
-
-  // A filled blob (lake, forest) that never sits behind text. If its spot
-  // collides with a content box it slides to the nearest clear spot, then
-  // shrinks, and is skipped if nothing fits. Returns where it landed (so the
-  // caller can label it) or null.
-  let mapSize = { w: 0, h: 0 };
-  let placed = [];  // blobs already drawn in this region, so moved ones don't pile up
-  function blob(ctx, cx, cy, rad, color, r) {
-    // always consume the same random numbers, so skipping one never reshapes the rest of the map
-    const f = [];
-    for (let a = 0; a <= Math.PI * 2 + 0.01; a += 0.3) f.push(0.75 + r() * 0.4);
-    const PAD = 16, cw = mapSize.w, ch = mapSize.h;
-    // On phones the text spans the full width, so a blob has nowhere to dodge to: there the
-    // maps stay faint (a blob is 7-25% opacity) and blobs only keep clear of each other.
-    const dodge = window.innerWidth > 860;
-    const hits = (x, y, k) => {
-      const l = x - rad * k * 1.15 - PAD, rt = x + rad * k * 1.15 + PAD, t = y - rad * k * 0.92 - PAD, b = y + rad * k * 0.92 + PAD;
-      return avoid.some(a => (dodge || a.band) && l < a.r && rt > a.l && t < a.b && b > a.t)
-        || placed.some(p => l < p.r && rt > p.l && t < p.b && b > p.t);
-    };
-    let spot = null;
-    const reach = Math.max(120, Math.min(cw, ch) * 0.3);
-    for (const k of [1, 0.75, 0.55]) {
-      for (let d = 0; d <= reach && !spot; d += 16) {
-        const steps = d ? 16 : 1;
-        for (let i = 0; i < steps; i++) {
-          const x = cx + Math.cos(i / steps * Math.PI * 2) * d, y = cy + Math.sin(i / steps * Math.PI * 2) * d;
-          if (x < 0 || x > cw || y < 0 || y > ch || hits(x, y, k)) continue;
-          spot = { x, y, k };
-          break;
-        }
-      }
-      if (spot) break;
-    }
-    if (!spot) return null;
-    const R = rad * spot.k;
-    ctx.beginPath();
-    f.forEach((v, i) => {
-      const a = i * 0.3;
-      const x = spot.x + Math.cos(a) * R * v, y = spot.y + Math.sin(a) * R * v * 0.8;
-      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-    });
-    ctx.closePath();
-    ctx.fillStyle = color;
-    ctx.fill();
-    placed.push({ l: spot.x - R * 1.15, r: spot.x + R * 1.15, t: spot.y - R * 0.92, b: spot.y + R * 0.92 });
-    return { x: spot.x, y: spot.y, rad: R };
-  }
-
-  const LIGHT = a => `rgba(236,229,211,${a})`;
-  const DARK = a => `rgba(22,33,58,${a})`;
-  const WATER = a => `rgba(120,175,230,${a})`;
-
-  const CITIES = {
-    delhi(ctx, w, h) {
-      const r = rng(28);
-      streets(ctx, w, h, r, LIGHT(0.05), 70, 0.12);
-      const cx = w * 0.6, cy = h * 0.5;
-      [0.18, 0.34, 0.55].forEach((k, i) => ring(ctx, cx, cy, w * k, h * k * 0.9, LIGHT(0.13), 3 - i * 0.5, 0.05, i));
-      for (let i = 0; i < 10; i++) {
-        const a = i / 10 * Math.PI * 2 + 0.2;
-        river(ctx, [[cx + Math.cos(a) * w * 0.05, cy + Math.sin(a) * h * 0.05], [cx + Math.cos(a) * w * 0.8, cy + Math.sin(a) * h * 0.8]], LIGHT(0.08), 2);
-      }
-      const yam = [];
-      for (let y = -20; y <= h + 20; y += 20) yam.push([w * 0.9 + Math.sin(y / 260) * 50 + Math.sin(y / 90) * 10, y]);
-      river(ctx, yam, WATER(0.16), 38);
-      label(ctx, 'NEW DELHI', w * 0.62, h * 0.08 + 40, 26, LIGHT(0.28));
-      label(ctx, '28.61°N 77.21°E', w * 0.62, h * 0.08 + 66, 13, LIGHT(0.28));
-      label(ctx, 'YAMUNA', w * 0.9 - 24, h * 0.35, 12, LIGHT(0.3), Math.PI / 2);
-      label(ctx, 'RING ROAD', cx + w * 0.18 + 10, cy - 20, 11, LIGHT(0.25));
-    },
-    bengaluru(ctx, w, h) {
-      const r = rng(12);
-      streets(ctx, w, h, r, DARK(0.06), 60, -0.3);
-      const cx = w * 0.45, cy = h * 0.5;
-      ring(ctx, cx, cy, w * 0.46, h * 0.44, DARK(0.16), 4, 0.06, 1.7);
-      ring(ctx, cx, cy, w * 0.2, h * 0.2, DARK(0.12), 2.5, 0.08, 0.4);
-      [['ULSOOR LAKE', 0.55, 0.38, 50], ['HEBBAL LAKE', 0.35, 0.1, 60], ['BELLANDUR LAKE', 0.78, 0.72, 90], ['SANKEY TANK', 0.22, 0.6, 40]].forEach(([n, x, y, s]) => {
-        const b = blob(ctx, w * x, h * y, s, WATER(0.25), r);
-        if (b) label(ctx, n, b.x - b.rad, b.y + b.rad + 18, 11, DARK(0.35));
-      });
-      label(ctx, 'BENGALURU', w * 0.06, h * 0.04 + 40, 26, DARK(0.3));
-      label(ctx, '12.97°N 77.59°E', w * 0.06, h * 0.04 + 66, 13, DARK(0.3));
-      label(ctx, 'OUTER RING ROAD', cx + w * 0.3, cy - h * 0.36, 11, DARK(0.3));
-    },
-    ocean(ctx, w, h) {
-      const r = rng(7);
-      ctx.strokeStyle = LIGHT(0.08);
-      ctx.lineWidth = 1;
-      for (let y = 80; y < h; y += 180) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-      for (let i = -2; i < 12; i++) {
-        ctx.beginPath();
-        for (let y = 0; y <= h; y += 20) { const x = w * (i / 10) + Math.sin(y / h * Math.PI) * 60; y ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
-        ctx.stroke();
-      }
-      ctx.strokeStyle = LIGHT(0.1);
-      for (let i = 0; i < 160; i++) {
-        const x = r() * w, y = r() * h;
-        ctx.beginPath(); ctx.arc(x, y, 8, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
-      }
-      label(ctx, 'ARABIAN SEA · ATLANTIC', w * 0.06, h * 0.55, 14, LIGHT(0.25));
-      label(ctx, 'BLR → RDU · 14,000 KM · 35,000 FT', w * 0.06, h * 0.55 + 24, 12, LIGHT(0.25));
-    },
-    durham(ctx, w, h) {
-      const r = rng(35);
-      [[0.12, 0.2, 160], [0.08, 0.35, 120], [0.2, 0.55, 140], [0.9, 0.8, 130]].forEach(([x, y, s]) => blob(ctx, w * x, h * y, s, 'rgba(105,213,174,0.07)', r));
-      streets(ctx, w, h, r, LIGHT(0.05), 64, -0.35);
-      const eno = [];
-      for (let x = -20; x <= w + 20; x += 20) eno.push([x, h * 0.04 + Math.sin(x / 140) * 26 + Math.sin(x / 60) * 6]);
-      river(ctx, eno, WATER(0.16), 14);
-      river(ctx, [[0, h * 0.3], [w * 0.4, h * 0.22], [w, h * 0.12]], LIGHT(0.14), 5);
-      river(ctx, [[w * 0.05, h], [w * 0.35, h * 0.6], [w * 0.62, h * 0.18], [w * 0.7, 0]], LIGHT(0.12), 4);
-      label(ctx, 'DURHAM, NC', w * 0.06, h * 0.04 + 90, 26, LIGHT(0.28));
-      label(ctx, '35.99°N 78.90°W', w * 0.06, h * 0.04 + 116, 13, LIGHT(0.28));
-      label(ctx, 'ENO RIVER', w * 0.3, h * 0.04 - 18 + 40, 11, LIGHT(0.3));
-      label(ctx, 'DUKE FOREST', w * 0.06, h * 0.2 + 4, 11, LIGHT(0.3));
-      label(ctx, 'I-85', w * 0.8, h * 0.15 - 10, 12, LIGHT(0.3));
-      label(ctx, 'DURHAM FWY', w * 0.36, h * 0.5, 11, LIGHT(0.25), -1.1);
-    },
-  };
-
-  const regions = [...document.querySelectorAll('.region')];
-  const painted = new Map(); // region -> the size (and pixel ratio) its canvas was last drawn for
-  function paint() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const narrow = window.innerWidth <= 860;
-    regions.forEach(region => {
-      const canvas = region.querySelector('.region__map');
-      const draw = CITIES[region.dataset.city];
-      if (!canvas || !draw) return;
-      const cw = region.clientWidth, ch = region.clientHeight;
-      const key = `${cw}x${ch}@${dpr}${narrow ? 'n' : ''}`;
-      if (painted.get(region) === key) return; // width or height unchanged: nothing to redraw
-      painted.set(region, key);
-      canvas.width = Math.round(cw * dpr);
-      canvas.height = Math.round(ch * dpr);
-      const ctx = canvas.getContext('2d');
-      const rb = region.getBoundingClientRect();
-      avoid = [...region.querySelectorAll('.stop__body > *, .hero__copy > *, .filmcard, .newlane__inner, .dest')].map(el => {
-        const r = el.getBoundingClientRect();
-        // The destination sits on the light sunrise sky, where a dark map blob reads as a grey
-        // patch beside the panel: keep the whole band clear.
-        if (el.classList.contains('dest')) return { l: 0, t: r.top - rb.top, r: cw, b: r.bottom - rb.top, band: true };
-        return { l: r.left - rb.left, t: r.top - rb.top, r: r.right - rb.left, b: r.bottom - rb.top };
-      });
-      placed = [];
-      mapSize = { w: cw, h: ch };
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, cw, ch);
-      draw(ctx, cw, ch);
-    });
-  }
-  // A region can change height without the window changing width (a short-window media query
-  // reflows the hero, fonts finish loading), so watch the regions as well as the window. Neither
-  // fires on scroll, and paint() skips any region whose size is unchanged.
-  let t = 0;
-  const later = () => { clearTimeout(t); t = setTimeout(paint, 200); };
-  window.addEventListener('resize', later);
-  if ('ResizeObserver' in window) { const ro = new ResizeObserver(later); regions.forEach(r => ro.observe(r)); }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { painted.clear(); paint(); });
-  paint();
-})();
-
-/* ============ EXPRESS LANE ============ */
-(function () {
-  const dialog = document.getElementById('express');
-  if (!dialog || !dialog.showModal) return;
-  document.querySelectorAll('[data-express]').forEach(b => b.addEventListener('click', () => dialog.showModal()));
-  dialog.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => dialog.close()));
-  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
-})();
-
-/* ============ FILM ============ */
-(function () {
-  const dialog = document.getElementById('film');
-  const video = document.getElementById('film-video');
-  if (!dialog || !dialog.showModal) return;
-  document.querySelectorAll('[data-film]').forEach(b => b.addEventListener('click', () => {
-    dialog.showModal();
-    video.play().catch(() => {});
-  }));
-  dialog.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => dialog.close()));
-  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
-  dialog.addEventListener('close', () => video.pause());
-})();
-
-/* ============ TRAFFIC SIGN INFORMATION DEMO ============ */
-(function () {
-  const road = document.getElementById('tsi-road');
-  if (!road) return;
-  const camBtn = document.getElementById('tsi-camera');
-  const featBtn = document.getElementById('tsi-feature');
-  const pct = document.getElementById('tsi-pct');
-  const caption = document.getElementById('tsi-caption');
-  const limits = [50, 80, 30, 60, 80, 50, 70, 30, 90, 60, 50, 80, 60, 30, 70, 50, 90, 60, 80, 50];
-  const missingBefore = new Set([2, 7, 11, 14, 18]); // 15 of 20 known = 75%
-  const missingAfter = new Set([14]);                // 19 of 20 known = 95%
-  road.innerHTML = limits.map(l => `<span class="tsi__sign">${l}</span>`).join('');
-  const signs = [...road.children];
-  let camera = true, after = true;
-
-  function render() {
-    camBtn.setAttribute('aria-pressed', String(camera));
-    camBtn.querySelector('b').textContent = camera ? 'ON' : 'OFF';
-    featBtn.setAttribute('aria-pressed', String(after));
-    featBtn.querySelector('b').textContent = after ? 'ON' : 'OFF';
-    const missing = camera ? new Set() : (after ? missingAfter : missingBefore);
-    signs.forEach((s, i) => s.classList.toggle('is-unknown', missing.has(i)));
-    pct.textContent = Math.round(((20 - missing.size) / 20) * 100) + '%';
-    caption.textContent = camera
-      ? 'known · the camera sees them all'
-      : after
-        ? 'known from map data, with my feature'
-        : 'known from map data alone';
-  }
-  // Once, when the demo comes into view: the camera goes blind (75% known),
-  // then my feature fills the gaps (95%). Any click hands control to the visitor.
-  let timers = [];
-  const takeOver = () => { timers.forEach(clearTimeout); timers = []; };
-  camBtn.addEventListener('click', () => { takeOver(); camera = !camera; render(); });
-  featBtn.addEventListener('click', () => { takeOver(); after = !after; render(); });
-  if (reduceMotion || !('IntersectionObserver' in window)) {
-    camera = false;
-  } else {
-    const io = new IntersectionObserver(entries => {
-      if (!entries.some(e => e.isIntersecting)) return;
-      io.disconnect();
-      timers.push(setTimeout(() => { camera = false; after = false; render(); }, 900));
-      timers.push(setTimeout(() => { after = true; render(); }, 2600));
-    }, { threshold: 0.6 });
-    io.observe(road);
-  }
-  render();
-})();
-
-/* ============ GAUGE + COUNTERS (final values are in the HTML; these replay them) ============ */
-(function () {
-  const ARC = 157; // half-circle of radius 50
-  const setGauge = (g, v) => {
-    g.querySelector('.gauge__fill').style.strokeDashoffset = String(ARC * (1 - v / 50));
-    g.querySelector('.gauge__val').textContent = Math.round(v);
-  };
-  const run = (from, to, onTick) => {
-    if (reduceMotion) { onTick(to); return; }
-    const start = performance.now(), dur = 1400;
-    const tick = now => {
-      const t = Math.min(1, (now - start) / dur);
-      onTick(from + (to - from) * (1 - Math.pow(1 - t, 3)));
-      if (t < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  };
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      const el = e.target;
-      io.unobserve(el);
-      const from = +el.dataset.from, to = +el.dataset.to;
-      if (el.classList.contains('gauge')) run(from, to, v => setGauge(el, v));
-      else run(from, to, v => { el.textContent = Math.round(v); });
-    });
-  }, { threshold: 0.6 });
-  document.querySelectorAll('.gauge, .count').forEach(el => io.observe(el));
-})();
-
-/* ============ COPY EMAIL ============ */
-(function () {
-  const btn = document.getElementById('copy-email');
-  const email = document.getElementById('email');
-  if (!btn) return;
-  btn.addEventListener('click', () => {
-    const text = email.textContent.trim();
-    const done = () => { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy email'; }, 1800); };
-    const fallback = () => {
-      const range = document.createRange();
-      range.selectNodeContents(email);
-      const sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(range);
-      btn.textContent = 'Selected: press Ctrl+C';
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
-    else fallback();
-  });
-})();
-
-/* ============ TEASER: no autoplaying loop for visitors who asked for less motion ============ */
-(function () {
-  const teaser = document.querySelector('.filmcard__teaser');
-  if (!teaser || !reduceMotion) return;
-  teaser.removeAttribute('autoplay');
-  teaser.pause();
-})();
-
-/* ============ SKIP LINK ============ */
-(function () {
-  const link = document.querySelector('.skip-link');
-  const main = document.getElementById('drive');
-  if (!link || !main) return;
-  // <main> is focusable only while the skip link is moving focus into it. A permanent tabindex made
-  // "click a paragraph, press Tab" jump back to the first link in main and scroll to the top.
-  const release = () => {
-    main.removeAttribute('tabindex');
-    main.removeEventListener('blur', release);
-    document.removeEventListener('pointerdown', release, true);
-  };
-  link.addEventListener('click', () => {
-    main.setAttribute('tabindex', '-1');
-    main.addEventListener('blur', release);
-    document.addEventListener('pointerdown', release, true);
-    main.focus({ preventScroll: true });
-  });
-})();
+}
+window.addEventListener('resize', relayout);
+new ResizeObserver(() => measure()).observe(main);
+document.fonts?.ready.then(measure);
+relayout();
+if (location.hash) go(location.hash.slice(1), false);
+requestAnimationFrame(t => { last = t; tick(t); });
+if (query.get('still') === '1') { stillsOn = true; still(road(window.scrollY)); } else start();
