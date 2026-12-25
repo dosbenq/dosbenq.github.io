@@ -1,7 +1,7 @@
 /* The places along the road, in the order Aditya lived in them.
  * Each place is a zone: one group that is only drawn while the car is near it. */
 import * as THREE from './vendor/three.module.min.js';
-import { Batch, xf, lerp, clamp, smooth, rng, canvasTexture, windowTextures, glowTexture, roundBox } from './kit.js';
+import { Batch, sliced, trimmed, xf, lerp, clamp, smooth, rng, canvasTexture, windowTextures, glowTexture, roundBox } from './kit.js';
 import { S, at, frame, heading, nearest, ribbon, roadX, roadZ, altitude } from './route.js';
 import { blocksView } from './camera.js';
 import * as P from './props.js';
@@ -51,11 +51,12 @@ export function buildWorld({ lite = false, images = {} } = {}) {
   const zone = (from, to, build, pad = 330) => pending.push({ from: from - pad, to: to + pad, work: raise(from, to, build, pad) });
   function* raise(from, to, build, pad) {
     const g = new THREE.Group(); g.visible = false; root.add(g);
-    const plant = {}, put = new Batch(), flooded = new Batch(), lamps = new Batch(), walls = {};
+    const along = (x, zz) => nearest(x, zz, Math.max(S.start, from - 60), Math.min(S.end, to + 60), 10)[1];
+    const plant = {}, put = new Batch({ along }), flooded = new Batch({ along }), lamps = new Batch(), walls = {};
     const pools = [], points = [];
     const z = {
       group: g, put, flooded, lamps,
-      wall: n => walls[n] || (walls[n] = new Batch({ uv: true })),
+      wall: n => walls[n] || (walls[n] = new Batch({ uv: true, along })),
       on: (s, d, ry, fn, y = 0, sc = 1) => { const m = frame(s, d, y, ry, sc); put.at(m, fn); },
       tree(kind, x, zz, scale = 1, tint = 1, y = 0) { if (kind !== 'cloud' && blocksView(x, zz, (kind === 'bush' ? 1.2 : kind === 'palm' ? 3.4 : 2.9) * scale)) return; (plant[kind] || (plant[kind] = [])).push([x, zz, scale, tint, y]); },
       treeAt(kind, s, d, scale = 1, tint = 1) { const p = at(s, d); z.tree(kind, p.x, p.z, scale, tint, groundHeight(p.x, p.z)); },
@@ -90,13 +91,18 @@ export function buildWorld({ lite = false, images = {} } = {}) {
     if (!lamps.empty) { const m = lamps.mesh(bulb, { cast: false, receive: false }); g.add(m); }
     for (const [k, b] of Object.entries(walls)) { g.add(b.mesh(facades[k])); yield; }
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), T = new THREE.Vector3(), C = new THREE.Color(), up = new THREE.Vector3(0, 1, 0), r = rng(from + 99);
-    for (const [k, list] of Object.entries(plant)) {
-      const m = new THREE.InstancedMesh(tree(k), k === 'cloud' ? puff : leaf, list.length);
-      list.forEach(([x, zz, sc, tint, y], i) => {
-        const v = sc * (.88 + r() * .26); M.compose(T.set(x, y, zz), Q.setFromAxisAngle(up, r() * 6.28), V.set(v, v * (.92 + r() * .2), v)); m.setMatrixAt(i, M);
-        const q = tint * (.9 + r() * .2); m.setColorAt(i, C.setRGB(q, q * (.97 + r() * .05), q * .97));
+    for (const [k, list] of Object.entries(plant)) { // a bed per hundred metres of road, so that only the ones in view are drawn
+      const beds = new Map(), cloud = k === 'cloud';
+      list.forEach(([x, zz, sc, tint, y]) => {
+        const v = sc * (.88 + r() * .26); M.compose(T.set(x, y, zz), Q.setFromAxisAngle(up, r() * 6.28), V.set(v, v * (.92 + r() * .2), v));
+        const q = tint * (.9 + r() * .2), key = Math.floor(along(x, zz) / 100); if (!beds.has(key)) beds.set(key, []);
+        beds.get(key).push([M.clone(), C.setRGB(q, q * (.97 + r() * .05), q * .97).clone()]);
       });
-      m.castShadow = k !== 'cloud'; m.receiveShadow = k !== 'cloud'; m.frustumCulled = false; g.add(m); yield;
+      for (const bed of beds.values()) {
+        const m = new THREE.InstancedMesh(tree(k), cloud ? puff : leaf, bed.length); bed.forEach(([at, tint], i) => { m.setMatrixAt(i, at); m.setColorAt(i, tint); });
+        m.castShadow = m.receiveShadow = !cloud; m.computeBoundingSphere(); m.boundingSphere.radius += .5; g.add(m); // half a metre for the wind
+      }
+      yield;
     }
     if (points.length) {
       const geo = new THREE.BufferGeometry(), c = new THREE.Color();
@@ -146,7 +152,7 @@ export function buildWorld({ lite = false, images = {} } = {}) {
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (let s = from; s <= to; s += 10) { const x = roadX(s), z = roadZ(s); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
     x0 -= margin; x1 += margin; z0 -= margin; z1 += margin;
-    const nx = Math.ceil((x1 - x0) / cell), nz = Math.ceil((z1 - z0) / cell), pos = [], col = [], idx = [], id = new Int32Array((nx + 1) * (nz + 1)).fill(-1);
+    const nx = Math.ceil((x1 - x0) / cell), nz = Math.ceil((z1 - z0) / cell), pos = [], col = [], idx = [], where = [], id = new Int32Array((nx + 1) * (nz + 1)).fill(-1);
     const r = rng(5);
     for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
       const x = x0 + i * cell, z = z0 + j * cell, near = nearest(x, z, from, to, 20);
@@ -154,11 +160,12 @@ export function buildWorld({ lite = false, images = {} } = {}) {
       const h = groundHeight(x, z, near), [d, s] = near;
       const c = tone(s, 0).lerp(tone(s, 1), smooth(26, 90, d)), p = n2(x * 2.3 + 40, z * 2.1);
       c.lerp(tone(s, 2), clamp((p - .1) * 2.4) * smooth(16, 40, d)); c.multiplyScalar(.95 + r() * .09);
-      id[j * (nx + 1) + i] = pos.length / 3; pos.push(x, h - .05, z); col.push(c.r, c.g, c.b);
+      id[j * (nx + 1) + i] = pos.length / 3; pos.push(x, h - .05, z); col.push(c.r, c.g, c.b); where.push(s);
     }
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = id[j * (nx + 1) + i], b = id[j * (nx + 1) + i + 1], c = id[(j + 1) * (nx + 1) + i], d = id[(j + 1) * (nx + 1) + i + 1]; if (a < 0 || b < 0 || c < 0 || d < 0) continue; idx.push(a, c, b, b, c, d); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : idx); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, matte); m.receiveShadow = true; m.frustumCulled = false; root.add(m); return m;
+    const slices = new Map(); for (let i = 0; i < idx.length; i += 3) { const k = Math.floor(where[idx[i]] / 40); if (!slices.has(k)) slices.set(k, []); slices.get(k).push(idx[i], idx[i + 1], idx[i + 2]); }
+    const m = trimmed(new THREE.Mesh(sliced(g, slices), matte)); m.receiveShadow = true; root.add(m); return m;
   }
   const land = [[terrain(S.start, 2330, 330, lite ? 14 : 10), -999, 2560], [terrain(2740, S.end, 380, lite ? 15 : 11), 2440, 9999]];
 
@@ -225,6 +232,7 @@ export function buildWorld({ lite = false, images = {} } = {}) {
   /* One lane and no overtaking: everyone in it keeps the same pace and only drifts a little (SWAY metres) towards
    * the one in front and back again. Start them more than 2 x SWAY and a lorry's length apart and they never touch. */
   const SWAY = 16, whereabouts = (v, t) => v.to - (t * v.pace + v.offset + SWAY * Math.sin(t * v.drift)) % (v.to - v.from);
+  const PASS = (q, d) => q > 3600 && q < 3800 ? d - 3.3 * smooth(3672, 3701, q) * (1 - smooth(3724, 3754, q)) : d; // round the box truck at the low bridge
 
   /* ================= NEW DELHI, dawn ================= */
   zone(-140, 560, function* (z) {
@@ -388,8 +396,8 @@ export function buildWorld({ lite = false, images = {} } = {}) {
     z.on(3690, 0, 0, b => P.lowBridge(b)); yield;
     const cl = P.signTexture(640, 420, '#f3b81e', [{ t: 'LOW BRIDGE', size: 88, y: 116, color: '#17191c' }, { t: '12′ 4″', size: 176, y: 272, color: '#17191c', weight: 900 }], { edge: '#17191c' });
     z.sign(cl, 4.4, 2.9, 3664, 10, 1.9); z.sign(cl, 3.2, 2.1, 3680.2, 0, 4.42, { posts: false });
-    // a box truck that can't fit has pulled over on the far side, hazard lights on, clear of the traffic
-    z.on(3712, -5.5, Math.PI, b => P.boxTruck(b)); [-1.05, 1.05].forEach(k => z.light(at(3706.6, -5.5 + k, 1), 0xff9a2e, 4)); yield;
+    // a box truck that can't fit waits before it, hazard lights on; the traffic goes round it (PASS, below)
+    z.on(3712, -2.5, Math.PI, b => P.boxTruck(b)); [-1.05, 1.05].forEach(k => z.light(at(3706.6, -2.5 + k, 1), 0xff9a2e, 4)); yield;
     const tr = [0, 1, 2, 3].map(i => { const b = new Batch(); b.add(roundBox(2.6, 2.8, 13, .2), [0x2f5d7c, 0xa9713f, 0x5f666b, 0x8f3b32][i], xf(0, 1.9, 0)); b.box(2.2, .5, 12, 0x1c1f22, 0, .2, 0); const m = b.mesh(matte); z.mesh(m); return m; });
     const bh = heading(3690), bp = at(3690); z.tick(t => tr.forEach((m, i) => { const u = ((t * 9) % 190) - 95 - i * 13.8; m.visible = Math.abs(u) < 30; m.position.set(bp.x + Math.cos(bh) * u, 6.28, bp.z - Math.sin(bh) * u); m.rotation.y = bh + Math.PI / 2; }));
     [3683, 3697].forEach(s => z.light(at(s, 0, 3.8), 0xffd08a, 6, 9));
@@ -439,9 +447,8 @@ export function buildWorld({ lite = false, images = {} } = {}) {
   convoy(800, 1568, 2.2, 12, [[b => P.plainCar(b, 0xf4f1ea), 0], [b => P.bus(b, 0x2f6d9d), 130], [P.autoRickshaw, 240], [b => P.plainCar(b, 0x8a9197), 350], [b => P.plainCar(b, 0xf3b81e), 520], [P.indianTruck, 640]]);
   convoy(3140, 4180, -2.2, 12, [[b => P.plainCar(b, 0x2f5d8a), 0], [b => P.bus(b, 0xf3b81e, 8), 260], [b => P.plainCar(b, 0xe9e4d8), 520], [b => P.plainCar(b, 0x4f7a5a), 800]]);
   const euB = new Batch(); P.euTruck(euB); const lorry = euB.mesh(matte); lorry.visible = false; root.add(lorry);
-  const lorryAt = s => Math.max(905, s + 27 + 130 * smooth(1150, 1360, s));
+  const aside = s => -2.15 - 3.45 * smooth(1150, 1190, s);
 
-  const tmp = new THREE.Vector3();
   let signList = null;
   const setSigns = list => { signList = list; speedSigns.forEach((q, i) => { const ok = list[i % list.length]; const t = ok ? q.known : q.blank; q.m.material.map = t; q.m.material.emissiveMap = t; q.m.material.emissiveIntensity = ok ? .22 : .05; }); };
   let current = null; // the stretch being built
@@ -471,12 +478,13 @@ export function buildWorld({ lite = false, images = {} } = {}) {
       traffic.forEach(v => {
         const q = whereabouts(v, t);
         v.m.visible = Math.abs(q - s) < 300; if (!v.m.visible) return;
-        at(q, v.d, 0, tmp); v.m.position.copy(tmp); v.m.rotation.y = heading(q) + Math.PI;
+        at(q, PASS(q, v.d), 0, v.m.position); v.m.rotation.y = heading(q) + Math.PI - Math.atan((PASS(q + 1, v.d) - PASS(q - 1, v.d)) / 2);
         const e = Math.min(q - v.from, v.to - q); v.m.scale.setScalar(clamp(e / 14)); // slips away at the ends of its stretch
         if (v.m.userData.lamps) v.m.userData.lamps.forEach((l, i) => { l.material.opacity = n * (i < 2 ? .9 : .7); });
       });
-      // the lorry in front waits for the car, leads it past the speed signs, then pulls away down the expressway
-      lorry.visible = carS > 700 && carS < 1390; if (lorry.visible) { const ls = lorryAt(carS); at(ls, -2.15, 0, lorry.position); lorry.rotation.y = heading(ls); lorry.scale.setScalar(smooth(700, 760, carS) * (1 - smooth(1360, 1390, carS))); }
+      // the lorry in front waits for the car, leads it past the speed signs, then pulls over to let it by
+      lorry.visible = carS > 700 && carS < 1290;
+      if (lorry.visible) { const ls = clamp(carS + 27, 905, 1196); at(ls, aside(ls), 0, lorry.position); lorry.rotation.y = heading(ls) - Math.atan((aside(ls + 1) - aside(ls - 1)) / 2); lorry.scale.setScalar(smooth(700, 760, carS)); }
     },
   };
 }

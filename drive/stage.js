@@ -1,7 +1,7 @@
 /* Light, sky, camera and movement. createDrive() returns an object the page talks to:
  * tell it how far along the road the reader is and it drives the car there. */
 import * as THREE from './vendor/three.module.min.js';
-import { BOX, lerp, clamp, smooth, canvasTexture, glowTexture } from './kit.js';
+import { BOX, sight, lerp, clamp, smooth, canvasTexture, glowTexture } from './kit.js';
 import { S, at, heading, bend, lane, altitude, roadX, roadZ } from './route.js';
 import { buildCar } from './car.js';
 import { buildPlane, cloudGeometry } from './props.js';
@@ -71,7 +71,7 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
         gl_FragColor=vec4(c,1.); #include <colorspace_fragment>
       }`.replace('; #include', ';\n#include').replace('fragment>\n', 'fragment>\n'),
   }));
-  sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
+  sky.renderOrder = 10; sky.frustumCulled = false; scene.add(sky); // after everything solid, so that only the sky you can see is painted
 
   const sun = new THREE.DirectionalLight(0xffffff, 3), hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 1);
   sun.castShadow = true; sun.shadow.mapSize.setScalar(lite ? 1024 : 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .06; sun.shadow.radius = 3;
@@ -149,9 +149,9 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
   function firstDraw(things, shadows) { // into one pixel, which the next real frame paints over
     const undo = [], set = (o, key, v) => { undo.push([o, key, o[key]]); o[key] = v; };
     things.forEach(o => { o.layers.enable(READY); set(o, 'frustumCulled', false); for (let q = o; q; q = q.parent) set(q, 'visible', true); });
-    renderer.shadowMap.autoUpdate = shadows; renderer.setScissor(0, 0, 1, 1); renderer.setScissorTest(true);
+    renderer.shadowMap.autoUpdate = shadows; renderer.setScissor(0, 0, 1, 1); renderer.setScissorTest(true); sight.whole = true;
     renderer.render(scene, scout);
-    renderer.setScissorTest(false); renderer.shadowMap.autoUpdate = true;
+    renderer.setScissorTest(false); renderer.shadowMap.autoUpdate = true; sight.whole = false;
     undo.reverse().forEach(([o, key, v]) => { o[key] = v; }); things.forEach(o => o.layers.disable(READY));
   }
   const WAIT = 1, gl = renderer.getContext(); // WAIT: nothing to do for now, the browser or the graphics card is busy
@@ -166,7 +166,7 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
     for (const o of things) {
       if (!fresh(o.geometry) && o.isSprite) continue;
       if (o.castShadow && fresh(`${!!o.isInstancedMesh} ${made(o).map(m => m.side + ' ' + !!m.map)}`)) { firstDraw([o], true); yield; continue; }
-      some.push(o); Object.values(o.geometry.attributes).forEach(q => { bytes += q.array.byteLength; }); made(o).forEach(m => { if (m.map && fresh(m.map)) bytes += m.map.image.width * m.map.image.height * 4; });
+      some.push(o); Object.values(o.geometry.attributes).forEach(q => { if (fresh(q)) bytes += q.array.byteLength; }); made(o).forEach(m => { if (m.map && fresh(m.map)) bytes += m.map.image.width * m.map.image.height * 4; });
       if (bytes > 3e6) { firstDraw(some, false); some = []; bytes = 0; yield; yield* caughtUp(); }
     }
     firstDraw(some, false); yield* caughtUp(); sapling.removeFromParent();

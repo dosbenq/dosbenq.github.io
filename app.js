@@ -39,7 +39,7 @@ const wide = () => W >= 1000;
 function measure() {
   W = document.documentElement.clientWidth; H = window.innerHeight;
   const top0 = window.scrollY, xs = [], ys = [], sx = [], sy = [], ly = [];
-  end = document.documentElement.scrollHeight - H;
+  end = document.documentElement.scrollHeight - H; bar.road = bar.car.parentElement.clientWidth;
   const add = (x, s, a, b) => { // keep the points in order, whatever the layout does
     if (xs.length && x <= xs[xs.length - 1] + 1) x = xs[xs.length - 1] + 1;
     xs.push(x); ys.push(s); sx.push(a); sy.push(b);
@@ -142,32 +142,33 @@ async function start() {
 
 /* ================= THE BARS ================= */
 
-const bar = { hud: $('#hud'), arrow: $('#hud-arrow'), dist: $('#hud-dist'), name: $('#hud-maneuver'), date: $('#odo'), line: $('#hud-line'), done: $('#trip-done'), car: $('#trip-car'), links: $$('#trip a') };
+const bar = { arrow: $('#hud-arrow'), dist: $('#hud-dist'), name: $('#hud-maneuver'), date: $('#odo'), line: $('#hud-line'), done: $('#trip-done'), car: $('#trip-car'), links: $$('#trip a'), road: 0, cur: -1 };
 const marks = bar.links.map(a => byId[a.dataset.at]);
 bar.links.forEach((a, i) => { a.parentElement.style.left = i / (marks.length - 1) * 100 + '%'; });
-const put = (el, key, v) => { if (el[key] !== v) el[key] = v; };
+/* The page is only touched where something changes, and things only move by transform, so the browser never has to lay it out again. */
+const shown = new Map(), changed = (el, v) => shown.get(el) !== v && !!shown.set(el, v);
+const say = (el, v) => { if (changed(el, v)) el.textContent = v; }, move = (el, v) => { if (changed(el, v)) el.style.transform = v; };
 const thousands = n => String(n).replace(/\B(?=(\d{3})+$)/g, ','); // toLocaleString holds up the first frame that uses it
 
 function hud(s) {
-  /* the next turn */
-  const next = stops.find(q => q.from > s + 1), here = [...stops].reverse().find(q => q.from <= s + 1) || stops[0];
+  let i = stops.length - 1; while (i && stops[i].from > s + 1) i--;
+  const here = stops[i], next = stops[i + 1]; // the chapter this is, and the next turn
   if (next) {
-    let d = next.from - s, text = d >= 1000 ? `In ${(d / 1000).toFixed(1)} km` : d > 12 ? `In ${Math.round(d / 10) * 10} m` : 'Now';
-    if (s > 2005 && s < 3000) text = `${thousands(Math.round(14000 * (3000 - s) / 99500) * 100)} km to go`; // the flight counts real kilometres
-    put(bar.dist, 'textContent', text); put(bar.name, 'textContent', next.name);
-  } else { put(bar.dist, 'textContent', 'You have arrived'); put(bar.name, 'textContent', 'Your team'); }
-  const turn = !next ? 0 : next.id === 'recalculating' ? 90 : next.id === 'flight' ? 0 : next.side === 'left' ? -38 : 38;
-  bar.arrow.style.transform = `rotate(${turn}deg)`;
+    const d = next.from - s; let to = d >= 1000 ? `In ${(d / 1000).toFixed(1)} km` : d > 12 ? `In ${Math.round(d / 10) * 10} m` : 'Now';
+    if (s > 2005 && s < 3000) to = `${thousands(Math.round(14000 * (3000 - s) / 99500) * 100)} km to go`; // the flight counts real kilometres
+    say(bar.dist, to); say(bar.name, next.name);
+  } else { say(bar.dist, 'You have arrived'); say(bar.name, 'Your team'); }
+  move(bar.arrow, `rotate(${!next || next.id === 'flight' ? 0 : next.id === 'recalculating' ? 90 : next.side === 'left' ? -38 : 38}deg)`);
 
   /* the date, between one chapter and the next */
-  const i = stops.indexOf(here), nx = stops[Math.min(i + 1, stops.length - 1)], k = nx === here ? 1 : clamp((s - here.from) / (nx.from - here.from));
-  const yr = lerp(here.year, nx.year, k), y0 = Math.floor(yr); put(bar.date, 'textContent', `${MONTHS[Math.min(11, Math.floor((yr - y0) * 12))]} ${y0}`);
+  const yr = next ? lerp(here.year, next.year, clamp((s - here.from) / (next.from - here.from))) : here.year, y0 = Math.floor(yr);
+  say(bar.date, `${MONTHS[Math.min(11, Math.floor((yr - y0) * 12))]} ${y0}`);
 
   /* the trip */
   let p = 1; for (let j = 0; j < marks.length - 1; j++) if (s < marks[j + 1].from) { p = (j + clamp((s - marks[j].from) / (marks[j + 1].from - marks[j].from))) / (marks.length - 1); break; }
-  bar.done.style.transform = `scaleX(${p.toFixed(4)})`; bar.car.style.left = (p * 100).toFixed(2) + '%'; bar.line.style.transform = `scaleX(${p.toFixed(4)})`;
+  const far = `scaleX(${p.toFixed(4)})`; move(bar.done, far); move(bar.line, far); move(bar.car, `translateX(${(p * bar.road).toFixed(2)}px)`);
   const cur = Math.min(marks.length - 1, Math.floor(p * (marks.length - 1) + .001));
-  bar.links.forEach((a, j) => { if (j === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  if (cur !== bar.cur) { bar.links[bar.cur]?.removeAttribute('aria-current'); bar.links[cur].setAttribute('aria-current', 'true'); bar.cur = cur; }
 }
 
 /* ================= GETTING AROUND ================= */
