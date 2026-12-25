@@ -78,8 +78,9 @@ function tick(now) {
     const w = 7.5, x = at - target, k = Math.exp(-w * dt), q = (vel + w * x) * dt;
     at = target + (x + q) * k; vel = (vel - w * q) * k;
   }
-  /* keep it smooth: give up sharpness first, then shadows. Done before drawing, because a new size wipes the canvas. */
-  if (quiet < 2.5 && raw < 200) slowFrames = clamp(slowFrames + (raw > 23 ? 1 : -1.5), 0, 60);
+  /* keep it smooth: give up sharpness first, then shadows. Not while the road
+     is still being got ready, which is slow only once. Done before drawing, because a new size wipes the canvas. */
+  if (quiet < 2.5 && raw < 200 && !drive.prepare(0)) slowFrames = clamp(slowFrames + (raw > 23 ? 1 : -1.5), 0, 60);
   if (slowFrames >= 45) { slowFrames = 0; if (ratio > .8) { ratio = Math.max(.75, ratio * .8); size(); } else drive.renderer.shadowMap.enabled = false; }
 
   const phone = W < 700;
