@@ -1,12 +1,12 @@
 /* Light, sky, camera and movement. createDrive() returns an object the page talks to:
  * tell it how far along the road the reader is and it drives the car there. */
 import * as THREE from './vendor/three.module.min.js';
-import { lerp, clamp, smooth, canvasTexture, glowTexture } from './kit.js';
+import { BOX, sight, lerp, clamp, smooth, canvasTexture, glowTexture } from './kit.js';
 import { S, at, heading, bend, lane, altitude, roadX, roadZ } from './route.js';
 import { buildCar } from './car.js';
 import { buildPlane, cloudGeometry } from './props.js';
 import { buildWorld } from './world.js';
-import { CAM, keyAt, PHONE_REACH } from './camera.js';
+import { keyAt, viewAt, aimAt, PHONE_REACH } from './camera.js';
 
 /* ---------- the day, from dawn in Delhi to the next sunrise ----------
  * top, middle and horizon of the sky; fog; sunlight colour and strength; light from the sky
@@ -28,6 +28,9 @@ const DAY = [
   { s: 4800, top: 0x4793c4, mid: 0xfad49a, low: 0xffecb9, fog: 0xf6dcae, sun: 0xffcf8e, si: 3.2, sky: 0xdfeaf2, gnd: 0xb89f66, hi: 1.25, n: 0, az: 3, el: 12, disc: 1 },
 ];
 
+/* A surface that faces away from the sun gets none of its light, so there is no need to look up its shadow. */
+THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace('( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap', '( directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > 0.0 ) ? getShadow( directionalShadowMap');
+
 export async function createDrive(canvas, { base = './', reduced = false, lite = false, start = 70 } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !!window.__keep, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true;
@@ -41,6 +44,7 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
   const wait = (p, ms) => Promise.race([Promise.allSettled(p), new Promise(r => setTimeout(r, ms, []))]);
   const pics = [image(base + 'assets/projects/gapfinder.jpg'), image(base + 'assets/projects/pointsmax.jpg')];
   await wait([face('Sign Devanagari', 'sign-devanagari.woff2'), face('Sign Kannada', 'sign-kannada.woff2'), document.fonts.load('800 40px Overpass'), document.fonts.load('600 40px Overpass'), document.fonts.load('900 40px Overpass'), ...pics], 3500);
+  const pause = () => new Promise(r => setTimeout(r)); // lets the page move between the larger pieces of work
   const got = await Promise.race([Promise.all(pics), new Promise(r => setTimeout(r, 50, [null, null]))]);
 
   const scene = new THREE.Scene();
@@ -50,7 +54,7 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
   /* reflections for the paintwork: a plain sky above, warm ground below */
   const pm = new THREE.PMREMGenerator(renderer), envScene = new THREE.Scene();
   envScene.add(new THREE.Mesh(new THREE.SphereGeometry(40, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){vec3 d=normalize(p);float h=d.y;vec3 c=h>0.?mix(vec3(1.35,1.28,1.15),vec3(.3,.48,.78),pow(h,.45)):mix(vec3(.52,.47,.4),vec3(.2,.19,.18),pow(-h,.4));c+=vec3(1.8)*smoothstep(.93,.99,dot(d,normalize(vec3(.5,.6,.6))));gl_FragColor=vec4(c,1.);}' })));
-  const env = pm.fromScene(envScene, .015).texture; pm.dispose();
+  const env = pm.fromScene(envScene, .015).texture; pm.dispose(); await pause();
 
   /* sky dome */
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1000, 40, 24), new THREE.ShaderMaterial({
@@ -71,7 +75,7 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
         gl_FragColor=vec4(c,1.); #include <colorspace_fragment>
       }`.replace('; #include', ';\n#include').replace('fragment>\n', 'fragment>\n'),
   }));
-  sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
+  sky.renderOrder = 10; sky.frustumCulled = false; scene.add(sky); // after everything solid, so that only the sky you can see is painted
 
   const sun = new THREE.DirectionalLight(0xffffff, 3), hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 1);
   sun.castShadow = true; sun.shadow.mapSize.setScalar(lite ? 1024 : 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .06; sun.shadow.radius = 3;
@@ -84,12 +88,13 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
   [[-62, 92, 1.5], [-34, 150, 1], [-12, 118, .8], [17, 165, 1.25], [41, 100, 1.05], [70, 140, 1.4], [105, 110, 1.2], [150, 130, 1.3], [-105, 120, 1.2], [-150, 150, 1.1]].forEach(([deg, y, k], i) => {
     const m = new THREE.Mesh(cloudGeometry(i), puffMat), pre = new THREE.Mesh(m.geometry, puffPre), q = deg * Math.PI / 180; m.renderOrder = -4; pre.renderOrder = -5; m.add(pre); m.position.set(Math.sin(q) * 720, y, Math.cos(q) * 720); m.scale.set(6.4 * k, 4 * k, 6.4 * k); m.lookAt(0, y, 0); puffs.add(m);
   });
-  const world = buildWorld({ lite, images: { gapfinder: got[0], pointsmax: got[1] } });
-  world.buildNear(start); scene.add(world.root);
-  const car = buildCar({ env }); scene.add(car.group);
+  await pause(); const world = buildWorld({ lite, images: { gapfinder: got[0], pointsmax: got[1] } });
+  const sapling = new THREE.InstancedMesh(BOX, world.leaf, 1); scene.add(sapling); // only for getting the road ready, below
+  scene.add(world.root); await pause();
+  const car = buildCar({ env }); scene.add(car.group); await pause();
   const planeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .08, envMap: env, envMapIntensity: .55 });
   const nameTex = canvasTexture(1024, 128, g => { g.fillStyle = '#23272c'; g.font = '800 84px Overpass, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('THE LONG WAY ROUND', 512, 70); });
-  const plane = buildPlane(planeMat, null, nameTex); scene.add(plane.group);
+  const plane = buildPlane(planeMat, null, nameTex); scene.add(plane.group); await pause();
   const navL = [[14.9, 0xff2a18], [-14.9, 0x33ff88], [0, 0xffffff]].map(([x, c]) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); m.position.set(x, x ? 5.95 : 11, x ? .6 : -15.4); m.scale.setScalar(2.4); plane.group.add(m); return m; });
 
   let W = 1, H = 1, ratio = 1, shift = { x: 0, y: 0, zoom: 1 }, shiftNow = { x: 0, y: 0, zoom: 1 };
@@ -98,13 +103,13 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
     camera.aspect = w / h; world.glowMat.uniforms.px.value = h * dpr * .62;
   }
 
-  const c1 = new THREE.Color(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), sunDir = new THREE.Vector3();
+  const view = {}, c1 = new THREE.Color(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), sunDir = new THREE.Vector3();
   const mix = (o, k, a, b, t) => o.set(a[k]).lerp(c1.set(b[k]), t);
-  const state = { s: 70, v: 0, spin: 0, steer: 0, roll: 0, pitch: 0, brake: 0, reverse: 0, camH: null, t: 0, lookK: 0 };
+  const state = { s: start, v: 0, spin: 0, steer: 0, roll: 0, pitch: 0, brake: 0, reverse: 0, t: 0, lookK: 0 };
 
   function place(s, dt, t) {
     /* where the car is: on its side of the road, up the ramp, or inside the plane */
-    const inPlane = s > S.load - .01 && s < S.unload + .01, l = lane(s), hd = heading(s);
+    const l = lane(s), hd = heading(s);
     const rampUp = smooth(S.load - 14.2, S.load - 8.4, s), rampDown = 1 - smooth(S.unload + 7.4, S.unload + 13.6, s);
     const alt = altitude(s), floor = plane.floor * (s < 2400 ? rampUp : rampDown);
     const p = at(s, l, alt + floor, v1);
@@ -113,7 +118,7 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
     const rampSlope = s < 2400 ? (smooth(S.load - 14.2, S.load - 8.4, s + 1) - smooth(S.load - 14.2, S.load - 8.4, s - 1)) * plane.floor / 2 : -(smooth(S.unload + 7.4, S.unload + 13.6, s + 1) - smooth(S.unload + 7.4, S.unload + 13.6, s - 1)) * plane.floor / 2;
     const laneTurn = Math.atan((lane(s + 1) - lane(s - 1)) / 2);
     car.group.rotation.set(-Math.atan(slope + rampSlope), hd - laneTurn, 0, 'YXZ');
-    car.group.visible = !(s > S.load + 40 && s < S.unload - 30);
+    car.body.visible = !(s > S.load + 40 && s < S.unload - 30);
     car.setPlate(s > 2400);
 
     /* the plane waits, carries the car across, then stays where it landed */
@@ -133,7 +138,55 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
       plane.disc.opacity = power * .16;
       const n = world.night.value; navL.forEach((m, i) => { m.material.opacity = (i === 2 ? (Math.sin(t * 5) > .6 ? 1 : .1) : .9) * clamp(.25 + n); });
     }
-    return { p, hd, inPlane };
+    return { p, hd };
+  }
+
+  /* ---------- getting the road ready ----------
+   * The first time the graphics card meets a shader, a picture or a shape it stops to take it in, and the
+   * reader feels that as a hitch in the scrolling. So the whole road is built, its shaders are compiled and
+   * everything on it is drawn once out of sight, a small piece at a time, before the car gets there. */
+  const READY = 1, scout = new THREE.PerspectiveCamera(); scout.layers.set(READY);
+  [sun, hemi, car.beam].forEach(l => l.layers.enable(READY)); // the same lights, or the shaders would be different ones
+  /* All shadows share one material, and three.js looks again at which shader that needs only when it passes from
+   * planted things to built ones. With a sapling in front of each new kind of thing, every one of those gets its turn. */
+  sapling.layers.set(READY); sapling.castShadow = true; sapling.frustumCulled = false; sapling.setColorAt(0, new THREE.Color());
+  function firstDraw(things, shadows) { // into one pixel, which the next real frame paints over
+    const undo = [], set = (o, key, v) => { undo.push([o, key, o[key]]); o[key] = v; };
+    things.forEach(o => { o.layers.enable(READY); set(o, 'frustumCulled', false); for (let q = o; q; q = q.parent) set(q, 'visible', true); });
+    renderer.shadowMap.autoUpdate = shadows; renderer.setScissor(0, 0, 1, 1); renderer.setScissorTest(true); sight.whole = true;
+    renderer.render(scene, scout);
+    renderer.setScissorTest(false); renderer.shadowMap.autoUpdate = true; sight.whole = false;
+    undo.reverse().forEach(([o, key, v]) => { o[key] = v; }); things.forEach(o => o.layers.disable(READY));
+  }
+  const WAIT = 1, gl = renderer.getContext(); // WAIT: nothing to do for now, the browser or the graphics card is busy
+  function* caughtUp() { const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); while (!gl.isContextLost() && gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED) yield WAIT; gl.deleteSync(f); }
+  function* readying() {
+    while (world.buildSome(state.s)) yield;
+    const things = [], seen = new Set(), fresh = q => !seen.has(q) && !!seen.add(q), made = o => [o.material].flat(), shape = o => `${!!o.isInstancedMesh} ${made(o).map(m => m.side + ' ' + !!m.map)}`, spare = new THREE.WebGLRenderTarget(1, 1);
+    scene.traverse(o => { if ((o.isMesh || o.isPoints || o.isSprite) && o !== sapling) things.push(o); });
+    for (const o of things) if (fresh(o.material)) { renderer.compile(o, camera, scene); yield; } // the browser compiles these side by side, off the page's own thread
+    /* three.js only asks for the shaders that draw shadows when the first shadow falls, and then waits for them. Asking now, in the same terms, avoids that wait. */
+    for (const o of things) if (o.castShadow && fresh('shadow ' + shape(o))) {
+      const { material } = o, { fog } = scene; o.material = made(o).map(m => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: m.map || null, side: [THREE.BackSide, THREE.FrontSide, THREE.DoubleSide][m.side] }));
+      scene.fog = null; renderer.setRenderTarget(spare); renderer.compile(o, camera, scene); renderer.setRenderTarget(null); scene.fog = fog; o.material = material; yield;
+    }
+    while (!renderer.info.programs.every(p => p.isReady())) yield WAIT;
+    yield* caughtUp(); // or the first question to the card has to wait for everything asked before
+    let some = [], bytes = 0, looks = 0; // looks: a new material on a new kind of shape, which the card needs a moment for
+    for (const o of things) {
+      if (!fresh(o.geometry) && o.isSprite) continue;
+      const kind = `${!!o.isInstancedMesh} ${Object.keys(o.geometry.attributes)}`;
+      if (o.castShadow && fresh(shape(o))) { made(o).forEach(m => fresh(m.uuid + kind)); firstDraw([o], true); yield; yield* caughtUp(); continue; }
+      some.push(o); made(o).forEach(m => { if (fresh(m.uuid + kind)) looks++; }); Object.values(o.geometry.attributes).forEach(q => { if (fresh(q)) bytes += q.array.byteLength; }); made(o).forEach(m => { if (m.map && fresh(m.map)) bytes += m.map.image.width * m.map.image.height * 4; });
+      if (bytes > 3e6 || looks >= (gentle ? 1 : 8)) { firstDraw(some, false); some = []; bytes = looks = 0; yield; yield* caughtUp(); }
+    }
+    firstDraw(some, false); yield* caughtUp(); sapling.removeFromParent();
+  }
+  let work = readying(), gentle = false;
+  function prepare(ms, s = state.s, moving = true) { // s: where the car will be, to begin with what is around it. Smaller pieces while the page is moving
+    state.s = s; gentle = moving;
+    for (const until = performance.now() + ms; work && performance.now() < until;) { const { value, done } = work.next(); if (done) work = null; if (value === WAIT) break; }
+    return !!work;
   }
 
   /** Draw one frame: s is the car's place on the road, dt the time since the last frame. */
@@ -141,8 +194,9 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
     const v = dt > 0 ? (s - state.s) / dt : 0, acc = dt > 0 ? (v - state.v) / dt : 0; state.s = s; state.t = t;
     const ease = (cur, to, rate) => cur + (to - cur) * (1 - Math.exp(-rate * dt));
     state.v = ease(state.v, v, 14);
+    if (work) prepare(4);
     world.buildNear(s);
-    const { p, hd, inPlane } = place(s, dt, t);
+    const { p, hd } = place(s, dt, t);
 
     /* the car leans, squats, dives and steers like a car */
     const ground = 1 - smooth(S.load - 4, S.load + 2, s) * (1 - smooth(S.unload - 2, S.unload + 4, s));
@@ -179,15 +233,14 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
     car.paint.envMapIntensity = lerp(.75, .22, n); planeMat.envMapIntensity = lerp(.55, .2, n); car.contact.visible = ground > .5;
 
     /* camera: a smoothed heading, so corners swing the view gently */
-    const [ca, cb, cq] = keyAt(CAM, s), pick = key => lerp(ca[key], cb[key], cq);
-    const aim = heading(s + 16) * .45 + heading(s - 6) * .55;
-    state.camH = aim;
+    viewAt(s, view);
+    const aim = aimAt(s);
     Object.keys(shiftNow).forEach(key => { shiftNow[key] = dt > 0 ? ease(shiftNow[key], shift[key], 3.2) : shift[key]; });
     const tall = clamp((1.15 - W / H) / .65); // 0 on wide windows, 1 on phones, which turn to face India Gate
-    const breathe = reduced ? 0 : 1, ca2 = (180 - lerp(pick('az'), 183, tall * smooth(95, 135, s) * (1 - smooth(215, 285, s)))) * Math.PI / 180 + aim + breathe * Math.sin(t * .17) * .02, cel = pick('el') * Math.PI / 180 + breathe * Math.sin(t * .23) * .006;
-    const r = pick('r') * lerp(1, PHONE_REACH + .5 * smooth(1800, 1900, s) * (1 - smooth(3060, 3160, s)), tall) * shiftNow.zoom; // room for the wings
-    const cx = Math.sin(ca2 + Math.PI), cz = Math.cos(ca2 + Math.PI), look = v2.copy(car.group.position).addScaledVector(v1.set(Math.sin(aim), 0, Math.cos(aim)), pick('ahead') * lerp(1, .42, tall));
-    if (inPlane) look.y += 2.2; look.y += pick('up');
+    const breathe = reduced ? 0 : 1, ca2 = (180 - lerp(view.az, 183, tall * smooth(95, 135, s) * (1 - smooth(215, 285, s)))) * Math.PI / 180 + aim + breathe * Math.sin(t * .17) * .02, cel = view.el * Math.PI / 180 + breathe * Math.sin(t * .23) * .006;
+    const r = view.r * lerp(1, PHONE_REACH + .5 * smooth(1800, 1900, s) * (1 - smooth(3060, 3160, s)), tall) * shiftNow.zoom; // room for the wings
+    const cx = Math.sin(ca2 + Math.PI), cz = Math.cos(ca2 + Math.PI), look = v2.copy(car.group.position).addScaledVector(v1.set(Math.sin(aim), 0, Math.cos(aim)), view.ahead * lerp(1, .42, tall));
+    look.y += view.up + 2.2 * smooth(S.load - 50, S.load + 10, s) * (1 - smooth(S.unload - 10, S.unload + 50, s)); // a little higher for the plane
     camera.position.set(p.x + cx * Math.cos(cel) * r, Math.max(1.2, car.group.position.y + 1 + Math.sin(cel) * r), p.z + cz * Math.cos(cel) * r);
     camera.position.x = car.group.position.x + cx * Math.cos(cel) * r; camera.position.z = car.group.position.z + cz * Math.cos(cel) * r;
     camera.lookAt(look);
@@ -211,8 +264,8 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
     setShift(x, y = 0, zoom = 1) { shift = { x, y, zoom }; },
     snap() { shiftNow = { ...shift }; },
     setSigns: l => world.setSigns(l),
-    /** Build one more stretch of road ahead of time; false when there is nothing left to build. */
-    prepare: () => world.buildNext(state.s),
+    /** Get more of the road ready, for about this many milliseconds. False once all of it is. */
+    prepare,
     dispose() { renderer.dispose(); },
   };
 }

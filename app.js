@@ -33,13 +33,25 @@ function curve(xs, ys) {
   };
 }
 
+/** The same curve with its sudden changes of pace rounded off over about r pixels each way (three passes of a running
+ *  mean), so that the car speeds up and slows down gradually between the cards. Beside a card it is where it was. */
+function eased(f, end, r) {
+  const step = 4, n = Math.ceil(end / step) + 1, k = Math.max(1, Math.round(r / step / 3)); let a = Float64Array.from({ length: n }, (_, i) => f(i * step));
+  for (let pass = 0; pass < 3; pass++) {
+    const b = a, at = i => i < 0 ? 2 * b[0] - b[Math.min(n - 1, -i)] : i >= n ? 2 * b[n - 1] - b[Math.max(0, 2 * n - 2 - i)] : b[i]; // both ends stay put
+    let sum = 0; for (let i = -k; i <= k; i++) sum += at(i);
+    a = new Float64Array(n); for (let i = 0; i < n; i++) { a[i] = sum / (2 * k + 1); sum += at(i + k + 1) - at(i - k); }
+  }
+  return y => { const q = clamp(y / step, 0, n - 1.001), i = Math.floor(q); return a[i] + (a[i + 1] - a[i]) * (q - i); };
+}
+
 let road = () => 70, side = () => 0, lift = () => 0, W = 0, H = 0, end = 1;
 const wide = () => W >= 1000;
 
 function measure() {
   W = document.documentElement.clientWidth; H = window.innerHeight;
   const top0 = window.scrollY, xs = [], ys = [], sx = [], sy = [], ly = [];
-  end = document.documentElement.scrollHeight - H;
+  end = document.documentElement.scrollHeight - H; bar.road = bar.car.parentElement.clientWidth;
   const add = (x, s, a, b) => { // keep the points in order, whatever the layout does
     if (xs.length && x <= xs[xs.length - 1] + 1) x = xs[xs.length - 1] + 1;
     xs.push(x); ys.push(s); sx.push(a); sy.push(b);
@@ -51,7 +63,7 @@ function measure() {
     if (i === stops.length - 1) { add(s.top - H * .5, s.from, shiftOf(s), .12); add(end, s.to, shiftOf(s), wide() ? .12 : .16); return; }
     add(s.top - H * .72, s.from, shiftOf(s), 0); add(s.bottom - H * .3, s.to, shiftOf(s), 0);
   });
-  road = curve(xs, ys); side = curve(xs, sx); lift = curve(xs, sy);
+  road = eased(curve(xs, ys), end, H * .6); side = curve(xs, sx); lift = curve(xs, sy);
 }
 
 /* ================= THE LOOP ================= */
@@ -73,19 +85,19 @@ function tick(now) {
   /* the car keeps rolling a little when the page rests, and never quite stops dead */
   if (!calm) creep = quiet > .35 ? creep + (7 - creep) * (1 - Math.exp(-dt / 7)) : creep * Math.exp(-dt / .5);
   const target = goal + creep;
-  if (calm) { if (Math.abs(target - at) > 1 && !cutting) cut(() => { at = road(window.scrollY); }); }
-  else if (Math.abs(target - at) > 1100 && !cutting) cut(() => { at = road(window.scrollY); });
-  else if (!cutting) { // a critically damped spring: quick to follow, no overshoot
+  if (!cutting && Math.abs(target - at) > (calm ? 1 : 1100)) { cut(() => { at = road(window.scrollY); }); return; } // this has drawn the new view already
+  if (!calm && !cutting) { // a critically damped spring: quick to follow, no overshoot
     const w = 7.5, x = at - target, k = Math.exp(-w * dt), q = (vel + w * x) * dt;
     at = target + (x + q) * k; vel = (vel - w * q) * k;
   }
+  /* keep it smooth: give up sharpness first, then shadows. Not while the road
+     is still being got ready, which is slow only once. Done before drawing, because a new size wipes the canvas. */
+  if (quiet < 2.5 && raw < 200 && !drive.prepare(0)) slowFrames = clamp(slowFrames + (raw > 23 ? 1 : -1.5), 0, 60);
+  if (slowFrames >= 45) { slowFrames = 0; if (ratio > .8) { ratio = Math.max(.75, ratio * .8); size(); } else drive.renderer.shadowMap.enabled = false; }
+
   const phone = W < 700;
   drive.setShift(side(y), lift(y), phone ? .94 : 1);
   drive.frame(at, dt, clock);
-
-  /* keep it smooth: give up sharpness first, then shadows */
-  if (quiet < 2.5 && raw < 200) slowFrames = clamp(slowFrames + (raw > 23 ? 1 : -1.5), 0, 60);
-  if (slowFrames >= 45) { slowFrames = 0; if (ratio > .8) { ratio = Math.max(.75, ratio * .8); size(); } else drive.renderer.shadowMap.enabled = false; }
 }
 
 /** Jump along the road: the old view dissolves into the new one. */
@@ -93,7 +105,8 @@ const ghost = $('#drive-ghost');
 function cut(change) {
   cutting = true;
   drive.frame(at, .001, clock); // drawn now, so that it can be copied before the browser clears it
-  ghost.width = canvas.width; ghost.height = canvas.height; ghost.getContext('2d').drawImage(canvas, 0, 0);
+  if (ghost.width !== canvas.width || ghost.height !== canvas.height) { ghost.width = canvas.width; ghost.height = canvas.height; }
+  ghost.getContext('2d').drawImage(canvas, 0, 0);
   ghost.classList.add('is-on');
   change(); vel = creep = 0;
   drive.setShift(side(window.scrollY), lift(window.scrollY), W < 700 ? .94 : 1); drive.snap(); drive.frame(at, .001, clock);
@@ -129,40 +142,46 @@ async function start() {
     ratio = Math.min(devicePixelRatio || 1, phone ? 1.6 : 2);
     const d = await createDrive(canvas, { base: './', reduced: calm, lite: phone, start: road(window.scrollY) });
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); drive = null; scene.classList.remove('is-live'); stillsOn = true; });
+    /* Behind the picture, get the whole road ready, so that nothing is left to prepare while someone is scrolling.
+       The picture shows the same view, so there is time while nobody has scrolled. A slow machine sets off after
+       four seconds, or two once the page has moved, and gets the rest ready in small pieces on the way. */
+    for (const t0 = performance.now(); d.prepare(12, road(window.scrollY), window.scrollY >= 40) && performance.now() - t0 < (window.scrollY < 40 ? 4000 : 2000);) await new Promise(r => setTimeout(r));
+    if (d.renderer.getContext().isContextLost()) throw new Error('the graphics card gave up');
     drive = d; window.__drive = d; size(); measure(); at = road(window.scrollY);
     drive.setShift(side(window.scrollY), lift(window.scrollY), W < 700 ? .94 : 1); drive.snap(); drive.frame(at, 0, clock); showSigns();
     scene.classList.add('is-live');
-    const ahead = () => { if (drive && drive.prepare()) setTimeout(ahead, 120); }; setTimeout(ahead, 700); // the rest of the road, a stretch at a time
   } catch (e) { stillsOn = true; still(road(window.scrollY)); }
 }
 
 /* ================= THE BARS ================= */
 
-const bar = { hud: $('#hud'), arrow: $('#hud-arrow'), dist: $('#hud-dist'), name: $('#hud-maneuver'), date: $('#odo'), line: $('#hud-line'), done: $('#trip-done'), car: $('#trip-car'), links: $$('#trip a') };
+const bar = { arrow: $('#hud-arrow'), dist: $('#hud-dist'), name: $('#hud-maneuver'), date: $('#odo'), line: $('#hud-line'), done: $('#trip-done'), car: $('#trip-car'), links: $$('#trip a'), road: 0, cur: -1 };
 const marks = bar.links.map(a => byId[a.dataset.at]);
 bar.links.forEach((a, i) => { a.parentElement.style.left = i / (marks.length - 1) * 100 + '%'; });
-const put = (el, key, v) => { if (el[key] !== v) el[key] = v; };
+/* The page is only touched where something changes, and things only move by transform, so the browser never has to lay it out again. */
+const shown = new Map(), changed = (el, v) => shown.get(el) !== v && !!shown.set(el, v);
+const say = (el, v) => { if (changed(el, v)) el.textContent = v; }, move = (el, v) => { if (changed(el, v)) el.style.transform = v; };
+const thousands = n => String(n).replace(/\B(?=(\d{3})+$)/g, ','); // toLocaleString holds up the first frame that uses it
 
 function hud(s) {
-  /* the next turn */
-  const next = stops.find(q => q.from > s + 1), here = [...stops].reverse().find(q => q.from <= s + 1) || stops[0];
+  let i = stops.length - 1; while (i && stops[i].from > s + 1) i--;
+  const here = stops[i], next = stops[i + 1]; // the chapter this is, and the next turn
   if (next) {
-    let d = next.from - s, text = d >= 1000 ? `In ${(d / 1000).toFixed(1)} km` : d > 12 ? `In ${Math.round(d / 10) * 10} m` : 'Now';
-    if (s > 2005 && s < 3000) text = `${(Math.round(14000 * (3000 - s) / 99500) * 100).toLocaleString('en-US')} km to go`; // the flight counts real kilometres
-    put(bar.dist, 'textContent', text); put(bar.name, 'textContent', next.name);
-  } else { put(bar.dist, 'textContent', 'You have arrived'); put(bar.name, 'textContent', 'Your team'); }
-  const turn = !next ? 0 : next.id === 'recalculating' ? 90 : next.id === 'flight' ? 0 : next.side === 'left' ? -38 : 38;
-  bar.arrow.style.transform = `rotate(${turn}deg)`;
+    const d = next.from - s; let to = d >= 1000 ? `In ${(d / 1000).toFixed(1)} km` : d > 12 ? `In ${Math.round(d / 10) * 10} m` : 'Now';
+    if (s > 2005 && s < 3000) to = `${thousands(Math.round(14000 * (3000 - s) / 99500) * 100)} km to go`; // the flight counts real kilometres
+    say(bar.dist, to); say(bar.name, next.name);
+  } else { say(bar.dist, 'You have arrived'); say(bar.name, 'Your team'); }
+  move(bar.arrow, `rotate(${!next || next.id === 'flight' ? 0 : next.id === 'recalculating' ? 90 : next.side === 'left' ? -38 : 38}deg)`);
 
   /* the date, between one chapter and the next */
-  const i = stops.indexOf(here), nx = stops[Math.min(i + 1, stops.length - 1)], k = nx === here ? 1 : clamp((s - here.from) / (nx.from - here.from));
-  const yr = lerp(here.year, nx.year, k), y0 = Math.floor(yr); put(bar.date, 'textContent', `${MONTHS[Math.min(11, Math.floor((yr - y0) * 12))]} ${y0}`);
+  const yr = next ? lerp(here.year, next.year, clamp((s - here.from) / (next.from - here.from))) : here.year, y0 = Math.floor(yr);
+  say(bar.date, `${MONTHS[Math.min(11, Math.floor((yr - y0) * 12))]} ${y0}`);
 
   /* the trip */
   let p = 1; for (let j = 0; j < marks.length - 1; j++) if (s < marks[j + 1].from) { p = (j + clamp((s - marks[j].from) / (marks[j + 1].from - marks[j].from))) / (marks.length - 1); break; }
-  bar.done.style.transform = `scaleX(${p.toFixed(4)})`; bar.car.style.left = (p * 100).toFixed(2) + '%'; bar.line.style.transform = `scaleX(${p.toFixed(4)})`;
+  const far = `scaleX(${p.toFixed(4)})`; move(bar.done, far); move(bar.line, far); move(bar.car, `translateX(${(p * bar.road).toFixed(2)}px)`);
   const cur = Math.min(marks.length - 1, Math.floor(p * (marks.length - 1) + .001));
-  bar.links.forEach((a, j) => { if (j === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  if (cur !== bar.cur) { bar.links[bar.cur]?.removeAttribute('aria-current'); bar.links[cur].setAttribute('aria-current', 'true'); bar.cur = cur; }
 }
 
 /* ================= GETTING AROUND ================= */
