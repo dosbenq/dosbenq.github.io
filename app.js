@@ -33,6 +33,18 @@ function curve(xs, ys) {
   };
 }
 
+/** The same curve with its sudden changes of pace rounded off over about r pixels each way (three passes of a running
+ *  mean), so that the car speeds up and slows down gradually between the cards. Beside a card it is where it was. */
+function eased(f, end, r) {
+  const step = 4, n = Math.ceil(end / step) + 1, k = Math.max(1, Math.round(r / step / 3)); let a = Float64Array.from({ length: n }, (_, i) => f(i * step));
+  for (let pass = 0; pass < 3; pass++) {
+    const b = a, at = i => i < 0 ? 2 * b[0] - b[Math.min(n - 1, -i)] : i >= n ? 2 * b[n - 1] - b[Math.max(0, 2 * n - 2 - i)] : b[i]; // both ends stay put
+    let sum = 0; for (let i = -k; i <= k; i++) sum += at(i);
+    a = new Float64Array(n); for (let i = 0; i < n; i++) { a[i] = sum / (2 * k + 1); sum += at(i + k + 1) - at(i - k); }
+  }
+  return y => { const q = clamp(y / step, 0, n - 1.001), i = Math.floor(q); return a[i] + (a[i + 1] - a[i]) * (q - i); };
+}
+
 let road = () => 70, side = () => 0, lift = () => 0, W = 0, H = 0, end = 1;
 const wide = () => W >= 1000;
 
@@ -51,7 +63,7 @@ function measure() {
     if (i === stops.length - 1) { add(s.top - H * .5, s.from, shiftOf(s), .12); add(end, s.to, shiftOf(s), wide() ? .12 : .16); return; }
     add(s.top - H * .72, s.from, shiftOf(s), 0); add(s.bottom - H * .3, s.to, shiftOf(s), 0);
   });
-  road = curve(xs, ys); side = curve(xs, sx); lift = curve(xs, sy);
+  road = eased(curve(xs, ys), end, H * .6); side = curve(xs, sx); lift = curve(xs, sy);
 }
 
 /* ================= THE LOOP ================= */
@@ -133,7 +145,7 @@ async function start() {
     /* Behind the picture, get the whole road ready, so that nothing is left to prepare while someone is scrolling.
        The picture shows the same view, so there is time while nobody has scrolled. A slow machine sets off after
        four seconds, or two once the page has moved, and gets the rest ready in small pieces on the way. */
-    for (const t0 = performance.now(); d.prepare(12) && performance.now() - t0 < (window.scrollY < 40 ? 4000 : 2000);) await new Promise(r => setTimeout(r));
+    for (const t0 = performance.now(); d.prepare(12, road(window.scrollY)) && performance.now() - t0 < (window.scrollY < 40 ? 4000 : 2000);) await new Promise(r => setTimeout(r));
     if (d.renderer.getContext().isContextLost()) throw new Error('the graphics card gave up');
     drive = d; window.__drive = d; size(); measure(); at = road(window.scrollY);
     drive.setShift(side(window.scrollY), lift(window.scrollY), W < 700 ? .94 : 1); drive.snap(); drive.frame(at, 0, clock); showSigns();

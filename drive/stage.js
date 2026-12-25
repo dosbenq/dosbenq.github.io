@@ -6,7 +6,7 @@ import { S, at, heading, bend, lane, altitude, roadX, roadZ } from './route.js';
 import { buildCar } from './car.js';
 import { buildPlane, cloudGeometry } from './props.js';
 import { buildWorld } from './world.js';
-import { CAM, keyAt, PHONE_REACH } from './camera.js';
+import { keyAt, viewAt, aimAt, PHONE_REACH } from './camera.js';
 
 /* ---------- the day, from dawn in Delhi to the next sunrise ----------
  * top, middle and horizon of the sky; fog; sunlight colour and strength; light from the sky
@@ -102,13 +102,13 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
     camera.aspect = w / h; world.glowMat.uniforms.px.value = h * dpr * .62;
   }
 
-  const c1 = new THREE.Color(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), sunDir = new THREE.Vector3();
+  const view = {}, c1 = new THREE.Color(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), sunDir = new THREE.Vector3();
   const mix = (o, k, a, b, t) => o.set(a[k]).lerp(c1.set(b[k]), t);
-  const state = { s: start, v: 0, spin: 0, steer: 0, roll: 0, pitch: 0, brake: 0, reverse: 0, camH: null, t: 0, lookK: 0 };
+  const state = { s: start, v: 0, spin: 0, steer: 0, roll: 0, pitch: 0, brake: 0, reverse: 0, t: 0, lookK: 0 };
 
   function place(s, dt, t) {
     /* where the car is: on its side of the road, up the ramp, or inside the plane */
-    const inPlane = s > S.load - .01 && s < S.unload + .01, l = lane(s), hd = heading(s);
+    const l = lane(s), hd = heading(s);
     const rampUp = smooth(S.load - 14.2, S.load - 8.4, s), rampDown = 1 - smooth(S.unload + 7.4, S.unload + 13.6, s);
     const alt = altitude(s), floor = plane.floor * (s < 2400 ? rampUp : rampDown);
     const p = at(s, l, alt + floor, v1);
@@ -137,7 +137,7 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
       plane.disc.opacity = power * .16;
       const n = world.night.value; navL.forEach((m, i) => { m.material.opacity = (i === 2 ? (Math.sin(t * 5) > .6 ? 1 : .1) : .9) * clamp(.25 + n); });
     }
-    return { p, hd, inPlane };
+    return { p, hd };
   }
 
   /* ---------- getting the road ready ----------
@@ -175,7 +175,8 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
     firstDraw(some, false); yield* caughtUp(); sapling.removeFromParent();
   }
   let work = readying();
-  function prepare(ms) {
+  function prepare(ms, s = state.s) { // s: where the car will be, to begin with what is around it
+    state.s = s;
     for (const until = performance.now() + ms; work && performance.now() < until;) { const { value, done } = work.next(); if (done) work = null; if (value === WAIT) break; }
     return !!work;
   }
@@ -187,7 +188,7 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
     state.v = ease(state.v, v, 14);
     if (work) prepare(4);
     world.buildNear(s);
-    const { p, hd, inPlane } = place(s, dt, t);
+    const { p, hd } = place(s, dt, t);
 
     /* the car leans, squats, dives and steers like a car */
     const ground = 1 - smooth(S.load - 4, S.load + 2, s) * (1 - smooth(S.unload - 2, S.unload + 4, s));
@@ -224,15 +225,14 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
     car.paint.envMapIntensity = lerp(.75, .22, n); planeMat.envMapIntensity = lerp(.55, .2, n); car.contact.visible = ground > .5;
 
     /* camera: a smoothed heading, so corners swing the view gently */
-    const [ca, cb, cq] = keyAt(CAM, s), pick = key => lerp(ca[key], cb[key], cq);
-    const aim = heading(s + 16) * .45 + heading(s - 6) * .55;
-    state.camH = aim;
+    viewAt(s, view);
+    const aim = aimAt(s);
     Object.keys(shiftNow).forEach(key => { shiftNow[key] = dt > 0 ? ease(shiftNow[key], shift[key], 3.2) : shift[key]; });
     const tall = clamp((1.15 - W / H) / .65); // 0 on wide windows, 1 on phones, which turn to face India Gate
-    const breathe = reduced ? 0 : 1, ca2 = (180 - lerp(pick('az'), 183, tall * smooth(95, 135, s) * (1 - smooth(215, 285, s)))) * Math.PI / 180 + aim + breathe * Math.sin(t * .17) * .02, cel = pick('el') * Math.PI / 180 + breathe * Math.sin(t * .23) * .006;
-    const r = pick('r') * lerp(1, PHONE_REACH + .5 * smooth(1800, 1900, s) * (1 - smooth(3060, 3160, s)), tall) * shiftNow.zoom; // room for the wings
-    const cx = Math.sin(ca2 + Math.PI), cz = Math.cos(ca2 + Math.PI), look = v2.copy(car.group.position).addScaledVector(v1.set(Math.sin(aim), 0, Math.cos(aim)), pick('ahead') * lerp(1, .42, tall));
-    if (inPlane) look.y += 2.2; look.y += pick('up');
+    const breathe = reduced ? 0 : 1, ca2 = (180 - lerp(view.az, 183, tall * smooth(95, 135, s) * (1 - smooth(215, 285, s)))) * Math.PI / 180 + aim + breathe * Math.sin(t * .17) * .02, cel = view.el * Math.PI / 180 + breathe * Math.sin(t * .23) * .006;
+    const r = view.r * lerp(1, PHONE_REACH + .5 * smooth(1800, 1900, s) * (1 - smooth(3060, 3160, s)), tall) * shiftNow.zoom; // room for the wings
+    const cx = Math.sin(ca2 + Math.PI), cz = Math.cos(ca2 + Math.PI), look = v2.copy(car.group.position).addScaledVector(v1.set(Math.sin(aim), 0, Math.cos(aim)), view.ahead * lerp(1, .42, tall));
+    look.y += view.up + 2.2 * smooth(S.load - 50, S.load + 10, s) * (1 - smooth(S.unload - 10, S.unload + 50, s)); // a little higher for the plane
     camera.position.set(p.x + cx * Math.cos(cel) * r, Math.max(1.2, car.group.position.y + 1 + Math.sin(cel) * r), p.z + cz * Math.cos(cel) * r);
     camera.position.x = car.group.position.x + cx * Math.cos(cel) * r; camera.position.z = car.group.position.z + cz * Math.cos(cel) * r;
     camera.lookAt(look);

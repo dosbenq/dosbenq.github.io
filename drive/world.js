@@ -447,7 +447,7 @@ export function buildWorld({ lite = false, images = {} } = {}) {
   convoy(800, 1568, 2.2, 12, [[b => P.plainCar(b, 0xf4f1ea), 0], [b => P.bus(b, 0x2f6d9d), 130], [P.autoRickshaw, 240], [b => P.plainCar(b, 0x8a9197), 350], [b => P.plainCar(b, 0xf3b81e), 520], [P.indianTruck, 640]]);
   convoy(3140, 4180, -2.2, 12, [[b => P.plainCar(b, 0x2f5d8a), 0], [b => P.bus(b, 0xf3b81e, 8), 260], [b => P.plainCar(b, 0xe9e4d8), 520], [b => P.plainCar(b, 0x4f7a5a), 800]]);
   const euB = new Batch(); P.euTruck(euB); const lorry = euB.mesh(matte); lorry.visible = false; root.add(lorry);
-  const aside = s => -2.15 - 3.45 * smooth(1150, 1190, s);
+  const aside = s => -2.15 - 6.85 * smooth(1140, 1190, s); // far enough for the camera to see the car over it
 
   let signList = null;
   const setSigns = list => { signList = list; speedSigns.forEach((q, i) => { const ok = list[i % list.length]; const t = ok ? q.known : q.blank; q.m.material.map = t; q.m.material.emissiveMap = t; q.m.material.emissiveIntensity = ok ? .22 : .05; }); };
