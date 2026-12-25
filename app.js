@@ -73,19 +73,18 @@ function tick(now) {
   /* the car keeps rolling a little when the page rests, and never quite stops dead */
   if (!calm) creep = quiet > .35 ? creep + (7 - creep) * (1 - Math.exp(-dt / 7)) : creep * Math.exp(-dt / .5);
   const target = goal + creep;
-  if (calm) { if (Math.abs(target - at) > 1 && !cutting) cut(() => { at = road(window.scrollY); }); }
-  else if (Math.abs(target - at) > 1100 && !cutting) cut(() => { at = road(window.scrollY); });
-  else if (!cutting) { // a critically damped spring: quick to follow, no overshoot
+  if (!cutting && Math.abs(target - at) > (calm ? 1 : 1100)) { cut(() => { at = road(window.scrollY); }); return; } // this has drawn the new view already
+  if (!calm && !cutting) { // a critically damped spring: quick to follow, no overshoot
     const w = 7.5, x = at - target, k = Math.exp(-w * dt), q = (vel + w * x) * dt;
     at = target + (x + q) * k; vel = (vel - w * q) * k;
   }
+  /* keep it smooth: give up sharpness first, then shadows. Done before drawing, because a new size wipes the canvas. */
+  if (quiet < 2.5 && raw < 200) slowFrames = clamp(slowFrames + (raw > 23 ? 1 : -1.5), 0, 60);
+  if (slowFrames >= 45) { slowFrames = 0; if (ratio > .8) { ratio = Math.max(.75, ratio * .8); size(); } else drive.renderer.shadowMap.enabled = false; }
+
   const phone = W < 700;
   drive.setShift(side(y), lift(y), phone ? .94 : 1);
   drive.frame(at, dt, clock);
-
-  /* keep it smooth: give up sharpness first, then shadows */
-  if (quiet < 2.5 && raw < 200) slowFrames = clamp(slowFrames + (raw > 23 ? 1 : -1.5), 0, 60);
-  if (slowFrames >= 45) { slowFrames = 0; if (ratio > .8) { ratio = Math.max(.75, ratio * .8); size(); } else drive.renderer.shadowMap.enabled = false; }
 }
 
 /** Jump along the road: the old view dissolves into the new one. */
@@ -93,7 +92,8 @@ const ghost = $('#drive-ghost');
 function cut(change) {
   cutting = true;
   drive.frame(at, .001, clock); // drawn now, so that it can be copied before the browser clears it
-  ghost.width = canvas.width; ghost.height = canvas.height; ghost.getContext('2d').drawImage(canvas, 0, 0);
+  if (ghost.width !== canvas.width || ghost.height !== canvas.height) { ghost.width = canvas.width; ghost.height = canvas.height; }
+  ghost.getContext('2d').drawImage(canvas, 0, 0);
   ghost.classList.add('is-on');
   change(); vel = creep = 0;
   drive.setShift(side(window.scrollY), lift(window.scrollY), W < 700 ? .94 : 1); drive.snap(); drive.frame(at, .001, clock);
@@ -129,10 +129,14 @@ async function start() {
     ratio = Math.min(devicePixelRatio || 1, phone ? 1.6 : 2);
     const d = await createDrive(canvas, { base: './', reduced: calm, lite: phone, start: road(window.scrollY) });
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); drive = null; scene.classList.remove('is-live'); stillsOn = true; });
+    /* Behind the picture, get the whole road ready, so that nothing is left to prepare while someone is scrolling.
+       The picture shows the same view, so there is time while nobody has scrolled. A slow machine sets off after
+       four seconds, or two once the page has moved, and gets the rest ready in small pieces on the way. */
+    for (const t0 = performance.now(); d.prepare(12) && performance.now() - t0 < (window.scrollY < 40 ? 4000 : 2000);) await new Promise(r => setTimeout(r));
+    if (d.renderer.getContext().isContextLost()) throw new Error('the graphics card gave up');
     drive = d; window.__drive = d; size(); measure(); at = road(window.scrollY);
     drive.setShift(side(window.scrollY), lift(window.scrollY), W < 700 ? .94 : 1); drive.snap(); drive.frame(at, 0, clock); showSigns();
     scene.classList.add('is-live');
-    const ahead = () => { if (drive && drive.prepare()) setTimeout(ahead, 120); }; setTimeout(ahead, 700); // the rest of the road, a stretch at a time
   } catch (e) { stillsOn = true; still(road(window.scrollY)); }
 }
 
@@ -142,13 +146,14 @@ const bar = { hud: $('#hud'), arrow: $('#hud-arrow'), dist: $('#hud-dist'), name
 const marks = bar.links.map(a => byId[a.dataset.at]);
 bar.links.forEach((a, i) => { a.parentElement.style.left = i / (marks.length - 1) * 100 + '%'; });
 const put = (el, key, v) => { if (el[key] !== v) el[key] = v; };
+const thousands = n => String(n).replace(/\B(?=(\d{3})+$)/g, ','); // toLocaleString holds up the first frame that uses it
 
 function hud(s) {
   /* the next turn */
   const next = stops.find(q => q.from > s + 1), here = [...stops].reverse().find(q => q.from <= s + 1) || stops[0];
   if (next) {
     let d = next.from - s, text = d >= 1000 ? `In ${(d / 1000).toFixed(1)} km` : d > 12 ? `In ${Math.round(d / 10) * 10} m` : 'Now';
-    if (s > 2005 && s < 3000) text = `${(Math.round(14000 * (3000 - s) / 99500) * 100).toLocaleString('en-US')} km to go`; // the flight counts real kilometres
+    if (s > 2005 && s < 3000) text = `${thousands(Math.round(14000 * (3000 - s) / 99500) * 100)} km to go`; // the flight counts real kilometres
     put(bar.dist, 'textContent', text); put(bar.name, 'textContent', next.name);
   } else { put(bar.dist, 'textContent', 'You have arrived'); put(bar.name, 'textContent', 'Your team'); }
   const turn = !next ? 0 : next.id === 'recalculating' ? 90 : next.id === 'flight' ? 0 : next.side === 'left' ? -38 : 38;

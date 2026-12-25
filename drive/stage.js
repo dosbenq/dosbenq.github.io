@@ -1,7 +1,7 @@
 /* Light, sky, camera and movement. createDrive() returns an object the page talks to:
  * tell it how far along the road the reader is and it drives the car there. */
 import * as THREE from './vendor/three.module.min.js';
-import { lerp, clamp, smooth, canvasTexture, glowTexture } from './kit.js';
+import { BOX, lerp, clamp, smooth, canvasTexture, glowTexture } from './kit.js';
 import { S, at, heading, bend, lane, altitude, roadX, roadZ } from './route.js';
 import { buildCar } from './car.js';
 import { buildPlane, cloudGeometry } from './props.js';
@@ -85,6 +85,7 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
     const m = new THREE.Mesh(cloudGeometry(i), puffMat), pre = new THREE.Mesh(m.geometry, puffPre), q = deg * Math.PI / 180; m.renderOrder = -4; pre.renderOrder = -5; m.add(pre); m.position.set(Math.sin(q) * 720, y, Math.cos(q) * 720); m.scale.set(6.4 * k, 4 * k, 6.4 * k); m.lookAt(0, y, 0); puffs.add(m);
   });
   const world = buildWorld({ lite, images: { gapfinder: got[0], pointsmax: got[1] } });
+  const sapling = new THREE.InstancedMesh(BOX, world.leaf, 1); scene.add(sapling); // only for getting the road ready, below
   world.buildNear(start); scene.add(world.root);
   const car = buildCar({ env }); scene.add(car.group);
   const planeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .08, envMap: env, envMapIntensity: .55 });
@@ -100,7 +101,7 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
 
   const c1 = new THREE.Color(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), sunDir = new THREE.Vector3();
   const mix = (o, k, a, b, t) => o.set(a[k]).lerp(c1.set(b[k]), t);
-  const state = { s: 70, v: 0, spin: 0, steer: 0, roll: 0, pitch: 0, brake: 0, reverse: 0, camH: null, t: 0, lookK: 0 };
+  const state = { s: start, v: 0, spin: 0, steer: 0, roll: 0, pitch: 0, brake: 0, reverse: 0, camH: null, t: 0, lookK: 0 };
 
   function place(s, dt, t) {
     /* where the car is: on its side of the road, up the ramp, or inside the plane */
@@ -113,7 +114,7 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
     const rampSlope = s < 2400 ? (smooth(S.load - 14.2, S.load - 8.4, s + 1) - smooth(S.load - 14.2, S.load - 8.4, s - 1)) * plane.floor / 2 : -(smooth(S.unload + 7.4, S.unload + 13.6, s + 1) - smooth(S.unload + 7.4, S.unload + 13.6, s - 1)) * plane.floor / 2;
     const laneTurn = Math.atan((lane(s + 1) - lane(s - 1)) / 2);
     car.group.rotation.set(-Math.atan(slope + rampSlope), hd - laneTurn, 0, 'YXZ');
-    car.group.visible = !(s > S.load + 40 && s < S.unload - 30);
+    car.body.visible = !(s > S.load + 40 && s < S.unload - 30);
     car.setPlate(s > 2400);
 
     /* the plane waits, carries the car across, then stays where it landed */
@@ -136,11 +137,52 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
     return { p, hd, inPlane };
   }
 
+  /* ---------- getting the road ready ----------
+   * The first time the graphics card meets a shader, a picture or a shape it stops to take it in, and the
+   * reader feels that as a hitch in the scrolling. So the whole road is built, its shaders are compiled and
+   * everything on it is drawn once out of sight, a small piece at a time, before the car gets there. */
+  const READY = 1, scout = new THREE.PerspectiveCamera(); scout.layers.set(READY);
+  [sun, hemi, car.beam].forEach(l => l.layers.enable(READY)); // the same lights, or the shaders would be different ones
+  /* All shadows share one material, and three.js looks again at which shader that needs only when it passes from
+   * planted things to built ones. With a sapling in front of each new kind of thing, every one of those gets its turn. */
+  sapling.layers.set(READY); sapling.castShadow = true; sapling.frustumCulled = false; sapling.setColorAt(0, new THREE.Color());
+  function firstDraw(things, shadows) { // into one pixel, which the next real frame paints over
+    const undo = [], set = (o, key, v) => { undo.push([o, key, o[key]]); o[key] = v; };
+    things.forEach(o => { o.layers.enable(READY); set(o, 'frustumCulled', false); for (let q = o; q; q = q.parent) set(q, 'visible', true); });
+    renderer.shadowMap.autoUpdate = shadows; renderer.setScissor(0, 0, 1, 1); renderer.setScissorTest(true);
+    renderer.render(scene, scout);
+    renderer.setScissorTest(false); renderer.shadowMap.autoUpdate = true;
+    undo.reverse().forEach(([o, key, v]) => { o[key] = v; }); things.forEach(o => o.layers.disable(READY));
+  }
+  const WAIT = 1, gl = renderer.getContext(); // WAIT: nothing to do for now, the browser or the graphics card is busy
+  function* caughtUp() { const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); while (!gl.isContextLost() && gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED) yield WAIT; gl.deleteSync(f); }
+  function* readying() {
+    while (world.buildSome(state.s)) yield;
+    const things = [], seen = new Set(), fresh = q => !seen.has(q) && !!seen.add(q), made = o => [o.material].flat();
+    scene.traverse(o => { if ((o.isMesh || o.isPoints || o.isSprite) && o !== sapling) things.push(o); });
+    for (const o of things) if (fresh(o.material)) { renderer.compile(o, camera, scene); yield; } // the browser compiles these side by side, off the page's own thread
+    while (!renderer.info.programs.every(p => p.isReady())) yield WAIT;
+    let some = [], bytes = 0;
+    for (const o of things) {
+      if (!fresh(o.geometry) && o.isSprite) continue;
+      if (o.castShadow && fresh(`${!!o.isInstancedMesh} ${made(o).map(m => m.side + ' ' + !!m.map)}`)) { firstDraw([o], true); yield; continue; }
+      some.push(o); Object.values(o.geometry.attributes).forEach(q => { bytes += q.array.byteLength; }); made(o).forEach(m => { if (m.map && fresh(m.map)) bytes += m.map.image.width * m.map.image.height * 4; });
+      if (bytes > 3e6) { firstDraw(some, false); some = []; bytes = 0; yield; yield* caughtUp(); }
+    }
+    firstDraw(some, false); yield* caughtUp(); sapling.removeFromParent();
+  }
+  let work = readying();
+  function prepare(ms) {
+    for (const until = performance.now() + ms; work && performance.now() < until;) { const { value, done } = work.next(); if (done) work = null; if (value === WAIT) break; }
+    return !!work;
+  }
+
   /** Draw one frame: s is the car's place on the road, dt the time since the last frame. */
   function frame(s, dt, t) {
     const v = dt > 0 ? (s - state.s) / dt : 0, acc = dt > 0 ? (v - state.v) / dt : 0; state.s = s; state.t = t;
     const ease = (cur, to, rate) => cur + (to - cur) * (1 - Math.exp(-rate * dt));
     state.v = ease(state.v, v, 14);
+    if (work) prepare(4);
     world.buildNear(s);
     const { p, hd, inPlane } = place(s, dt, t);
 
@@ -211,8 +253,8 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
     setShift(x, y = 0, zoom = 1) { shift = { x, y, zoom }; },
     snap() { shiftNow = { ...shift }; },
     setSigns: l => world.setSigns(l),
-    /** Build one more stretch of road ahead of time; false when there is nothing left to build. */
-    prepare: () => world.buildNext(state.s),
+    /** Get more of the road ready, for about this many milliseconds. False once all of it is. */
+    prepare,
     dispose() { renderer.dispose(); },
   };
 }
