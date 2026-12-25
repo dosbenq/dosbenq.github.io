@@ -28,6 +28,9 @@ const DAY = [
   { s: 4800, top: 0x4793c4, mid: 0xfad49a, low: 0xffecb9, fog: 0xf6dcae, sun: 0xffcf8e, si: 3.2, sky: 0xdfeaf2, gnd: 0xb89f66, hi: 1.25, n: 0, az: 3, el: 12, disc: 1 },
 ];
 
+/* A surface that faces away from the sun gets none of its light, so there is no need to look up its shadow. */
+THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace('( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap', '( directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > 0.0 ) ? getShadow( directionalShadowMap');
+
 export async function createDrive(canvas, { base = './', reduced = false, lite = false, start = 70 } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !!window.__keep, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true;
