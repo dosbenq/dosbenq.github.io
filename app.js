@@ -145,7 +145,7 @@ async function start() {
     /* Behind the picture, get the whole road ready, so that nothing is left to prepare while someone is scrolling.
        The picture shows the same view, so there is time while nobody has scrolled. A slow machine sets off after
        four seconds, or two once the page has moved, and gets the rest ready in small pieces on the way. */
-    for (const t0 = performance.now(); d.prepare(12, road(window.scrollY)) && performance.now() - t0 < (window.scrollY < 40 ? 4000 : 2000);) await new Promise(r => setTimeout(r));
+    for (const t0 = performance.now(); d.prepare(12, road(window.scrollY), window.scrollY >= 40) && performance.now() - t0 < (window.scrollY < 40 ? 4000 : 2000);) await new Promise(r => setTimeout(r));
     if (d.renderer.getContext().isContextLost()) throw new Error('the graphics card gave up');
     drive = d; window.__drive = d; size(); measure(); at = road(window.scrollY);
     drive.setShift(side(window.scrollY), lift(window.scrollY), W < 700 ? .94 : 1); drive.snap(); drive.frame(at, 0, clock); showSigns();

@@ -44,6 +44,7 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
   const wait = (p, ms) => Promise.race([Promise.allSettled(p), new Promise(r => setTimeout(r, ms, []))]);
   const pics = [image(base + 'assets/projects/gapfinder.jpg'), image(base + 'assets/projects/pointsmax.jpg')];
   await wait([face('Sign Devanagari', 'sign-devanagari.woff2'), face('Sign Kannada', 'sign-kannada.woff2'), document.fonts.load('800 40px Overpass'), document.fonts.load('600 40px Overpass'), document.fonts.load('900 40px Overpass'), ...pics], 3500);
+  const pause = () => new Promise(r => setTimeout(r)); // lets the page move between the larger pieces of work
   const got = await Promise.race([Promise.all(pics), new Promise(r => setTimeout(r, 50, [null, null]))]);
 
   const scene = new THREE.Scene();
@@ -53,7 +54,7 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
   /* reflections for the paintwork: a plain sky above, warm ground below */
   const pm = new THREE.PMREMGenerator(renderer), envScene = new THREE.Scene();
   envScene.add(new THREE.Mesh(new THREE.SphereGeometry(40, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){vec3 d=normalize(p);float h=d.y;vec3 c=h>0.?mix(vec3(1.35,1.28,1.15),vec3(.3,.48,.78),pow(h,.45)):mix(vec3(.52,.47,.4),vec3(.2,.19,.18),pow(-h,.4));c+=vec3(1.8)*smoothstep(.93,.99,dot(d,normalize(vec3(.5,.6,.6))));gl_FragColor=vec4(c,1.);}' })));
-  const env = pm.fromScene(envScene, .015).texture; pm.dispose();
+  const env = pm.fromScene(envScene, .015).texture; pm.dispose(); await pause();
 
   /* sky dome */
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1000, 40, 24), new THREE.ShaderMaterial({
@@ -87,13 +88,13 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
   [[-62, 92, 1.5], [-34, 150, 1], [-12, 118, .8], [17, 165, 1.25], [41, 100, 1.05], [70, 140, 1.4], [105, 110, 1.2], [150, 130, 1.3], [-105, 120, 1.2], [-150, 150, 1.1]].forEach(([deg, y, k], i) => {
     const m = new THREE.Mesh(cloudGeometry(i), puffMat), pre = new THREE.Mesh(m.geometry, puffPre), q = deg * Math.PI / 180; m.renderOrder = -4; pre.renderOrder = -5; m.add(pre); m.position.set(Math.sin(q) * 720, y, Math.cos(q) * 720); m.scale.set(6.4 * k, 4 * k, 6.4 * k); m.lookAt(0, y, 0); puffs.add(m);
   });
-  const world = buildWorld({ lite, images: { gapfinder: got[0], pointsmax: got[1] } });
+  await pause(); const world = buildWorld({ lite, images: { gapfinder: got[0], pointsmax: got[1] } });
   const sapling = new THREE.InstancedMesh(BOX, world.leaf, 1); scene.add(sapling); // only for getting the road ready, below
-  world.buildNear(start); scene.add(world.root);
-  const car = buildCar({ env }); scene.add(car.group);
+  scene.add(world.root); await pause();
+  const car = buildCar({ env }); scene.add(car.group); await pause();
   const planeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .08, envMap: env, envMapIntensity: .55 });
   const nameTex = canvasTexture(1024, 128, g => { g.fillStyle = '#23272c'; g.font = '800 84px Overpass, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('THE LONG WAY ROUND', 512, 70); });
-  const plane = buildPlane(planeMat, null, nameTex); scene.add(plane.group);
+  const plane = buildPlane(planeMat, null, nameTex); scene.add(plane.group); await pause();
   const navL = [[14.9, 0xff2a18], [-14.9, 0x33ff88], [0, 0xffffff]].map(([x, c]) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); m.position.set(x, x ? 5.95 : 11, x ? .6 : -15.4); m.scale.setScalar(2.4); plane.group.add(m); return m; });
 
   let W = 1, H = 1, ratio = 1, shift = { x: 0, y: 0, zoom: 1 }, shiftNow = { x: 0, y: 0, zoom: 1 };
@@ -161,22 +162,29 @@ export async function createDrive(canvas, { base = './', reduced = false, lite =
   function* caughtUp() { const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); while (!gl.isContextLost() && gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED) yield WAIT; gl.deleteSync(f); }
   function* readying() {
     while (world.buildSome(state.s)) yield;
-    const things = [], seen = new Set(), fresh = q => !seen.has(q) && !!seen.add(q), made = o => [o.material].flat();
+    const things = [], seen = new Set(), fresh = q => !seen.has(q) && !!seen.add(q), made = o => [o.material].flat(), shape = o => `${!!o.isInstancedMesh} ${made(o).map(m => m.side + ' ' + !!m.map)}`, spare = new THREE.WebGLRenderTarget(1, 1);
     scene.traverse(o => { if ((o.isMesh || o.isPoints || o.isSprite) && o !== sapling) things.push(o); });
     for (const o of things) if (fresh(o.material)) { renderer.compile(o, camera, scene); yield; } // the browser compiles these side by side, off the page's own thread
+    /* three.js only asks for the shaders that draw shadows when the first shadow falls, and then waits for them. Asking now, in the same terms, avoids that wait. */
+    for (const o of things) if (o.castShadow && fresh('shadow ' + shape(o))) {
+      const { material } = o, { fog } = scene; o.material = made(o).map(m => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: m.map || null, side: [THREE.BackSide, THREE.FrontSide, THREE.DoubleSide][m.side] }));
+      scene.fog = null; renderer.setRenderTarget(spare); renderer.compile(o, camera, scene); renderer.setRenderTarget(null); scene.fog = fog; o.material = material; yield;
+    }
     while (!renderer.info.programs.every(p => p.isReady())) yield WAIT;
-    let some = [], bytes = 0;
+    yield* caughtUp(); // or the first question to the card has to wait for everything asked before
+    let some = [], bytes = 0, looks = 0; // looks: a new material on a new kind of shape, which the card needs a moment for
     for (const o of things) {
       if (!fresh(o.geometry) && o.isSprite) continue;
-      if (o.castShadow && fresh(`${!!o.isInstancedMesh} ${made(o).map(m => m.side + ' ' + !!m.map)}`)) { firstDraw([o], true); yield; continue; }
-      some.push(o); Object.values(o.geometry.attributes).forEach(q => { if (fresh(q)) bytes += q.array.byteLength; }); made(o).forEach(m => { if (m.map && fresh(m.map)) bytes += m.map.image.width * m.map.image.height * 4; });
-      if (bytes > 3e6) { firstDraw(some, false); some = []; bytes = 0; yield; yield* caughtUp(); }
+      const kind = `${!!o.isInstancedMesh} ${Object.keys(o.geometry.attributes)}`;
+      if (o.castShadow && fresh(shape(o))) { made(o).forEach(m => fresh(m.uuid + kind)); firstDraw([o], true); yield; yield* caughtUp(); continue; }
+      some.push(o); made(o).forEach(m => { if (fresh(m.uuid + kind)) looks++; }); Object.values(o.geometry.attributes).forEach(q => { if (fresh(q)) bytes += q.array.byteLength; }); made(o).forEach(m => { if (m.map && fresh(m.map)) bytes += m.map.image.width * m.map.image.height * 4; });
+      if (bytes > 3e6 || looks >= (gentle ? 1 : 8)) { firstDraw(some, false); some = []; bytes = looks = 0; yield; yield* caughtUp(); }
     }
     firstDraw(some, false); yield* caughtUp(); sapling.removeFromParent();
   }
-  let work = readying();
-  function prepare(ms, s = state.s) { // s: where the car will be, to begin with what is around it
-    state.s = s;
+  let work = readying(), gentle = false;
+  function prepare(ms, s = state.s, moving = true) { // s: where the car will be, to begin with what is around it. Smaller pieces while the page is moving
+    state.s = s; gentle = moving;
     for (const until = performance.now() + ms; work && performance.now() < until;) { const { value, done } = work.next(); if (done) work = null; if (value === WAIT) break; }
     return !!work;
   }
