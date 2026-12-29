@@ -26,10 +26,46 @@ export function xf(x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx,
   return new THREE.Matrix4().compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz, 'YXZ')), _s.set(sx, sy, sz));
 }
 
-/** Collects shapes into a single vertex-coloured geometry. One batch is one draw call. */
+/* ---------- drawing only what can be seen ----------
+ * A stretch of scenery is one long shape, so that it costs one call to the graphics card. Its triangles
+ * lie in the order of the road, in slices, and each time only the run of slices that the camera can see
+ * is drawn, or for the shadows, the run that the sunlight around the car falls on. */
+const SLICE = 20, PATCH = 50; // metres
+export const sight = { whole: false }; // true: draw everything, for getting the road ready
+const _f = new THREE.Frustum(), _f4 = new THREE.Matrix4();
+
+/** A geometry's triangles, given as a map from slice number to corner numbers, put in order. */
+export function sliced(g, slices) {
+  const pos = g.attributes.position.array, runs = [], idx = [];
+  [...slices.keys()].sort((x, y) => x - y).forEach(k => {
+    const patches = new Map(), list = slices.get(k); // where a slice has anything at all, as a few balls
+    for (let i = 0; i < list.length; i += 3) { const q = list[i] * 3, key = Math.floor(pos[q] / PATCH) * 4096 + Math.floor(pos[q + 2] / PATCH); if (!patches.has(key)) patches.set(key, new THREE.Box3()); const box = patches.get(key); for (let j = 0; j < 3; j++) box.expandByPoint(_v.fromArray(pos, list[i + j] * 3)); }
+    runs.push({ start: idx.length, end: idx.length + list.length, balls: [...patches.values()].map(box => { const ball = box.getBoundingSphere(new THREE.Sphere()); ball.radius += .05; return ball; }) });
+    for (const i of list) idx.push(i);
+  });
+  g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
+  g.computeBoundingSphere(); g.userData.runs = runs; return g;
+}
+function trim(g, camera) {
+  const runs = g.userData.runs; let a = 0, b = runs.length - 1;
+  if (!sight.whole) {
+    _f.setFromProjectionMatrix(_f4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    const seen = r => r.balls.some(ball => _f.intersectsSphere(ball));
+    while (a <= b && !seen(runs[a])) a++; while (b > a && !seen(runs[b])) b--;
+  }
+  if (a > b) g.setDrawRange(0, 0); else g.setDrawRange(runs[a].start, runs[b].end - runs[a].start);
+}
+/** Let a mesh with a sliced geometry, which stands still at the origin, draw only what is in view. */
+export function trimmed(m) {
+  m.onBeforeRender = (r, scene, camera, g) => trim(g, camera); m.onBeforeShadow = (r, o, camera, sun, g) => trim(g, sun); return m;
+}
+
+/** Collects shapes into a single vertex-coloured geometry. One batch is one draw call.
+ *  With along(x, z), the place on the road nearest to a point, it is sliced as above. */
 export class Batch {
-  constructor({ uv = false } = {}) {
+  constructor({ uv = false, along = null } = {}) {
     this.pos = []; this.nor = []; this.col = []; this.uvs = uv ? [] : null; this.idx = [];
+    this.along = along; this.slices = new Map();
     this.stack = [];
     this.base = new THREE.Matrix4();
   }
@@ -47,6 +83,7 @@ export class Batch {
     _m.copy(this.base);
     if (m) _m.multiply(m);
     _n.getNormalMatrix(_m);
+    if (this.along) { const k = Math.floor(this.along(_m.elements[12], _m.elements[14]) / SLICE); if (!this.slices.has(k)) this.slices.set(k, []); this.idx = this.slices.get(k); }
     const start = this.pos.length / 3;
     _c.set(color);
     const flip = _m.determinant() < 0;
@@ -95,6 +132,7 @@ export class Batch {
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
     if (this.uvs) g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uvs, 2));
+    if (this.along) return sliced(g, this.slices);
     g.setIndex(this.pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(this.idx, 1) : new THREE.Uint16BufferAttribute(this.idx, 1));
     g.computeBoundingSphere();
     return g;
@@ -102,7 +140,7 @@ export class Batch {
   mesh(mat, { cast = true, receive = true } = {}) {
     const m = new THREE.Mesh(this.geometry(), mat);
     m.castShadow = cast; m.receiveShadow = receive;
-    return m;
+    return this.along ? trimmed(m) : m;
   }
   get empty() { return !this.pos.length; }
 }

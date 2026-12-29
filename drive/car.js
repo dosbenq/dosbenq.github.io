@@ -225,11 +225,12 @@ export const CORAL = 0xe23a26;
 
 /**
  * Returns the car as a group with handles the drive uses:
- * wheels (spin and steer), lights (day and night), tilt (body roll and pitch).
+ * wheels (spin and steer), lights (day and night), tilt (body roll and pitch),
+ * body (everything you can see of it).
  */
 export function buildCar({ paint = CORAL, luggage = true, env = null } = {}) {
-  const car = new THREE.Group(), tilt = new THREE.Group();
-  car.add(tilt);
+  const car = new THREE.Group(), body = new THREE.Group(), tilt = new THREE.Group();
+  car.add(body); body.add(tilt);
   const paintMat = new THREE.MeshPhysicalMaterial({ color: paint, roughness: .42, metalness: .05, clearcoat: 1, clearcoatRoughness: .08, envMap: env, envMapIntensity: .75 });
   const trim = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: .6, envMap: env });
   const glass = new THREE.MeshPhysicalMaterial({ color: 0x18242e, roughness: .04, metalness: 0, transparent: true, opacity: .62, envMap: env, envMapIntensity: 1.5, clearcoat: 1 });
@@ -336,7 +337,7 @@ export function buildCar({ paint = CORAL, luggage = true, env = null } = {}) {
     if (s < 0) steer.rotation.y = Math.PI;
     const holder = new THREE.Group();
     holder.position.set(s * .755, WHEEL_R, z);
-    holder.add(steer); steer.add(spin); car.add(holder);
+    holder.add(steer); steer.add(spin); body.add(holder);
     return { holder, spin, side: s, front: z > 0 };
   });
 
@@ -362,14 +363,14 @@ export function buildCar({ paint = CORAL, luggage = true, env = null } = {}) {
   const rear = [-1, 1].map(s => sprite(s * .66, .72, REAR - .08, .9, 0xff3a22));
   const beam = new THREE.SpotLight(0xffe6b4, 0, 46, .42, .75, 1.1);
   beam.position.set(0, .9, FRONT); beam.target.position.set(0, .1, FRONT + 16);
-  car.add(beam, beam.target);
+  car.add(beam, beam.target); // never hide this: with one light fewer, every material needs a new shader and the page stalls
 
   /* a soft contact shadow so the car never looks like it floats */
   const contact = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 5.1), new THREE.MeshBasicMaterial({ map: glow, color: 0x000000, transparent: true, opacity: .55, depthWrite: false }));
   contact.rotation.x = -Math.PI / 2; contact.position.y = .03; contact.renderOrder = 1; car.add(contact);
 
   return {
-    group: car, tilt, wheels, paint: paintMat, wheelRadius: WHEEL_R, contact,
+    group: car, body, beam, tilt, wheels, paint: paintMat, wheelRadius: WHEEL_R, contact,
     setPlate(us) { const t = plates[us ? 1 : 0]; if (plateMat.map !== t) { plateMat.map = t; plateMat.needsUpdate = true; } },
     setLights(nightAmount, braking, reversing) {
       lamp.emissiveIntensity = lerp(.35, 5, nightAmount);

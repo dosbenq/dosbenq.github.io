@@ -46,6 +46,22 @@ export const CAM = [
   { s: 4800, az: 204, el: 7, r: 17, up: 3, ahead: 12 },
 ];
 
+/* Between two places the camera glides on at an even pace: a smooth curve through the values above that never
+ * swings past them (Fritsch and Carlson, 1980). */
+const VIEW = ['az', 'el', 'r', 'up', 'ahead'], GLIDE = VIEW.map(k => {
+  const d = CAM.slice(1).map((b, i) => (b[k] - CAM[i][k]) / (b.s - CAM[i].s));
+  return CAM.map((_, i) => { const p = d[i - 1] ?? 0, q = d[i] ?? 0; return p * q <= 0 ? 0 : 2 * p * q / (p + q); });
+});
+export function viewAt(s, out) {
+  let i = 1; while (i < CAM.length - 1 && CAM[i].s < s) i++;
+  const a = CAM[i - 1], b = CAM[i], h = b.s - a.s, t = clamp((s - a.s) / h), u = t * t * (3 - 2 * t), v = t * (1 - t) * (1 - t) * h, w = t * t * (t - 1) * h;
+  VIEW.forEach((k, j) => { out[k] = a[k] + (b[k] - a[k]) * u + GLIDE[j][i - 1] * v + GLIDE[j][i] * w; });
+  return out;
+}
+
+/** The way the camera faces along, a little ahead of the car and a little behind it. */
+export const aimAt = s => heading(s + 16) * .45 + heading(s - 6) * .55;
+
 /** The two keys around s and an eased blend between them. */
 export const keyAt = (list, s) => {
   let i = 1; while (i < list.length - 1 && list[i].s < s) i++;
@@ -57,7 +73,7 @@ export const keyAt = (list, s) => {
 const SIGHT = [];
 for (let s = -20; s < 4700; s += 4) {
   if (s > 1700 && s < 3096) continue; // on board the plane
-  const [a, b, q] = keyAt(CAM, s), aim = heading(s + 16) * .45 + heading(s - 6) * .55, az = (180 - lerp(a.az, b.az, q)) * Math.PI / 180 + aim + Math.PI;
+  const [a, b, q] = keyAt(CAM, s), aim = aimAt(s), az = (180 - lerp(a.az, b.az, q)) * Math.PI / 180 + aim + Math.PI;
   const c = at(s, lane(s)), r = lerp(a.r, b.r, q) * PHONE_REACH + 3;
   SIGHT.push([s, c.x, c.z, Math.sin(az) * r, Math.cos(az) * r]);
 }
