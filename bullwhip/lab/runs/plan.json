@@ -1,0 +1,1298 @@
+[
+ {
+  "id": "chain-haiku-plain-1",
+  "kind": "chain",
+  "model": "haiku",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": false
+ },
+ {
+  "id": "chain-haiku-plain-2",
+  "kind": "chain",
+  "model": "haiku",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": false
+ },
+ {
+  "id": "chain-haiku-plain-3",
+  "kind": "chain",
+  "model": "haiku",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": false
+ },
+ {
+  "id": "chain-haiku-plain-4",
+  "kind": "chain",
+  "model": "haiku",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": false
+ },
+ {
+  "id": "chain-haiku-plain-5",
+  "kind": "chain",
+  "model": "haiku",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": false
+ },
+ {
+  "id": "chain-haiku-plain-6",
+  "kind": "chain",
+  "model": "haiku",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": false
+ },
+ {
+  "id": "chain-haiku-tally-1",
+  "kind": "chain",
+  "model": "haiku",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": true
+ },
+ {
+  "id": "chain-haiku-tally-2",
+  "kind": "chain",
+  "model": "haiku",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": true
+ },
+ {
+  "id": "chain-haiku-tally-3",
+  "kind": "chain",
+  "model": "haiku",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": true
+ },
+ {
+  "id": "chain-haiku-tally-4",
+  "kind": "chain",
+  "model": "haiku",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": true
+ },
+ {
+  "id": "chain-haiku-tally-5",
+  "kind": "chain",
+  "model": "haiku",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": true
+ },
+ {
+  "id": "chain-haiku-tally-6",
+  "kind": "chain",
+  "model": "haiku",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": true
+ },
+ {
+  "id": "solo-haiku-classic-0-1",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "classic",
+  "seats": [
+   0
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-classic-0-2",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "classic",
+  "seats": [
+   0
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-classic-1-1",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "classic",
+  "seats": [
+   1
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-classic-1-2",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "classic",
+  "seats": [
+   1
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-classic-2-1",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "classic",
+  "seats": [
+   2
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-classic-2-2",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "classic",
+  "seats": [
+   2
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-classic-3-1",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "classic",
+  "seats": [
+   3
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-classic-3-2",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "classic",
+  "seats": [
+   3
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-heatwave-0-1",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "heatwave",
+  "seats": [
+   0
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-heatwave-0-2",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "heatwave",
+  "seats": [
+   0
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-heatwave-1-1",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "heatwave",
+  "seats": [
+   1
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-heatwave-1-2",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "heatwave",
+  "seats": [
+   1
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-heatwave-2-1",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "heatwave",
+  "seats": [
+   2
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-heatwave-2-2",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "heatwave",
+  "seats": [
+   2
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-heatwave-3-1",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "heatwave",
+  "seats": [
+   3
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-heatwave-3-2",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "heatwave",
+  "seats": [
+   3
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-ordinary-0-1",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "ordinary",
+  "seats": [
+   0
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-ordinary-0-2",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "ordinary",
+  "seats": [
+   0
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-ordinary-1-1",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "ordinary",
+  "seats": [
+   1
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-ordinary-1-2",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "ordinary",
+  "seats": [
+   1
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-ordinary-2-1",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "ordinary",
+  "seats": [
+   2
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-ordinary-2-2",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "ordinary",
+  "seats": [
+   2
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-ordinary-3-1",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "ordinary",
+  "seats": [
+   3
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-haiku-ordinary-3-2",
+  "kind": "solo",
+  "model": "haiku",
+  "scenario": "ordinary",
+  "seats": [
+   3
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "chain-sonnet-plain-1",
+  "kind": "chain",
+  "model": "sonnet",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": false
+ },
+ {
+  "id": "chain-sonnet-plain-2",
+  "kind": "chain",
+  "model": "sonnet",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": false
+ },
+ {
+  "id": "chain-sonnet-plain-3",
+  "kind": "chain",
+  "model": "sonnet",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": false
+ },
+ {
+  "id": "chain-sonnet-plain-4",
+  "kind": "chain",
+  "model": "sonnet",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": false
+ },
+ {
+  "id": "chain-sonnet-plain-5",
+  "kind": "chain",
+  "model": "sonnet",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": false
+ },
+ {
+  "id": "chain-sonnet-plain-6",
+  "kind": "chain",
+  "model": "sonnet",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": false
+ },
+ {
+  "id": "chain-sonnet-tally-1",
+  "kind": "chain",
+  "model": "sonnet",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": true
+ },
+ {
+  "id": "chain-sonnet-tally-2",
+  "kind": "chain",
+  "model": "sonnet",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": true
+ },
+ {
+  "id": "chain-sonnet-tally-3",
+  "kind": "chain",
+  "model": "sonnet",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": true
+ },
+ {
+  "id": "chain-sonnet-tally-4",
+  "kind": "chain",
+  "model": "sonnet",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": true
+ },
+ {
+  "id": "chain-sonnet-tally-5",
+  "kind": "chain",
+  "model": "sonnet",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": true
+ },
+ {
+  "id": "chain-sonnet-tally-6",
+  "kind": "chain",
+  "model": "sonnet",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": true
+ },
+ {
+  "id": "solo-sonnet-classic-0-1",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "classic",
+  "seats": [
+   0
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-classic-0-2",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "classic",
+  "seats": [
+   0
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-classic-1-1",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "classic",
+  "seats": [
+   1
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-classic-1-2",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "classic",
+  "seats": [
+   1
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-classic-2-1",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "classic",
+  "seats": [
+   2
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-classic-2-2",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "classic",
+  "seats": [
+   2
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-classic-3-1",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "classic",
+  "seats": [
+   3
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-classic-3-2",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "classic",
+  "seats": [
+   3
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-heatwave-0-1",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "heatwave",
+  "seats": [
+   0
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-heatwave-0-2",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "heatwave",
+  "seats": [
+   0
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-heatwave-1-1",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "heatwave",
+  "seats": [
+   1
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-heatwave-1-2",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "heatwave",
+  "seats": [
+   1
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-heatwave-2-1",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "heatwave",
+  "seats": [
+   2
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-heatwave-2-2",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "heatwave",
+  "seats": [
+   2
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-heatwave-3-1",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "heatwave",
+  "seats": [
+   3
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-heatwave-3-2",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "heatwave",
+  "seats": [
+   3
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-ordinary-0-1",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "ordinary",
+  "seats": [
+   0
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-ordinary-0-2",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "ordinary",
+  "seats": [
+   0
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-ordinary-1-1",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "ordinary",
+  "seats": [
+   1
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-ordinary-1-2",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "ordinary",
+  "seats": [
+   1
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-ordinary-2-1",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "ordinary",
+  "seats": [
+   2
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-ordinary-2-2",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "ordinary",
+  "seats": [
+   2
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-ordinary-3-1",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "ordinary",
+  "seats": [
+   3
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-sonnet-ordinary-3-2",
+  "kind": "solo",
+  "model": "sonnet",
+  "scenario": "ordinary",
+  "seats": [
+   3
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "chain-opus-plain-1",
+  "kind": "chain",
+  "model": "opus",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": false
+ },
+ {
+  "id": "chain-opus-plain-2",
+  "kind": "chain",
+  "model": "opus",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": false
+ },
+ {
+  "id": "chain-opus-plain-3",
+  "kind": "chain",
+  "model": "opus",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": false
+ },
+ {
+  "id": "chain-opus-plain-4",
+  "kind": "chain",
+  "model": "opus",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": false
+ },
+ {
+  "id": "chain-opus-plain-5",
+  "kind": "chain",
+  "model": "opus",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": false
+ },
+ {
+  "id": "chain-opus-plain-6",
+  "kind": "chain",
+  "model": "opus",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": false
+ },
+ {
+  "id": "chain-opus-tally-1",
+  "kind": "chain",
+  "model": "opus",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": true
+ },
+ {
+  "id": "chain-opus-tally-2",
+  "kind": "chain",
+  "model": "opus",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": true
+ },
+ {
+  "id": "chain-opus-tally-3",
+  "kind": "chain",
+  "model": "opus",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": true
+ },
+ {
+  "id": "chain-opus-tally-4",
+  "kind": "chain",
+  "model": "opus",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": true
+ },
+ {
+  "id": "chain-opus-tally-5",
+  "kind": "chain",
+  "model": "opus",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": true
+ },
+ {
+  "id": "chain-opus-tally-6",
+  "kind": "chain",
+  "model": "opus",
+  "scenario": "classic",
+  "seats": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "weeks": 36,
+  "tally": true
+ },
+ {
+  "id": "solo-opus-classic-0-1",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "classic",
+  "seats": [
+   0
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-classic-0-2",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "classic",
+  "seats": [
+   0
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-classic-1-1",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "classic",
+  "seats": [
+   1
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-classic-1-2",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "classic",
+  "seats": [
+   1
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-classic-2-1",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "classic",
+  "seats": [
+   2
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-classic-2-2",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "classic",
+  "seats": [
+   2
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-classic-3-1",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "classic",
+  "seats": [
+   3
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-classic-3-2",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "classic",
+  "seats": [
+   3
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-heatwave-0-1",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "heatwave",
+  "seats": [
+   0
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-heatwave-0-2",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "heatwave",
+  "seats": [
+   0
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-heatwave-1-1",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "heatwave",
+  "seats": [
+   1
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-heatwave-1-2",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "heatwave",
+  "seats": [
+   1
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-heatwave-2-1",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "heatwave",
+  "seats": [
+   2
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-heatwave-2-2",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "heatwave",
+  "seats": [
+   2
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-heatwave-3-1",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "heatwave",
+  "seats": [
+   3
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-heatwave-3-2",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "heatwave",
+  "seats": [
+   3
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-ordinary-0-1",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "ordinary",
+  "seats": [
+   0
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-ordinary-0-2",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "ordinary",
+  "seats": [
+   0
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-ordinary-1-1",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "ordinary",
+  "seats": [
+   1
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-ordinary-1-2",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "ordinary",
+  "seats": [
+   1
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-ordinary-2-1",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "ordinary",
+  "seats": [
+   2
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-ordinary-2-2",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "ordinary",
+  "seats": [
+   2
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-ordinary-3-1",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "ordinary",
+  "seats": [
+   3
+  ],
+  "weeks": 24,
+  "tally": false
+ },
+ {
+  "id": "solo-opus-ordinary-3-2",
+  "kind": "solo",
+  "model": "opus",
+  "scenario": "ordinary",
+  "seats": [
+   3
+  ],
+  "weeks": 24,
+  "tally": false
+ }
+]

@@ -1,0 +1,6 @@
+import fs from "node:fs";const R=JSON.parse(fs.readFileSync("lab/runs/results.json"));
+const med=a=>{a=a.slice().sort((x,y)=>x-y);return (a[(a.length-1)>>1]+a[a.length>>1])/2},mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+for(const kind of ["chain","solo"])for(const m of ["haiku","sonnet","opus"])for(const t of [false,true]){const g=R.filter(r=>r.kind==kind&&r.model==m&&r.tally==t);if(!g.length)continue;const s=g.flatMap(x=>x.seats),id=s.filter(x=>x.fit.alpha>=.05&&x.fit.r2!=null);
+console.log(kind,m,t?"tally":"plain","n",s.length,"beta mean",mean(id.map(x=>x.fit.beta)).toFixed(2),"med",med(id.map(x=>x.fit.beta)).toFixed(2),"identified",id.length,"r2 med",med(id.map(x=>x.fit.r2)).toFixed(2),"alpha",mean(s.map(x=>x.fit.alpha)).toFixed(2),"S",med(s.map(x=>x.fit.s)).toFixed(1),"factory peaks",s.filter(x=>x.seat==3).map(x=>x.peak).join(),"zeros",mean(s.map(x=>x.zeros)).toFixed(1),"minGap",Math.min(...s.map(x=>x.minGap)),"medGap",med(s.map(x=>x.medGap)),"minDistinctNotes",Math.min(...s.map(x=>x.distinctNotes)))}
+const all=R.flatMap(r=>r.seats.map(s=>({id:r.id,...s})));console.log("low gap",all.filter(s=>s.medGap<1.2||s.minGap<.5).map(s=>[s.id,s.seat,s.minGap,s.medGap,s.distinctNotes].join(" ")));
+console.log("few notes",all.filter(s=>s.distinctNotes<s.orders.length*.6).map(s=>[s.id,s.seat,s.distinctNotes,s.notes[10]].join(" | ")));
