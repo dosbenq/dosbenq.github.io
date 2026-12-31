@@ -1,0 +1,54 @@
+[
+ {
+  "id": "small-early",
+  "seed": 1515302480,
+  "peak": 47.8,
+  "peakDay": 64.8,
+  "floor": 0.4,
+  "fall": 37
+ },
+ {
+  "id": "small-late",
+  "seed": 1519556264,
+  "peak": 49.1,
+  "peakDay": 85.7,
+  "floor": 0.34,
+  "fall": 70
+ },
+ {
+  "id": "medium-early",
+  "seed": 1406743088,
+  "peak": 85.5,
+  "peakDay": 70.3,
+  "floor": 0.31,
+  "fall": 57
+ },
+ {
+  "id": "medium-late",
+  "seed": 628469736,
+  "peak": 84.3,
+  "peakDay": 117.9,
+  "floor": 0.43,
+  "fall": 36
+ },
+ {
+  "id": "large-early",
+  "seed": 26151040,
+  "peak": 92.1,
+  "peakDay": 58.3,
+  "floor": 0.48,
+  "fall": 54
+ },
+ {
+  "id": "large-late",
+  "seed": 405612118,
+  "peak": 91.9,
+  "peakDay": 107.3,
+  "floor": 0.24,
+  "fall": 64
+ },
+ {
+  "id": "pilot",
+  "seed": 20261231
+ }
+]

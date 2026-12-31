@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Overbuilt: four AI factories, one market</title>
+  <meta name="claude:search" content="Overbuilt is a playable 3D factory market game and experiment. Four AI-run factories fight for the same buyers and buy too many machines. Watch recorded AI seasons, take over one of the factories, and read what happened. A business simulation in the spirit of classroom operations games." />
+  <meta name="description" content="Four AIs each run a factory and fight for the same buyers. Watch them overbuild, then take over one of the factories yourself." />
+  <link rel="canonical" href="https://dosbenq.github.io/overbuilt/" />
+  <meta property="og:title" content="Overbuilt: four AI factories, one market" />
+  <meta property="og:description" content="Watch four AIs overbuild, then take over one of the factories yourself." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://dosbenq.github.io/overbuilt/" />
+  <meta property="og:image" content="https://dosbenq.github.io/overbuilt/img/og.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0f6b43" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d4321d'/%3E%3Cpath d='M6 25V14l6 4v-4l6 4v-4l8 5v6z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="preload" href="../assets/fonts/overpass.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body data-mode="intro">
+<a class="skip" href="#results">Skip to the results</a>
+
+<section class="stage" id="stage" aria-label="The four factories">
+  <img class="stage__still" src="./img/still.jpg" alt="Four open-roofed factories, red, blue, green and yellow, around one roundabout." />
+  <canvas id="view" aria-hidden="true"></canvas>
+  <div class="tags" id="tags" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="top__home" href="../">Aditya Aggarwal</a>
+    <button type="button" class="btn btn--small" id="leave" hidden>Leave</button>
+    <div class="pick" id="pick" hidden></div>
+  </header>
+
+  <div class="intro" id="intro">
+    <div class="sign"><span class="sign__tab">4 factories, 1 market</span><h1>Overbuilt</h1></div>
+    <div class="card">
+      <p>Four AIs each run a factory and fight for the same buyers. None can see what the others are building.</p>
+      <div class="actions">
+        <button type="button" class="btn btn--red" id="go-play">Take over a factory</button>
+        <button type="button" class="btn" id="go-watch">Watch the AIs</button>
+      </div>
+      <button type="button" class="textlink" id="go-on" hidden>Continue your last season</button>
+      <a class="textlink" href="#results">What happened</a>
+    </div>
+  </div>
+
+  <aside class="side" id="side" aria-label="Factory details" hidden></aside>
+
+  <div class="bar" id="bar" hidden>
+    <div class="bar__row">
+      <button type="button" class="round" id="play" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path/></svg></button>
+      <div class="bar__chart" id="chart"></div>
+      <button type="button" class="btn btn--small" id="speed" aria-label="Speed">1×</button>
+    </div>
+  </div>
+  <div class="over" id="over" role="dialog" aria-modal="false" aria-labelledby="over-h" tabindex="-1" hidden></div>
+  <p class="sr" id="live" aria-live="polite"></p>
+</section>
+
+<main id="results" tabindex="-1">
+  <section class="band">
+    <div class="wrap">
+      <h2>The same AI earns a quarter less once it has rivals</h2>
+      <p class="lead"><b class="c-owner">One Claude running all four factories</b> beat <b class="c-race">four Claudes competing</b> in every market we ran.</p>
+      <figure class="chart" id="c-gap"></figure>
+      <p class="note">Average profit per factory. Each dot is two seasons. Best plan: the best of 14 simple shared plans we tried, picked with hindsight.</p>
+    </div>
+  </section>
+
+  <section class="band band--green">
+    <div class="wrap two">
+      <div>
+        <h2>The rush happens on day one</h2>
+        <p class="lead">All of them expected demand to grow. The rivals spent 77% of their cash before a single buyer arrived. The single owner spent 24%.</p>
+        <div class="crowd" id="c-first"></div>
+      </div>
+      <figure class="chart" id="c-own"></figure>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Holding back alone is the worst move of all</h2>
+      <p class="lead">We swapped single factories between recorded seasons to see what each choice was worth.</p>
+      <div class="grid4" id="c-swap"></div>
+      <p class="note">Profit for your factory. Everyone does better if everyone waits, but whatever the others do, rushing pays you more. So all four Opus rivals rush.</p>
+    </div>
+  </section>
+
+  <section class="band band--dark">
+    <div class="wrap">
+      <h2>They warned each other, then bought anyway</h2>
+      <p class="lead">In six seasons the factories could make public statements. This is day 40 of one of them. Every factory called new machines a bad idea. Every factory ordered some.</p>
+      <div class="says" id="c-says"></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>A warning helped. So did a calmer model.</h2>
+      <p class="lead">We ran the same six markets again. One set of Opus rivals first read how last season’s race ended and what holding back would have paid. Two sets were other Claude models.</p>
+      <figure class="chart" id="c-groups"></figure>
+      <p class="note">Average profit per factory. Twelve seasons each for the single owner and the plain Opus rivals, six for every other group, so small gaps may be luck. Haiku started slowly but ended up with the most machines.</p>
+    </div>
+  </section>
+
+  <section class="band band--sand">
+    <div class="wrap two two--text">
+      <div>
+        <h2>It wasn’t bad forecasting</h2>
+        <p>Before every decision each AI privately wrote down a range for its next 10 days of orders. The aim was to be right 80% of the time. The four rivals managed</p>
+        <b class="huge" id="t-hit">77%</b>
+        <p>On average they called the peak about two days after it happened.</p>
+      </div>
+      <div>
+        <h2>How a season works</h2>
+        <ul class="rules">
+          <li><b>180 days, 18 decisions.</b> Buy or sell machines at three steps: assembly, software and testing.</li>
+          <li><b>New machines take 15 days</b> and resell for a fifth of their price.</li>
+          <li><b>Buyers pick</b> the shortest wait, and favour factories that have been delivering.</li>
+          <li><b>Demand rises, peaks and falls.</b> Nobody is told when, or how high.</li>
+          <li><b>Rivals show only their waiting time.</b> Their machines, orders and cash are hidden.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap">
+      <details>
+        <summary>Method and limits</summary>
+        <ul class="rules">
+          <li>Each factory was a separate Claude with its own notes and no view of the others. All four decided at the same moment.</li>
+          <li>The market is made up, with six demand curves chosen to cover small to large and early to late. One or two seasons per curve is a small sample.</li>
+          <li>In the swap test and in the playable version, rivals repeat their recorded decisions. They cannot react to you.</li>
+          <li>Players could do arithmetic but not write files. In one early season two players briefly saw each other’s scratch calculations late in the game, after buying had stopped.</li>
+          <li>The race for capacity is an old problem. <a href="https://dspace.mit.edu/bitstream/handle/1721.1/2419/swp-3441-26847843.pdf">Paich and Sterman (1993)</a> showed people overbuilding in a boom-and-bust market. The factory format is inspired by classroom games such as <a href="https://responsive.net">Littlefield</a>; the rules, numbers and code here are our own.</li>
+        </ul>
+      </details>
+      <p class="actions"><button type="button" class="btn btn--red" id="go-play-2">Take over a factory</button><a class="btn" href="https://github.com/dosbenq/dosbenq.github.io/tree/main/overbuilt">Code and season records</a></p>
+    </div>
+  </section>
+</main>
+<noscript><p class="wrap">The factories need JavaScript.</p></noscript>
+<script type="module" src="./js/app.js"></script>
+<script src="../analytics.js" defer></script>
+</body>
+</html>
