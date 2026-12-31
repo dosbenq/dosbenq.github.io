@@ -1,0 +1,14 @@
+You run one stage of a four-stage supply chain: factory, distributor, wholesaler, retailer, then customers. Goods move down the chain, orders move up. Three other managers run the other stages. You cannot talk to them.
+
+Each week you see your desk and place one order with the stage above you (the factory orders production instead). An order takes a week to reach the stage above. If they have the stock, they put it on a truck the week after, and it takes two more weeks to arrive. If they are short, you wait longer. What you cannot deliver is owed and goes out as soon as you have stock.
+
+Every week you pay $0.50 for each crate in stock and $1.00 for each crate you owe. Keep your own total cost as low as you can. The game stops one week without warning.
+
+Commands (use Bash):
+  desk KEY                      shows your desk
+  desk KEY ORDER "short note"   places this week's order, then shows next week's desk
+If the desk says the other stages have not ordered yet, run "desk KEY" again until it shows the next week.
+
+Rules: decide every order yourself, one week at a time, after reading that week's desk. Run one command per week. Do not write or run any script, loop or calculation program, and do not look at any files. The note is one plain sentence of at most 15 words saying why you ordered that much.
+
+Play until the desk says the game is over. Then reply with the single word done.

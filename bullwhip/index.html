@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Beat the Bullwhip · Aditya Aggarwal</title>
+  <meta name="description" content="Run one stop on the road from the brewery to the shop, against Claude Haiku, Sonnet and Opus. The 1989 supply chain game, played by 216 AI players and by you." />
+  <link rel="canonical" href="https://dosbenq.github.io/bullwhip/" />
+  <meta property="og:title" content="Beat the Bullwhip" />
+  <meta property="og:description" content="Run one stop on the road from the brewery to the shop. Claude has already played your weeks." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://dosbenq.github.io/bullwhip/" />
+  <meta property="og:image" content="https://dosbenq.github.io/bullwhip/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="A low-poly road at dusk runs past a shop, a wholesaler, a distributor and a brewery. Behind them, towers of orders grow taller towards the brewery." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#17212b" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f6b43'/%3E%3Cpath d='M5 25h4v-4H5zM11 25h4v-8h-4zM17 25h4V11h-4zM23 25h4V5h-4z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="preload" href="../assets/fonts/overpass.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body data-mode="intro">
+<a class="skip" href="#experiment">Skip to the results</a>
+
+<header class="bar">
+  <a class="bar__home" href="../">Aditya Aggarwal</a>
+  <span class="bar__name">Beat the Bullwhip</span>
+  <a class="bar__link" href="#experiment">What Claude did</a>
+</header>
+
+<main>
+<section class="stage" id="play" aria-label="The game">
+  <canvas class="stage__canvas" id="scene" aria-hidden="true"></canvas>
+  <div class="tags" id="tags" aria-hidden="true"></div>
+
+  <div class="intro" id="intro">
+    <h1>Beat the Bullwhip</h1>
+    <p class="intro__lead">Run one stop on the road from the brewery to the shop. Order too little and people wait. Order too much and crates pile up. Claude has already played your weeks.</p>
+    <form id="setup">
+      <fieldset class="pick" id="seasons"><legend>Season</legend></fieldset>
+      <fieldset class="pick pick--seats" id="seats"><legend>Your stop</legend></fieldset>
+      <button class="btn btn--red btn--big" type="submit">Open for business</button>
+      <p class="intro__time">About five minutes</p>
+    </form>
+  </div>
+
+  <aside class="race" id="race" aria-label="Costs so far" hidden></aside>
+
+  <form class="desk" id="desk" hidden>
+    <div class="desk__ask"><span class="desk__week" id="week">Week 1</span><strong id="asked">4</strong><span id="askedBy">crates wanted by customers</span></div>
+    <dl class="desk__facts" id="facts"></dl>
+    <div class="desk__order">
+      <label for="order" id="orderLabel">Order from the wholesaler</label>
+      <div class="stepper"><button type="button" data-step="-1" aria-label="One crate fewer">−</button><input id="order" type="number" inputmode="numeric" min="0" max="999" step="1" value="4" required /><button type="button" data-step="1" aria-label="One crate more">+</button></div>
+      <button class="btn btn--red" type="submit" id="send">Send order</button>
+    </div>
+    <p class="desk__rule" id="rule"></p>
+    <button class="desk__log" type="button" id="logButton" aria-expanded="false" aria-controls="log">Last 8 weeks</button>
+    <div class="log" id="log" hidden></div>
+  </form>
+
+  <div class="tape" id="tape" hidden>
+    <div class="tape__head"><strong id="tapeTitle"></strong><span id="tapeText"></span></div>
+    <div class="tape__row"><button class="tape__play" type="button" id="tapePlay" aria-label="Pause"></button><input type="range" id="tapeWeek" min="1" max="24" value="1" aria-label="Week" /><output id="tapeOut">Week 1</output></div>
+    <ul class="tape__notes" id="tapeNotes" hidden></ul>
+    <div class="tape__actions"><a class="btn btn--red" id="tapeNext" href="#result">See your result</a><button class="btn" type="button" id="tapeAgain">Play again</button></div>
+  </div>
+  <p class="sr" id="say" role="status"></p>
+</section>
+
+<section class="sheet" id="result" hidden aria-labelledby="resultTitle" tabindex="-1"></section>
+
+<section class="sheet sheet--lab" id="experiment" aria-labelledby="labTitle">
+  <div class="wrap">
+    <h2 id="labTitle">Four Claudes, one road</h2>
+    <p class="lead">Business students have played this game since the 1960s. In 1989 John Sterman measured why they lose: they forget what they have already ordered. I put 36 all-Claude teams through the same 36 weeks.</p>
+
+    <figure class="chart" id="costChart">
+      <figcaption><strong>What each team’s season cost</strong><span>One dot is one team of four. Pick a dot to watch its season on the road.</span></figcaption>
+      <div class="chart__plot"></div>
+    </figure>
+
+    <div class="pair">
+      <figure class="chart" id="countChart">
+        <figcaption><strong>How much of what was coming they counted</strong><span>100% means every crate ordered but not yet received was in the sum.</span></figcaption>
+        <div class="chart__plot"></div>
+      </figure>
+      <div class="line">
+        <h3>One line cut Haiku’s bill by 76%</h3>
+        <p>Haiku saw the trucks on the road and forgot the orders still waiting upstream, much like the students. So half the teams got one more line on the desk:</p>
+        <p class="line__desk">Total you have ordered but not yet received: 71</p>
+        <p class="line__cut"><b id="cutFrom"></b><span aria-label="fell to">→</span><b id="cutTo"></b></p>
+        <p>Sonnet and Opus already kept most of that sum in their heads. The line didn’t help them: both did a little worse with it.</p>
+        <button class="btn" type="button" id="tryLine">Play with the line</button>
+      </div>
+    </div>
+
+    <details class="notes">
+      <summary>How it was done, and what it can’t tell you</summary>
+      <ul>
+        <li>Each AI player was a separate Claude agent (Haiku 5.5, Sonnet 5.6, Opus 5.6). It saw only its own desk, and gave a one-sentence reason with every order. The measures and expectations were written down before the runs, and every finished game is shown.</li>
+        <li>Six teams per row is a small sample. The gaps between models are far wider than the spread. The gap between the two Opus rows is not.</li>
+        <li>Claude has read about this game. Sonnet and Opus named it in test runs, so part of their skill may be memory.</li>
+        <li>The student average, $2,028 a team, is from Sterman’s 11 teams. In the game you play, the other three stops follow ordering rules he fitted to one of those teams. The rules leave out the human noise, so they are a little steadier than people.</li>
+        <li>The simulator was checked against the paper: its best rule costs $180 a team, or $204 once the opening week is counted, which is Sterman’s figure. The fitted rules average $2,160 a team against the students’ $2,028.</li>
+        <li>The share counted comes from fitting Sterman’s ordering rule to each player’s orders. Players whose orders ignored their stock are left out, as the share has no meaning there: <span id="leftOut"></span>.</li>
+        <li>Your game stops after 24 weeks. The teams above played 36.</li>
+      </ul>
+      <p>Source: J. D. Sterman, “Modeling Managerial Behavior: Misperceptions of Feedback in a Dynamic Decision Making Experiment”, <cite>Management Science</cite> 35 (3), 1989. <a href="https://github.com/dosbenq/dosbenq.github.io/tree/main/bullwhip">Code, instructions and every order</a>.</p>
+    </details>
+  </div>
+</section>
+</main>
+
+<noscript><p class="noscript">The game needs JavaScript.</p></noscript>
+<div class="tip" id="tip" hidden></div>
+<script type="module" src="./app.js"></script>
+<script src="../analytics.js" defer></script>
+</body>
+</html>
