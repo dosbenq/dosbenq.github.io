@@ -7,7 +7,7 @@
 <meta name="description" content="What the robotaxi simulator found, how it was checked against real trips, and what it assumes.">
 <meta name="claude:search" content="Method and results for Launch Day, a robotaxi launch simulator on real Chicago ride-hail trips: where idle cars wait matters more than fleet size, a contest between dispatch rules and AI players, a check of simulated drive times against recorded trips, and the cost assumptions.">
 <meta property="og:title" content="How Launch Day works">
-<meta property="og:description" content="140 robotaxis in the right place beat 300 left where they stop.">
+<meta property="og:description" content="180 robotaxis in the right place beat 300 left where they stop.">
 <meta property="og:image" content="https://dosbenq.github.io/launch-day/img/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b2a4a">
@@ -18,20 +18,20 @@
 <header class="top"><a class="mark" href="index.html"><i class="flag" aria-hidden="true"></i><span>Launch Day</span></a><a class="go" href="index.html">Play</a></header>
 <main>
 <section class="lead">
-  <h1>140 cars in the right place beat 300 left where they stop</h1>
+  <h1>180 cars in the right place beat 300 left where they stop</h1>
   <p>Launch Day puts simulated robotaxis under real ride-hail requests from three days in Chicago. This page shows what came out, how it was checked, and what is assumed.</p>
 </section>
 <figure class="wide"><img src="img/city.webp" width="2400" height="1000" alt="Downtown Chicago in the simulator at dusk, with red robotaxis carrying riders between lit towers"></figure>
 
 <section>
   <h2>Where cars wait matters more than how many there are</h2>
-  <p>Same nine areas, same Thursday, same riders. Only the number of cars and the rule for spare cars change. Past about 150 cars, buying more does almost nothing for a fleet that stays put. Sending spare cars to where riders were a week earlier keeps the promise with 180.</p>
+  <p>Same nine areas, same Thursday, same riders. Only the number of cars and the rule for spare cars change. Sending spare cars to where riders were a week earlier keeps the 95% promise with 180 cars. A fleet that stays put misses it even with 300, and even when it starts the day spread across the city instead of at one depot.</p>
   <figure class="chart"><figcaption>Riders picked up, Thursday 8 October 2026</figcaption><div id="c-curve"></div></figure>
 </section>
 
 <section>
   <h2>The clever dispatcher hardly helped</h2>
-  <p>Eight dispatchers ran the same day with the same 160 cars. The optimizer re-plans every pickup each half minute and gained half a point at best. Three AI models moved cars by hand at the top of every hour. They beat every rule that ignores demand and lost to the simple one that copies last week. The rule moves cars every five minutes and they moved them once an hour. By the evening rush they had no spare car left to send.</p>
+  <p>Nine dispatchers ran the same day with the same 160 cars. The optimizer re-plans every pickup each half minute and gained half a point at best. Three AI models moved cars by hand at the top of every hour. They beat every rule that ignores demand and lost to the simple one that copies last week. The rule moves cars every five minutes and they moved them once an hour. By the evening rush they had no spare car left to send.</p>
   <figure class="chart"><figcaption>Riders picked up with 160 cars</figcaption><div id="c-disp"></div></figure>
 </section>
 
@@ -52,7 +52,7 @@
 
 <section>
   <h2>When the main result fails</h2>
-  <p>The comparison of 140 cars following last week with 300 staying put, under other conditions. It turns around when riders are more patient, and on the two harder days, when 140 cars are simply too few.</p>
+  <p>The comparison of 180 cars following last week with 300 that spread out at 5 AM and then stay put. It holds when the assumptions change. It turns around on the two harder days, when 180 cars are simply too few.</p>
   <figure class="chart"><figcaption>Riders picked up</figcaption><div id="c-sens"></div></figure>
 </section>
 

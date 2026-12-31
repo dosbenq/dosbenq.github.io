@@ -9,7 +9,7 @@ Plain JavaScript modules and three.js. No build step: serve the folder and open 
 
 ## What it found
 
-On Thursday 8 October 2026, across nine areas, 140 cars that wait where riders were a week earlier picked up 88.5% of riders. 300 cars that stay where the last trip ended picked up 84.7%. It does not hold when riders are more patient, or on a rainy or parade day, when 140 cars are too few. `notes.html` has the charts, the check against 68,698 recorded trips, the assumptions and the limits.
+On Thursday 8 October 2026, across nine areas, 180 cars that wait where riders were a week earlier picked up 95.4% of riders. 300 cars that start the day spread out and then stay where each trip ends picked up 93.1%. It does not hold on a rainy or parade day, when 180 cars are too few. `notes.html` has the charts, the check against 68,698 recorded trips, the assumptions and the limits.
 
 ## Where things are
 
