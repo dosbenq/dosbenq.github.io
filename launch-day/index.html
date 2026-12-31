@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch Day</title>
+<meta name="description" content="Open a robotaxi service in Chicago and run it through real days of ride-hail trips.">
+<meta name="claude:search" content="A playable 3D simulator of a robotaxi launch in Chicago. You pick the neighbourhoods, the number of cars, the depot and what spare cars do, then watch real 2026 ride-hail trips play out on real streets and see if your plan keeps its promises. A fleet operations strategy game, like a transport tycoon on open city data.">
+<meta property="og:title" content="Launch Day">
+<meta property="og:description" content="300 robotaxis. Three real days in Chicago. Can your plan keep its promises?">
+<meta property="og:image" content="https://dosbenq.github.io/launch-day/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b2a4a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23fff'/%3E%3Cpath d='M0 5h32v5H0zM0 22h32v5H0z' fill='%2341b6e6'/%3E%3Cpath d='m16 9 1.8 3.9 4.3-.4-2.5 3.5 2.5 3.5-4.3-.4L16 23l-1.8-3.9-4.3.4 2.5-3.5-2.5-3.5 4.3.4z' fill='%23e4002b'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/big-shoulders-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="title">
+<canvas id="city" aria-label="3D map of Chicago"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="rain" hidden></div>
+
+<header id="bar">
+  <button id="home" class="mark" aria-label="Launch Day, back to the start"><i class="flag" aria-hidden="true"></i><span>Launch Day</span></button>
+  <ol id="days" aria-label="The three days"></ol>
+</header>
+
+<section id="title">
+  <h1>Launch Day</h1>
+  <p>You are opening a robotaxi service in Chicago with 300 cars. Real riders from a real Thursday are waiting. Where do you start?</p>
+  <div class="row"><button id="begin" class="go" disabled><span id="begin-t">Building the city</span></button><a class="quiet" href="notes.html">How it works</a></div>
+</section>
+
+<aside id="panel" aria-live="polite"></aside>
+
+<section id="hud" hidden>
+  <div id="clock"><b id="time">5:00 AM</b><span id="date"></span></div>
+  <div id="live"></div>
+  <div id="strip">
+    <button id="play" class="ico" aria-label="Pause"></button>
+    <div id="track" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="5" aria-valuemax="24"><canvas id="bars"></canvas><i id="now"></i></div>
+    <div id="speeds" role="group" aria-label="Speed"></div>
+  </div>
+  <p id="hint"></p>
+</section>
+<div id="toast" role="status"></div>
+<noscript>Launch Day needs JavaScript and WebGL.</noscript>
+<script type="module" src="js/ui.js"></script>
+<script src="../analytics.js" defer></script>
+</body>
+</html>

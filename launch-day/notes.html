@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Launch Day works</title>
+<meta name="description" content="What the robotaxi simulator found, how it was checked against real trips, and what it assumes.">
+<meta name="claude:search" content="Method and results for Launch Day, a robotaxi launch simulator on real Chicago ride-hail trips: where idle cars wait matters more than fleet size, a contest between dispatch rules and AI players, a check of simulated drive times against recorded trips, and the cost assumptions.">
+<meta property="og:title" content="How Launch Day works">
+<meta property="og:description" content="180 robotaxis in the right place beat 300 left where they stop.">
+<meta property="og:image" content="https://dosbenq.github.io/launch-day/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b2a4a">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="notes.css">
+</head>
+<body class="notes">
+<header class="top"><a class="mark" href="index.html"><i class="flag" aria-hidden="true"></i><span>Launch Day</span></a><a class="go" href="index.html">Play</a></header>
+<main>
+<section class="lead">
+  <h1>180 cars in the right place beat 300 left where they stop</h1>
+  <p>Launch Day puts simulated robotaxis under real ride-hail requests from three days in Chicago. This page shows what came out, how it was checked, and what is assumed.</p>
+</section>
+<figure class="wide"><img src="img/city.webp" width="2400" height="1000" alt="Downtown Chicago in the simulator at dusk, with red robotaxis carrying riders between lit towers"></figure>
+
+<section>
+  <h2>Where cars wait matters more than how many there are</h2>
+  <p>Same nine areas, same Thursday, same riders. Only the number of cars and the rule for spare cars change. Sending spare cars to where riders were a week earlier keeps the 95% promise with 180 cars. A fleet that stays put misses it even with 300, and even when it starts the day spread across the city instead of at one depot.</p>
+  <figure class="chart"><figcaption>Riders picked up, Thursday 8 October 2026</figcaption><div id="c-curve"></div></figure>
+</section>
+
+<section>
+  <h2>The clever dispatcher hardly helped</h2>
+  <p>Nine dispatchers ran the same day with the same 160 cars. The optimizer re-plans every pickup each half minute and gained half a point at best. Three AI models moved cars by hand at the top of every hour. They beat every rule that ignores demand and lost to the simple one that copies last week. The rule moves cars every five minutes and they moved them once an hour. By the evening rush they had no spare car left to send.</p>
+  <figure class="chart"><figcaption>Riders picked up with 160 cars</figcaption><div id="c-disp"></div></figure>
+</section>
+
+<section>
+  <h2>AI players won by leaving out Lake View</h2>
+  <p>Then each model planned its own launch, with twelve tries. A plan earns a star for each day it keeps all four promises, and a fourth if it keeps them on all three. Nobody got four stars at first. All three got there the same way: they closed Lake View and everything north of it, which asks for too many cars on St Patrick’s Saturday, and grew south or west instead.</p>
+  <p>A computer search that starts from downtown and tries random changes had 2,194 tries and still found less than Opus did in twelve. The same search started from Opus’s plan found the best one of all.</p>
+  <figure class="chart"><figcaption>Stars earned on each try</figcaption><div id="c-tries"></div></figure>
+  <figure class="chart"><figcaption>Best plan each one found</figcaption><div id="c-maps" class="maps"></div></figure>
+</section>
+
+<section>
+  <h2>Checked against 68,698 real trips</h2>
+  <p>The simulator’s drive times were compared with every recorded trip in the game. This check found a real mistake: short trips were using expressway speeds, which made them a quarter too quick on parade day. It was fixed and every result on this page was run again.</p>
+  <figure class="chart"><figcaption>Simulated drive time for trips that really took this long <span id="daypick" class="chips" role="group" aria-label="Day"></span></figcaption><div id="c-check"></div></figure>
+  <p id="check-note"></p>
+</section>
+
+<section>
+  <h2>When the main result fails</h2>
+  <p>The comparison of 180 cars following last week with 300 that spread out at 5 AM and then stay put. It holds when the assumptions change. It turns around on the two harder days, when 180 cars are simply too few.</p>
+  <figure class="chart"><figcaption>Riders picked up</figcaption><div id="c-sens"></div></figure>
+</section>
+
+<section class="cols">
+  <div><h2>What is real</h2><ul>
+    <li><b>Riders.</b> When and where each trip began and ended, how long it took, its distance and its fare come from the City of Chicago’s ride-hail records. The game uses one trip in ten, so its 300 cars stand for a tenth of the market.</li>
+    <li><b>The forecast.</b> Every trip from exactly one week earlier.</li>
+    <li><b>Streets and buildings.</b> 34,500 street corners and the city’s own building outlines. Traffic speed changes by the hour and is set from that day’s trips.</li>
+  </ul></div>
+  <div><h2>What is assumed</h2><table class="plain"><tbody>
+    <tr><td>Each car, per day</td><td>$90</td></tr><tr><td>Each mile, with or without a rider</td><td>$1.00</td></tr><tr><td>Each depot, per day</td><td>$4,000</td></tr><tr><td>Time to get in</td><td>1 minute</td></tr><tr><td>Longest wait a rider accepts</td><td>4 to 15 minutes</td></tr><tr><td>Range before a depot visit</td><td>95 miles, then 35 minutes</td></tr><tr><td>Fares</td><td>What riders paid that day</td></tr></tbody></table>
+    <p id="cost-note"></p></div>
+</section>
+
+<section>
+  <h2>What it leaves out</h2>
+  <ul>
+    <li>Driverless service is not legal in Illinois yet. A pilot bill, <a href="https://www.axios.com/local/chicago/2026/11/16/illinois-waymo-robotaxi-legislation-rideshare-drivers-unions">HB 4663</a>, stalled in 2026. The game supposes it passes.</li>
+    <li>Real fleets drive empty more. In the game about 30% of miles carry nobody. <a href="https://findingspress.org/article/161870-millions-of-trips-waymo-empty-miles-california-s-first-thousand-days-of-commercial-robotaxi-service">Waymo’s California fleet averaged 46%</a> from 2023 to 2025.</li>
+    <li>The city hides exact places. Start and end points are a census tract or a community area, and times are rounded to 15 minutes. The game picks a street corner inside that area whose distance fits the recorded miles.</li>
+    <li>Every request in the records was served by someone. People who gave up on the real day are not in the data.</li>
+    <li>Cars never break down, get stuck or block a road, and other traffic does not react to them.</li>
+    <li>Some towers finished since 2015 are missing from the city’s outlines and were added by hand from published heights.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Sources</h2>
+  <p>City of Chicago Data Portal: <a href="https://data.cityofchicago.org/d/6dvr-xwnh">ride-hail trips</a>, <a href="https://data.cityofchicago.org/d/pr57-gg9e">street centre lines</a>, <a href="https://data.cityofchicago.org/d/syp8-uezg">building footprints</a>, <a href="https://data.cityofchicago.org/d/igwz-8jzy">community areas</a>, <a href="https://data.cityofchicago.org/d/knfe-65pw">water</a> and <a href="https://data.cityofchicago.org/d/ejsh-fztr">parks</a>. Drawn with <a href="https://threejs.org">three.js</a>. Type: Big Shoulders and Overpass.</p>
+  <p class="row"><a class="go" href="index.html">Plan your launch</a></p>
+</section>
+</main>
+<div id="tip" role="status"></div>
+<script type="module" src="js/notes.js"></script>
+<script src="../analytics.js" defer></script>
+</body>
+</html>
