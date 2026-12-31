@@ -88,7 +88,8 @@ export function createScene(canvas, { reduced = false } = {}) {
   const crop = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, map: canvasTexture(128, 128, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#fff' : '#dcd6c6'; g.fillRect(0, i * 16, w, 16); } }, { repeat: true }) });
   {
     const g = new THREE.PlaneGeometry(900, 640, 90, 64); g.rotateX(-Math.PI / 2); const p = g.attributes.position, col = [];
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), away = Math.max(smooth(105, 230, Math.abs(x)), smooth(85, 200, -z), smooth(30, 120, z) * .35); p.setY(i, away * (9 + 9 * Math.sin(x * .021 + 1) * Math.cos(z * .025) + 4 * Math.sin(x * .05 + z * .04)) - .02); const k = .93 + rand() * .1; col.push(k, k, k); }
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); const away = Math.max(smooth(105, 230, Math.abs(x)), smooth(85, 200, -z), smooth(30, 120, z) * .35) * smooth(18, 80, Math.abs(z - 10)); // hills all round, but a flat valley for the road
+      p.setY(i, away * (9 + 9 * Math.sin(x * .021 + 1) * Math.cos(z * .025) + 4 * Math.sin(x * .05 + z * .04)) - .02); const k = .93 + rand() * .1; col.push(k, k, k); }
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); const m = put(new THREE.Mesh(g, land)); m.receiveShadow = true;
     const f = new THREE.PlaneGeometry(172, 62); f.rotateX(-Math.PI / 2); const u = f.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 14, u.getY(i) * 10);
     const c = put(new THREE.Mesh(f, crop)); c.position.set(-14, .03, FIELD - 27); c.receiveShadow = true;
